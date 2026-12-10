@@ -1,0 +1,28 @@
+LUCKY NUMBER SEVEN — ASSET AUDIT
+
+Result: PASS
+
+World decks: 7
+Ranks in the number-card pack: 2, 3, 4, 5, 6, 7, 8, 9, 10
+Suit variants per rank: Hearts, Diamonds, Clubs, Spades
+Number cards per world: 9 × 4 = 36
+Total number-card SVGs: 7 × 36 = 252
+Card backs: 7 SVG + 7 PNG
+Card dimensions: 250 × 350 viewBox (5:7 ratio), 500 × 700 PNG export for backs
+
+PIP COUNT CHECK
+2 = 2 pips
+3 = 3 pips
+4 = 4 pips
+5 = 5 pips
+6 = 6 pips
+7 = 7 pips
+8 = 8 pips
+9 = 9 pips
+10 = 10 pips
+
+Automated validation checks every number-card SVG's filename, rank metadata and actual number of main pip paths. All checks passed.
+
+IMPORTANT
+The old generated number-card contact sheet is included only as a visual audit reference and is clearly marked DO NOT USE. Use the supplied individual SVG files instead.
+The Ace/King/Queen/Jack board is concept reference art, not a complete set of individually exported court-card assets.

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="700" viewBox="0 0 250 350" role="img" aria-label="Area 51 card back">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#197CB8"/><stop offset="0.55" stop-color="#092A4C"/><stop offset="1" stop-color="#197CB8"/></linearGradient><pattern id="micro" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 H14 M7 0 V14" stroke="#72DFFF" stroke-width="0.45" opacity="0.16"/></pattern><radialGradient id="glow"><stop offset="0" stop-color="#72DFFF" stop-opacity="0.23"/><stop offset="1" stop-color="#092A4C" stop-opacity="0"/></radialGradient></defs>
+<rect x="2" y="2" width="246" height="346" rx="12" fill="url(#bg)" stroke="#72DFFF" stroke-width="3"/>
+<rect x="9" y="9" width="232" height="332" rx="8" fill="url(#micro)" stroke="#B6F2FF" stroke-width="1.4"/>
+<rect x="17" y="17" width="216" height="316" rx="6" fill="none" stroke="#72DFFF" stroke-width="1.5"/>
+<rect x="24" y="24" width="202" height="302" rx="4" fill="none" stroke="#B6F2FF" stroke-width="0.8" stroke-dasharray="3 4"/>
+<g fill="none" stroke="#72DFFF" stroke-width="1.4" opacity="0.8"><path d="M25 50 h30 v15 h15 M225 50 h-30 v15 h-15 M25 300 h30 v-15 h15 M225 300 h-30 v-15 h-15"/><circle cx="55" cy="65" r="4"/><circle cx="195" cy="65" r="4"/><circle cx="55" cy="285" r="4"/><circle cx="195" cy="285" r="4"/></g>
+<ellipse cx="125" cy="175" rx="96" ry="122" fill="url(#glow)"/>
+<g transform="translate(0 31) scale(1)"><g fill="none" stroke="#72DFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="125" cy="105" rx="78" ry="22" fill="#197CB8"/><path d="M69 105 Q82 55 125 55 Q168 55 181 105 Q125 132 69 105 Z" fill="#197CB8"/><path d="M93 107 Q125 90 157 107 L145 157 Q125 172 105 157 Z" fill="#B6F2FF" opacity="0.85"/><path d="M100 160 L88 205 M125 166 V214 M150 160 L162 205"/><circle cx="125" cy="105" r="7" fill="#B6F2FF"/></g></g>
+<path d="M125 22 l7 10 -7 10 -7 -10 Z M125 308 l7 10 -7 10 -7 -10 Z" fill="#B6F2FF" stroke="#72DFFF" stroke-width="1"/>
+<path d="M34 175 H76 M174 175 H216" stroke="#72DFFF" stroke-width="1.3" opacity="0.65"/>
+</svg>

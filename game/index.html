@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Lucky Card</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="ui">
+  <div id="hud" class="hidden">
+    <div id="topbar">
+      <button id="btn-menu" class="iconbtn" data-act="menu" data-tip="Menu">&#9776;</button>
+      <div id="where">
+        <div id="where-world" class="display"></div>
+        <div id="where-bar"></div>
+      </div>
+      <div id="goal">
+        <div id="goal-label"><span class="display">Chips</span> <b id="chips">0</b> <span class="of">/ <span id="target">0</span></span></div>
+        <div id="goal-bar"><div id="goal-fill"></div></div>
+      </div>
+      <div id="hands" data-tip="Hands left in this bar"></div>
+      <div id="cash" data-tip="Your cash: buys drinks here and gear between bars">$0</div>
+      <img id="player-face" alt="You" data-tip="You. The drunker you get, the worse you look.">
+      <div id="drunk" data-tip="How drunk you are. Past the mark, every drink risks a pass-out.">
+        <div id="drunk-label" class="display">Sober</div>
+        <div id="drunk-bar"><div id="drunk-fill"></div><div id="drunk-limit"></div></div>
+      </div>
+    </div>
+
+    <div id="dealer-panel"></div>
+    <div id="pressure-panel"></div>
+    <div id="trinkets" class="side"></div>
+    <div id="sevens" class="side"></div>
+
+    <div id="pair-labels">
+      <div class="pair-label" data-act="pair" data-pair="0"></div>
+      <div class="pair-label" data-act="pair" data-pair="1"></div>
+      <div class="pair-label" data-act="pair" data-pair="2"></div>
+    </div>
+    <div id="muck-label" class="float-label"></div>
+    <div id="dealer-label" class="float-label"></div>
+
+    <div id="drink-menu"></div>
+    <div id="banner"></div>
+    <div id="tally"></div>
+    <div id="bubble"></div>
+
+    <div id="bottom">
+      <div id="score-wrap">
+        <div id="score-box">
+          <span class="lbl display">Pot</span><b id="pot">?</b><span class="x">&times;</span><span class="lbl display">Proof</span><b id="proof">1</b><span id="score-eq"></span>
+        </div>
+        <div id="score-sub"></div>
+      </div>
+      <div id="actions">
+        <button id="btn-bet" class="btn danger hidden" data-act="bet" data-tip="<b>The Big Bet</b><br>Keep one pair, muck the other four before the flop. Proof ×3, but a loss costs half your chips. Once per bar."></button>
+        <button id="btn-alt" class="btn ghost hidden" data-act="alt"></button>
+        <button id="btn-main" class="btn big" data-act="main">Deal</button>
+      </div>
+      <div id="hint"></div>
+      <div id="timer"><div id="timer-fill"></div><span id="timer-txt"></span></div>
+    </div>
+  </div>
+
+  <div id="screen"></div>
+  <div id="modal"></div>
+  <div id="toasts"></div>
+  <div id="tip"></div>
+  <div id="achtoasts"></div>
+</div>
+
+<div id="nogl" class="hidden">
+  <h1>My Lucky Card</h1>
+  <p>This game needs WebGL 2, which this browser could not start. Try a current version of Chrome, Edge, Firefox or Safari.</p>
+</div>
+
+<script src="js/poker.js"></script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/deck-art.js"></script>
+<script src="js/art-cards.js"></script>
+<script src="js/art-world.js"></script>
+<script src="js/art-people.js"></script>
+<script src="js/art-dicky.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

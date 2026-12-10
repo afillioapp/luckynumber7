@@ -1,0 +1,131 @@
+{
+  "title": "Lucky Number Seven \u2014 World Deck Asset Pack",
+  "version": "1.0.0",
+  "asset_format": "SVG source; PNG previews included",
+  "card_dimensions": {
+    "viewBox": "0 0 250 350",
+    "aspect_ratio": "5:7",
+    "render_size_px": "500x700"
+  },
+  "worlds": [
+    {
+      "id": "wild-west",
+      "name": "Wild West",
+      "palette": {
+        "main": "#A82E24",
+        "dark": "#501713",
+        "light": "#F0B84E",
+        "accent": "#F9D98B"
+      },
+      "motif": "sheriff star, crossed revolvers, tooled leather",
+      "back_svg": "assets/card-backs/svg/wild-west.svg",
+      "back_png": "assets/card-backs/png/wild-west.png",
+      "number_cards_dir": "assets/number-cards/svg/wild-west/"
+    },
+    {
+      "id": "aztec-empire",
+      "name": "Aztec Empire",
+      "palette": {
+        "main": "#187A54",
+        "dark": "#0B352A",
+        "light": "#D8B64C",
+        "accent": "#EAD88D"
+      },
+      "motif": "stepped pyramid, jade feathers, sun geometry",
+      "back_svg": "assets/card-backs/svg/aztec-empire.svg",
+      "back_png": "assets/card-backs/png/aztec-empire.png",
+      "number_cards_dir": "assets/number-cards/svg/aztec-empire/"
+    },
+    {
+      "id": "area-51",
+      "name": "Area 51",
+      "palette": {
+        "main": "#197CB8",
+        "dark": "#092A4C",
+        "light": "#72DFFF",
+        "accent": "#B6F2FF"
+      },
+      "motif": "UFO, orbital rings, circuit traces",
+      "back_svg": "assets/card-backs/svg/area-51.svg",
+      "back_png": "assets/card-backs/png/area-51.png",
+      "number_cards_dir": "assets/number-cards/svg/area-51/"
+    },
+    {
+      "id": "castle",
+      "name": "The Count's Castle",
+      "palette": {
+        "main": "#9A2037",
+        "dark": "#390D20",
+        "light": "#E16A79",
+        "accent": "#F4B8C2"
+      },
+      "motif": "gothic arch, rose, crescent moon",
+      "back_svg": "assets/card-backs/svg/castle.svg",
+      "back_png": "assets/card-backs/png/castle.png",
+      "number_cards_dir": "assets/number-cards/svg/castle/"
+    },
+    {
+      "id": "atlantis",
+      "name": "Atlantis",
+      "palette": {
+        "main": "#087F89",
+        "dark": "#073C4B",
+        "light": "#70E3D7",
+        "accent": "#B9FFF2"
+      },
+      "motif": "trident, pearls, curling waves",
+      "back_svg": "assets/card-backs/svg/atlantis.svg",
+      "back_png": "assets/card-backs/png/atlantis.png",
+      "number_cards_dir": "assets/number-cards/svg/atlantis/"
+    },
+    {
+      "id": "underworld",
+      "name": "The Underworld",
+      "palette": {
+        "main": "#65308C",
+        "dark": "#211334",
+        "light": "#B99BFF",
+        "accent": "#E2D5FF"
+      },
+      "motif": "skull, spectral flame, chains",
+      "back_svg": "assets/card-backs/svg/underworld.svg",
+      "back_png": "assets/card-backs/png/underworld.png",
+      "number_cards_dir": "assets/number-cards/svg/underworld/"
+    },
+    {
+      "id": "olympus",
+      "name": "Olympus",
+      "palette": {
+        "main": "#B77A22",
+        "dark": "#50300C",
+        "light": "#F3D17C",
+        "accent": "#FFF0C6"
+      },
+      "motif": "Greek temple, laurel wreath, sun rays",
+      "back_svg": "assets/card-backs/svg/olympus.svg",
+      "back_png": "assets/card-backs/png/olympus.png",
+      "number_cards_dir": "assets/number-cards/svg/olympus/"
+    }
+  ],
+  "number_cards_per_world": 36,
+  "worlds_count": 7,
+  "total_number_cards": 252,
+  "ranks": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+  ],
+  "suits": [
+    "hearts",
+    "diamonds",
+    "clubs",
+    "spades"
+  ],
+  "note": "A/K/Q/J concept board is included as a visual reference only. The generated concept sheet is not a set of individually exported production face-card assets."
+}

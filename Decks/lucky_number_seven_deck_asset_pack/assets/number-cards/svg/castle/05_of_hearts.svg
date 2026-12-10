@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="700" viewBox="0 0 250 350" role="img" aria-label="5 of Hearts — The Count's Castle deck">
+<defs>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFCF1"/><stop offset="0.55" stop-color="#F4EBD8"/><stop offset="1" stop-color="#E9DCC3"/></linearGradient>
+  <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4B8C2"/><stop offset="0.5" stop-color="#E16A79"/><stop offset="1" stop-color="#390D20"/></linearGradient>
+  <pattern id="grain" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="0.6" fill="#390D20" opacity="0.10"/><circle cx="12" cy="13" r="0.45" fill="#9A2037" opacity="0.08"/></pattern>
+</defs>
+<rect x="1.8" y="1.8" width="246.4" height="346.4" rx="12" fill="url(#paper)" stroke="#390D20" stroke-width="3.2"/>
+<rect x="6" y="6" width="238" height="338" rx="9" fill="url(#grain)" stroke="url(#foil)" stroke-width="2.1"/>
+<rect x="11" y="11" width="228" height="328" rx="7" fill="none" stroke="#9A2037" stroke-width="0.85" opacity="0.7"/>
+<g fill="none" stroke="#E16A79" stroke-width="1.4" opacity="0.9"><path d="M13 88 V70 Q30 42 47 70 V88 M203 262 V280 Q220 308 237 280 V262"/></g>
+<g fill="#9A2037" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" text-anchor="middle">
+      <text x="31" y="46" font-size="31">5</text>
+      <g opacity="1.0"><path d="M50 91 C42 82 7 57 7 31 C7 9 34 -2 50 23 C66 -2 93 9 93 31 C93 57 58 82 50 91 Z" transform="translate(22.00 51.00) scale(0.1800)" fill="#9A2037"/></g>
+    </g>
+    <g transform="rotate(180 219 304)" fill="#9A2037" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" text-anchor="middle">
+      <text x="219" y="304" font-size="31">5</text>
+      <g opacity="1.0"><path d="M50 91 C42 82 7 57 7 31 C7 9 34 -2 50 23 C66 -2 93 9 93 31 C93 57 58 82 50 91 Z" transform="translate(210.00 309.00) scale(0.1800)" fill="#9A2037"/></g>
+    </g>
+<!-- MAIN_PIP_COUNT:5 -->
+<g><g opacity="1.0"><path d="M50 91 C42 82 7 57 7 31 C7 9 34 -2 50 23 C66 -2 93 9 93 31 C93 57 58 82 50 91 Z" transform="translate(62.50 89.50) scale(0.3100)" fill="#9A2037"/></g><g opacity="1.0"><path d="M50 91 C42 82 7 57 7 31 C7 9 34 -2 50 23 C66 -2 93 9 93 31 C93 57 58 82 50 91 Z" transform="translate(156.50 89.50) scale(0.3100)" fill="#9A2037"/></g><g opacity="1.0"><path d="M50 91 C42 82 7 57 7 31 C7 9 34 -2 50 23 C66 -2 93 9 93 31 C93 57 58 82 50 91 Z" transform="translate(109.50 159.50) scale(0.3100)" fill="#9A2037"/></g><g transform="rotate(180 78.00 245.00)" opacity="1.0"><path d="M50 91 C42 82 7 57 7 31 C7 9 34 -2 50 23 C66 -2 93 9 93 31 C93 57 58 82 50 91 Z" transform="translate(62.50 229.50) scale(0.3100)" fill="#9A2037"/></g><g transform="rotate(180 172.00 245.00)" opacity="1.0"><path d="M50 91 C42 82 7 57 7 31 C7 9 34 -2 50 23 C66 -2 93 9 93 31 C93 57 58 82 50 91 Z" transform="translate(156.50 229.50) scale(0.3100)" fill="#9A2037"/></g></g>
+<path d="M17 17 h18 M17 17 v18 M233 333 h-18 M233 333 v-18" fill="none" stroke="#E16A79" stroke-width="1.2" opacity="0.9"/>
+</svg>

@@ -1,0 +1,953 @@
+/* My Lucky Card — controller: saves, screens, and playing the engine's events onto the table. */
+(function (root) {
+  'use strict';
+  var M = root.MLC, D = M.Data, E = M.Engine, P = M.Poker, S = M.Scene, UI = M.UI, Au = M.Audio, A = M.Art, Ach = M.Ach;
+  var SAVE_KEY = 'mlc.save.v1';
+  var profile, run = null, slot = 'run', bar = null, runBackup = null, busy = false, deckWorld = 1;
+  var rng = P.makeRng((Date.now() ^ (Math.random() * 4294967296)) >>> 0);
+  var sel = { slot: -1, pair: -1 };
+  var target = null;         // a pick-a-card flow in progress (Jade Princess, Oracle, legendary drink)
+  var lastOut = null, backFn = null, themeKey = null, lastSnap = null;
+
+  /* ---------------- save ---------------- */
+  function freshProfile() {
+    return { v: 1, settings: { sound: true, music: true }, bottles: {}, sevens: {}, theBottle: 0, campaignWon: false, endlessBest: 0, run: null, endless: null, ach: {}, tried: {}, decks: {} };
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        var p = JSON.parse(raw), f = freshProfile();
+        if (p && p.v === 1) {
+          for (var k in f) if (p[k] === undefined) p[k] = f[k];
+          Object.keys(p.bottles || {}).forEach(function (bk) { if (p.bottles[bk] === true) p.bottles[bk] = { fill: 0.5, ltd: false, n: 1 }; });
+          if (p.run) E.migrateRun(p.run);
+          p.ach = p.ach || {};
+          return p;
+        }
+      }
+    } catch (e) { /* a broken or blocked save just means a fresh start */ }
+    return freshProfile();
+  }
+  /* A world's deck is unlocked once its boss is beaten (the same moment its Seven of Hearts is won). */
+  function refreshDecks() {
+    var u = {};
+    D.SEVEN_ORDER.forEach(function (id, i) { if (profile.sevens && profile.sevens[id] && profile.sevens[id].owned) u[i + 1] = true; });
+    A.setDecks(profile.decks, u);
+  }
+  function save() {
+    try {
+      var live = profile[slot];
+      if (bar && runBackup) profile[slot] = JSON.parse(runBackup);   // mid-bar: keep the bar-start state on disk
+      localStorage.setItem(SAVE_KEY, JSON.stringify(profile));
+      profile[slot] = live;
+      return true;
+    } catch (e) { profile[slot] = live; return false; /* storage may be unavailable or full; the game still plays */ }
+  }
+
+  /* ---------------- achievements, dealer talk, the pairing clock ---------------- */
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+  var GENERIC_START = ['Sit down, stranger.', 'Ante up, drunk.', 'Feeling lucky?', 'Cards don\u2019t lie. I do.', 'Another thirsty one.'];
+  function announce(ids) {
+    if (!ids || !ids.length) return;
+    var before = Ach.count(profile) - ids.length;
+    ids.forEach(function (id) { UI.achToast(Ach.BY_ID[id]); });
+    Au.sfx('magic');
+    if (before < D.BIG_BET.unlockAt && Ach.count(profile) >= D.BIG_BET.unlockAt) {
+      UI.achToast({ special: true, icon: '\ud83c\udfb2', name: 'The Big Bet', text: 'Before the flop: keep one pair, muck four, triple proof.' });
+      if (bar) bar.abilities.bigBet = true;
+    }
+    save();
+  }
+  var timer = null;
+  function tickTimer(dt) {
+    if (!timer || !bar || !bar.hand || bar.hand.need !== 'arrange') return;
+    if (busy || UI.modalOpen() || document.getElementById('screen').classList.contains('show')) return;
+    timer.left -= dt;
+    var sec = Math.ceil(timer.left);
+    if (sec <= 5 && sec > 0 && sec !== timer.tick) { timer.tick = sec; Au.sfx('click'); }
+    if (timer.left <= 0) { timer = null; UI.timer(null); timeUp(); return; }
+    UI.timer(timer);
+  }
+  function timeUp() {
+    var h = bar.hand;
+    if (target) { target = null; UI.modal(null); S.setInteract({ mode: 'none', targets: null, selUid: null }); }
+    UI.toast('<b>Time\u2019s up!</b> The dealer turns the flop.', 'bad');
+    UI.say('Too slow, friend.', 2);
+    sel.slot = -1;
+    if (h.mustLock && h.lockedPair < 0) bar.lockPair(0);
+    play(bar.flop());
+  }
+
+  /* ---------------- small helpers ---------------- */
+  function wait(s) { return new Promise(function (res) { setTimeout(res, s * 1000 / S.timeScale); }); }
+  function drunkVisual() { return run ? Math.min(1, run.drunk / (E.drunkLimit(run) + 4)) : 0; }
+  async function setWorld(world, info) {
+    var key = world.key + (info ? '|' + info.dealer : '');
+    var changed = themeKey !== null && themeKey.split('|')[0] !== world.key;
+    if (changed) await S.fadeTo(1, 0.25);
+    S.setTheme(world, info || null);
+    UI.setTheme(world);
+    Au.music(world.key);
+    themeKey = key;
+    S.fadeTo(0, 0.5);
+  }
+  function shopName(info) { return info.mode === 'endless' ? 'The Back Room' : info.world.shop; }
+
+  /* ---------------- screens ---------------- */
+  function goTitle() {
+    bar = null; run = null; target = null; runBackup = null;
+    UI.showHud(false); UI.modal(null);
+    S.setMode('title'); S.setDrunk(0); S.setHighlight(null); S.setDrinks([]);
+    var w = D.WORLDS[(profile.run && !profile.run.over ? profile.run.world : 1) - 1];
+    setWorld(w, null);
+    if (S.hasCards()) S.clearTable();
+    S.titleCards(true);
+    UI.title(profile);
+  }
+
+  function showStage() {
+    S.titleCards(false);
+    UI.showHud(false);
+    S.setMode('table');
+    S.setDrunk(drunkVisual());
+    var info = E.barInfo(run);
+    if (run.stage === 'dead' || run.over) { profile[slot] = null; save(); goTitle(); return; }
+    if (run.stage === 'wish') {
+      setWorld(info.world, null);
+      if (!run.wishOpts) run.wishOpts = E.wishOptions(run, rng);
+      var out = lastOut && lastOut.seven ? lastOut : { info: info, seven: info.world.seven, newSeven: false, bottleKey: info.bottleKey, bottleName: info.bottleName, rewards: { lines: [], total: 0 } };
+      save();
+      UI.wish(out, run.wishOpts);
+      return;
+    }
+    if (run.stage === 'final') {
+      setWorld(info.world, null);
+      UI.finale(lastOut && lastOut.bottleFill !== undefined ? lastOut : { bottleFill: profile.theBottle || 0.05 });
+      return;
+    }
+    if (run.stage === 'shop') {
+      setWorld(info.world, null);
+      if (!run.shop) E.rollShop(run, rng);
+      save();
+      UI.shop(run, shopName(info));
+      return;
+    }
+    run.stage = 'map';
+    setWorld(info.world, null);
+    save();
+    UI.map(run, info, profile);
+  }
+
+  async function enterBar() {
+    if (busy || !run) return;
+    busy = true;
+    runBackup = JSON.stringify(run);
+    bar = new E.Bar(run, profile.sevens, rng, { abilities: { bigBet: Ach.bigBetUnlocked(profile) } });
+    var info = bar.info;
+    UI.screen(null);
+    await setWorld(info.world, info);
+    S.setMode('table');
+    UI.setBar(info);
+    UI.resetChips();
+    UI.banner(null); UI.tally(null); UI.pairLabels(null); UI.floatLabel('muck-label', '');
+    UI.showHud(true);
+    if (info.boss) { Au.sfx('boss'); S.dealerPulse(); UI.toast('<b>' + info.dealer + '</b>: ' + info.gimName, 'boss'); }
+    S.setChips(0);
+    UI.say(D.QUIPS.start[info.gim] || pick(GENERIC_START), 3.4);
+    busy = false;
+    nextHand();
+  }
+
+  async function nextHand() {
+    sel.slot = -1; sel.pair = -1; target = null; timer = null; UI.timer(null);
+    S.setDealerMood('neutral');
+    S.setChips(bar.chips / bar.info.target);
+    S.setHighlight(null);
+    S.setInteract({ mode: 'none', selSlot: -1, selPair: -1, targets: null, locked: -1, hoverUid: null });
+    UI.banner(null); UI.tally(null); UI.floatLabel('muck-label', '');
+    await play(bar.startHand());
+  }
+
+  async function finishBar() {
+    if (busy) return;
+    busy = true;
+    var out = bar.finish(profile);
+    lastOut = out;
+    if (out.newSeven) refreshDecks(); // beating a world's boss unlocks its deck
+    timer = null; UI.timer(null); UI.betBtn(null); UI.say(null);
+    S.setChips(-1);
+    announce(Ach.onBarEnd(profile, out));
+    bar = null; runBackup = null;
+    save();
+    UI.showHud(false);
+    UI.banner(null); UI.tally(null);
+    S.setHighlight(null); S.setDrinks([]);
+    await S.clearTable();
+    S.setDrunk(drunkVisual());
+    busy = false;
+    if (out.won) {
+      Au.sfx('bottle');
+      if (run.stage === 'wish') { run.wishOpts = E.wishOptions(run, rng); save(); UI.wish(out, run.wishOpts); }
+      else if (run.stage === 'final') UI.finale(out);
+      else UI.win(out);
+    } else {
+      Au.sfx('passout');
+      UI.lose(out, run, out.info.mode === 'endless' ? '' : E.barInfo(run).name);
+    }
+  }
+
+  /* ---------------- playing events ---------------- */
+  var TOASTS = {
+    rock: 'The table rocks: two of your cards trade places.',
+    drift: 'Your cards drift between pairs.',
+    undertow: 'The undertow pulls your lowest card away.',
+    hermes: 'Hermes swaps one of your cards with the deck.',
+    drain: 'Dracula drains your highest card.',
+    kiss: "Vampire's Kiss: you take his best card.",
+    current: 'Crosscurrent: the lowest community card is swept away.',
+    interference: 'Alien interference: a community card goes dark until the river.',
+    styx: 'The Styx takes a pair.',
+    lethe: 'The dealer forgets a card.',
+    stella: 'Agent Stella abducts his best card.',
+    smite: "Zeus' Own Thunder smites his best card."
+  };
+
+  async function playEvent(e) {
+    var st = e.st, h = st.hud, keep = false;
+    lastSnap = st;
+    switch (e.t) {
+      case 'handStart':
+        S.setDrinks([]);
+        UI.setBar(bar.info, e.borrow);
+        if (e.borrow) UI.toast('Zeus borrows <b>' + D.GIMMICKS[e.borrow].name + '</b>', 'boss');
+        break;
+      case 'drink': {
+        var d = D.DRINKS[e.id];
+        S.setDrinks(h.drinks);
+        S.burst('fizz', S.drinkPos(h.drinks.length - 1), { color: A.rgb(d.icon.color) });
+        Au.sfx('glass'); Au.sfx('drink', 0.15);
+        S.setDrunk(drunkVisual());
+        announce(Ach.onDrink(profile, e.id, e.risk, !(bar && bar.over === 'lost')));
+        if (e.risk > 0) { S.dickyReact('shock'); UI.toast(d.name + ': you wobble (' + Math.round(e.risk * 100) + '% risk). Dicky looks worried…', 'bad'); }
+        else if (d.tier > 0) UI.toast(d.name + (d.fx && d.fx.randomMult ? ': ×? until the showdown' : ''), 'good');
+        await wait(e.risk > 0 ? 0.7 : 0.15);
+        break;
+      }
+      case 'pay':
+        Au.sfx('chip');
+        if (e.broke) UI.toast('You cannot pay the ' + e.label.toLowerCase() + '. Proof halved this hand.', 'bad');
+        else UI.toast(e.label + ' −$' + e.amount);
+        await wait(0.2);
+        break;
+      case 'deal':
+        UI.drinkMenu(null);
+        S.sync(st, { stagger: 0.075 });
+        for (var i = 0; i < 6; i++) Au.sfx('card', i * 0.075);
+        await wait(1.15);
+        break;
+      case 'board':
+        S.sync(st, { stagger: 0.13 });
+        for (var j = 0; j < (e.street === 'flop' ? 3 : 1); j++) Au.sfx('card', j * 0.13);
+        await wait(e.street === 'flop' ? 0.85 : 0.6);
+        break;
+      case 'swapSlots':
+        S.sync(st);
+        Au.sfx('card');
+        if (e.reason !== 'you') { UI.toast(TOASTS[e.reason] || 'Two cards trade places.', 'bad'); await wait(0.6); }
+        else await wait(0.1);
+        break;
+      case 'replace':
+        S.burst('spark', S.slotPos(e.slot), { color: e.reason === 'summon' ? [0.3, 1, 0.6] : [0.9, 0.5, 1] });
+        S.sync(st);
+        Au.sfx(e.reason === 'summon' ? 'magic' : 'whoosh');
+        UI.toast(TOASTS[e.reason] || 'A new card answers the call.', e.reason === 'summon' ? 'good' : 'bad');
+        await wait(0.7);
+        break;
+      case 'exchange':
+        S.burst('spark', S.slotPos(e.slot), { color: [1, 0.2, 0.3] });
+        S.sync(st);
+        Au.sfx('whoosh'); S.dealerPulse();
+        UI.toast(TOASTS[e.reason], e.reason === 'kiss' ? 'good' : 'bad');
+        await wait(0.8);
+        break;
+      case 'defect':
+        S.burst('spark', S.slotPos(e.slot), { color: [1, 0.5, 0.75] });
+        S.sync(st);
+        Au.sfx('whoosh'); S.dealerPulse();
+        UI.toast('One of your cards defects to her hand.', 'bad');
+        await wait(0.8);
+        break;
+      case 'boardSwap':
+        S.sync(st);
+        Au.sfx('whoosh');
+        UI.toast(TOASTS[e.reason], 'bad');
+        await wait(0.7);
+        break;
+      case 'tax':
+        S.dealerPulse(); Au.sfx('boss');
+        UI.toast(e.by === 'priest' ? '<b>Divine Tax:</b> the High Priest demands your highest card. Pay $3 or give it up.'
+          : '<b>Strategic Omniscience:</b> Athena names your strongest pair. Pay $3 or give up one of its cards.', 'boss');
+        S.setInteract({ mode: 'target', targets: e.slots.map(function (s) { return bar.hand.player[s].uid; }), selUid: null });
+        await wait(0.5);
+        break;
+      case 'kill':
+        S.sync(st);
+        if (e.reason === 'tax') {
+          Au.sfx('whoosh'); S.dealerPulse();
+          S.burst('spark', S.slotPos(e.slot), { color: [1, 0.8, 0.3] });
+          UI.toast('You give the card up.', 'bad');
+        } else if (e.reason === 'bolt') {
+          S.flash(0.9, 0.9, 1); S.shake(1); Au.sfx('thunder');
+          S.burst('spark', S.slotPos(e.slot), { color: [1, 0.95, 0.6], n: 50 });
+          UI.toast('Thunderbolt! One of your cards burns.', 'bad');
+        } else {
+          Au.sfx('whoosh');
+          UI.toast('The air leaks: ' + e.count + ' card' + (e.count > 1 ? 's drown' : ' drowns') + '.', 'bad');
+        }
+        await wait(0.7);
+        break;
+      case 'discard':
+        S.sync(st);
+        Au.sfx('discard');
+        S.burst('puff', { x: -4.55, y: 0.2, z: -0.5 }, { color: [0.8, 0.75, 0.65] });
+        if (e.reason !== 'you') { UI.toast(TOASTS[e.reason], 'bad'); S.dealerPulse(); await wait(0.8); }
+        else await wait(0.35);
+        break;
+      case 'dealerLose':
+        S.sync(st);
+        S.burst('beam', { x: 0, y: 0.2, z: -2.15 }, { color: e.reason === 'smite' ? [1, 0.95, 0.5] : [0.4, 1, 0.6] });
+        if (e.reason === 'smite') { S.flash(0.8, 0.8, 0.9); S.shake(0.8); Au.sfx('thunder'); } else Au.sfx('magic');
+        UI.toast(TOASTS[e.reason], 'good');
+        await wait(0.7);
+        break;
+      case 'redraw':
+        S.sync(st, { stagger: 0.1 });
+        Au.sfx('whoosh');
+        UI.toast('The tide turns: a new flop.', 'good');
+        await wait(0.8);
+        break;
+      case 'seven': {
+        announce(Ach.onSeven(profile));
+        var sv = D.SEVENS[e.id];
+        Au.sfx('magic');
+        S.burst('spark', { x: 4.6, y: 0.6, z: 0.9 }, { color: [1, 0.35, 0.5], n: 40 });
+        UI.toast('<b>' + sv.name + '</b> · ' + sv.power, 'good');
+        if (e.id === 'cowgirl') UI.toast('The dealer is frozen for this hand.', 'good');
+        if (e.id === 'countess') UI.toast('Night vision: you see everything this street.', 'good');
+        if (e.id === 'muse') UI.toast('Your card ascends one rank.', 'good');
+        S.sync(st);
+        await wait(0.45);
+        break;
+      }
+      case 'resurrect':
+        S.burst('spark', S.slotPos(e.slot), { color: [0.4, 0.85, 1] });
+        S.sync(st);
+        UI.toast('Back from the dead.', 'good');
+        await wait(0.6);
+        break;
+      case 'lockPair':
+        S.setInteract({ locked: e.pair });
+        Au.sfx('click');
+        break;
+      case 'bigBet':
+        Au.sfx('boss'); S.shake(0.5); S.dealerPulse(); S.setDealerMood('shock');
+        UI.toast('<b>THE BIG BET.</b> Four cards to the muck. Proof \u00d73.', 'boss');
+        UI.say('You\u2019re mad. I like it.', 2.4);
+        await wait(0.5);
+        break;
+      case 'allIn':
+        Au.sfx('boss'); S.shake(0.4);
+        UI.toast('<b>ALL IN.</b> Double proof. Lose and half your chips go.', 'boss');
+        break;
+      case 'hadesSwap':
+        UI.toast("Dead man's hand: Hades hands you back the first pair you killed.", 'boss');
+        S.dealerPulse(); Au.sfx('whoosh');
+        S.sync(st);
+        await wait(1.0);
+        break;
+      case 'visitorRedraw':
+        UI.toast('The Visitor reads your sober mind and redraws.', 'bad');
+        S.dealerPulse(); Au.sfx('whoosh');
+        S.sync(st);
+        await wait(0.9);
+        break;
+      case 'toast':
+        UI.toast(e.msg, e.tone);
+        await wait(0.3);
+        break;
+      case 'showdown': {
+        var r = e.result;
+        keep = true;
+        UI.pairLabels(null);
+        S.setInteract({ mode: 'none', locked: -1 });
+        S.sync(st);
+        Au.sfx('flip'); Au.sfx('flip', 0.12);
+        await wait(0.95);
+        S.setHighlight(r.outcome === 'lose' ? r.dealerBestUids : r.playerBest, r.outcome === 'lose' ? [1, 0.3, 0.25] : [1, 0.82, 0.3]);
+        var sub = r.outcome === 'lose'
+          ? '<b>' + r.dealer.name + '</b> beats your ' + r.player.name
+          : (r.outcome === 'tie' ? 'Both hold <b>' + r.player.name + '</b>' : '<b>' + r.player.name + '</b> beats ' + r.dealer.name);
+        UI.clearToasts();
+        UI.banner(r.outcome, r.outcome === 'win' ? 'You win' : (r.outcome === 'tie' ? 'Push' : 'Dealer wins'), sub);
+        UI.tally(r);
+        if (r.outcome === 'win') {
+          var big = r.gained >= h.target * 0.4;
+          S.burst(big ? 'bigwin' : 'win', { x: 0, y: 0.3, z: -0.3 });
+          Au.sfx(big ? 'bigwin' : 'win'); Au.sfx('chip', 0.3); Au.sfx('chip', 0.42);
+          if (big) S.shake(0.5);
+        } else if (r.outcome === 'tie') Au.sfx('tie');
+        else { Au.sfx('lose'); S.shake(0.45); S.dealerPulse(); }
+        S.setDrunk(drunkVisual());
+        S.potShow(1 + r.score.potSum / 90);
+        if (r.outcome === 'win') { S.setDealerMood(big ? 'shock' : 'mad'); S.dickyReact(big ? 'big' : 'win'); UI.say(pick(D.QUIPS.lose), 2.6); }
+        else if (r.outcome === 'lose') { S.setDealerMood('smug'); S.dickyReact('lose'); UI.say(pick(D.QUIPS.win), 2.6); }
+        else UI.say(pick(D.QUIPS.tie), 2.2);
+        (function (b, who) {
+          setTimeout(function () { S.potTo(who); }, 700 / S.timeScale);
+          setTimeout(function () { if (bar === b && bar.hand) S.setChips(bar.chips / bar.info.target); }, 1500 / S.timeScale);
+        })(bar, r.outcome === 'lose' ? 'dealer' : 'player');
+        announce(Ach.onShowdown(profile, bar));
+        break;
+      }
+      case 'barWon':
+        S.setDealerMood('shock');
+        S.dickyReact('big');
+        UI.say(pick(D.QUIPS.beaten), 3);
+        await wait(0.4);
+        Au.sfx('coin');
+        break;
+      case 'barLost':
+        S.setDealerMood('smug');
+        UI.say(pick(D.QUIPS.out), 3);
+        S.dickyReact(e.reason === 'passout' ? 'shock' : 'lose');
+        if (e.reason === 'passout') { S.setDrunk(1); S.shake(1); UI.toast('<b>Everything goes dark…</b>', 'bad'); await wait(1.2); }
+        break;
+      default:
+        S.sync(st);
+    }
+    UI.hud(h, { keepScore: keep || (bar && bar.hand && bar.hand.need === 'done') });
+  }
+
+  async function play(res) {
+    if (!res || !res.ok) {
+      if (res && res.why && res.why !== 'not now') UI.toast(res.why, 'bad');
+      Au.sfx('deny');
+      return false;
+    }
+    busy = true;
+    try {
+      for (var i = 0; i < res.events.length; i++) await playEvent(res.events[i]);
+      // the engine deals the next street by itself once a pair has gone
+      while (bar && !bar.over && bar.hand && bar.hand.need === 'advance') {
+        var r2 = bar.advance();
+        if (!r2.ok) break;
+        for (var j = 0; j < r2.events.length; j++) await playEvent(r2.events[j]);
+      }
+    } finally { busy = false; }
+    refresh();
+    if (bar && bar.over && bar.overReason === 'passout') { await wait(0.3); finishBar(); }
+    return true;
+  }
+
+  /* ---------------- controls for the current moment ---------------- */
+  function hintFor(h) {
+    if (target) return target.hint;
+    if (h.need === 'order') return 'Order a drink for a multiplier, or play it sober. Then deal.';
+    if (h.need === 'arrange') {
+      if (h.noSwap) return 'Your cards are shuffled blind. Nothing to arrange: see the flop.' + (timer ? ' The clock is running.' : '');
+      if (h.mustLock && h.lockedPair < 0) return 'Hubris: click the label under the pair you will take to the showdown.';
+      return 'Click two cards to swap them. Build the three pairs you want, then see the flop.' + (timer ? ' <b>The clock is running.</b>' : '');
+    }
+    if (h.need === 'discard') return (h.street === 'flop' ? 'The flop. ' : 'The turn. ') + 'Click the pair you will throw away. Its cards join your muck.';
+    if (h.need === 'showdown') return 'The river. Your last pair plays the dealer.';
+    if (h.need === 'tax') return h.tax.slots.length > 1 ? 'Pay $3, or click the named card you will give up.' : 'Pay $3 to keep the glowing card, or give it up.';
+    return '';
+  }
+  function labels(snap, h) {
+    if (!snap || !snap.hints || h.need === 'order' || h.need === 'done') return null;
+    var out = [];
+    for (var p = 0; p < 3; p++) {
+      var hi = snap.hints[p];
+      if (!hi) { out.push(null); continue; }
+      var it = { text: hi.text, cls: hi.cat >= 2 ? 'strong' : '', click: false };
+      if (target && target.kind === 'bigbet') { it.click = true; it.cls = 'sel'; it.text = 'Bet it all \u00b7 ' + hi.text; }
+      else if (h.need === 'arrange' && h.mustLock) {
+        it.click = true;
+        if (h.lockedPair === p) { it.cls = 'lock'; it.text = 'Announced: ' + hi.text; } else it.text = 'Announce · ' + hi.text;
+      } else if (h.need === 'discard') {
+        it.click = h.lockedPair !== p;
+        if (h.lockedPair === p) { it.cls = 'lock'; it.text = 'Announced: ' + hi.text; }
+        else if (sel.pair === p) { it.cls = 'sel'; it.text = 'Throw away · ' + hi.text; }
+      } else if (h.lockedPair === p) { it.cls = 'lock'; }
+      out.push(it);
+    }
+    return out;
+  }
+
+  function refresh() {
+    if (!bar || !bar.hand) return;
+    var h = bar.hand, hud = bar.hud(), snap = bar.snap();
+    lastSnap = snap;
+    UI.hud(hud, { keepScore: h.need === 'done' });
+    UI.sevens(D.SEVEN_ORDER.map(function (id) { return bar.sevenState(id); }));
+    UI.trinkets(run);
+    S.setDrunk(drunkVisual());
+    UI.hint(hintFor(h));
+    UI.pairLabels(labels(snap, h));
+    UI.floatLabel('muck-label', hud.muck ? 'Muck +' + hud.muck : '');
+    if (h.need === 'arrange' && bar.info.seconds && (!timer || timer.hand !== h.no)) timer = { hand: h.no, left: bar.info.seconds, total: bar.info.seconds, tick: 99 };
+    if (h.need !== 'arrange') timer = null;
+    UI.timer(timer);
+    UI.betBtn(!target && h.need === 'arrange' && bar.canBigBet() ? 'The Big Bet \u00d73' : null);
+    announce(Ach.onState(profile, run, E.pockets(run)));
+    if (target) {
+      UI.mainBtn('', false);
+      UI.altBtn('Cancel', true);
+      UI.drinkMenu(null);
+      return;
+    }
+    if (h.need === 'order') {
+      UI.drinkMenu(bar.menu());
+      var cost = 0;
+      if (bar.pressure('tab')) cost = D.tabCost(bar.info.barNo);
+      if (bar.pressure('toll')) cost = Math.pow(2, bar.handNo);
+      UI.mainBtn(cost ? 'Deal · $' + cost : 'Deal', true);
+      UI.altBtn(null);
+      S.setInteract({ mode: 'none', selSlot: -1, selPair: -1 });
+    } else if (h.need === 'arrange') {
+      UI.drinkMenu(null);
+      UI.mainBtn('See the flop', !(h.mustLock && h.lockedPair < 0));
+      UI.altBtn(h.summons > 0 ? 'Sacrifice a card' : null);
+      S.setInteract({ mode: h.noSwap ? 'none' : 'swap', selSlot: sel.slot, selPair: -1, locked: h.lockedPair });
+    } else if (h.need === 'discard') {
+      UI.mainBtn('Throw this pair away', sel.pair >= 0);
+      UI.altBtn(h.redraws > 0 && bar.canRedrawFlop() ? 'Redraw the flop' : null);
+      S.setInteract({ mode: 'pair', selPair: sel.pair, selSlot: -1, pairColor: [1, 0.25, 0.2], locked: h.lockedPair });
+    } else if (h.need === 'showdown') {
+      UI.mainBtn('Showdown', true);
+      UI.altBtn(bar.canAllIn() ? 'All in ×2' : null, true, true);
+      S.setInteract({ mode: 'none', selPair: -1, selSlot: -1, locked: -1 });
+    } else if (h.need === 'tax') {
+      UI.mainBtn('Pay $' + h.tax.cost, run.cash >= h.tax.cost);
+      UI.altBtn(h.tax.slots.length > 1 ? null : 'Give it up', true);
+      S.setInteract({ mode: 'target', targets: h.tax.slots.map(function (s) { return h.player[s].uid; }), selUid: null });
+    } else if (h.need === 'done') {
+      UI.drinkMenu(null);
+      UI.altBtn(null);
+      UI.mainBtn(bar.over === 'won' ? 'Take the bottle' : (bar.over === 'lost' ? 'Stagger out' : 'Next hand'), true);
+      S.setInteract({ mode: 'none' });
+    } else {
+      UI.mainBtn('', false); UI.altBtn(null);
+    }
+  }
+
+  /* ---------------- player actions ---------------- */
+  async function mainAction() {
+    if (busy || !bar || !bar.hand || target) return;
+    var h = bar.hand;
+    Au.sfx('click');
+    if (h.need === 'order') await play(bar.deal());
+    else if (h.need === 'arrange') { sel.slot = -1; await play(bar.flop()); }
+    else if (h.need === 'discard') {
+      if (sel.pair < 0) return;
+      var p = sel.pair; sel.pair = -1;
+      await play(bar.discard(p));
+    } else if (h.need === 'showdown') await play(bar.showdown());
+    else if (h.need === 'tax') await play(bar.payTax());
+    else if (h.need === 'done') {
+      if (bar.over) { finishBar(); return; }
+      busy = true;
+      UI.banner(null); UI.tally(null);
+      await S.clearTable();
+      busy = false;
+      nextHand();
+    }
+  }
+  function altAction() {
+    if (busy || !bar || !bar.hand) return;
+    var h = bar.hand;
+    if (target) { cancelTarget(); return; }
+    if (h.need === 'arrange' && h.summons > 0) startTarget('summon');
+    else if (h.need === 'discard' && h.redraws > 0) play(bar.redrawFlop());
+    else if (h.need === 'showdown') play(bar.allIn());
+    else if (h.need === 'tax') play(bar.giveTax());
+  }
+  function pickPair(p) {
+    var h = bar.hand;
+    if (busy) return;
+    if (target && target.kind === 'bigbet') {
+      if (!h.alive[p]) return;
+      target = null;
+      S.setInteract({ mode: 'none', targets: null, selUid: null });
+      sel.slot = -1;
+      play(bar.bigBet(p));
+      return;
+    }
+    if (target) return;
+    if (h.need === 'arrange' && h.mustLock) { play(bar.lockPair(p)); return; }
+    if (h.need !== 'discard' || !h.alive[p]) return;
+    if (h.lockedPair === p) { UI.toast('You announced that pair. It stays.', 'bad'); Au.sfx('deny'); return; }
+    if (sel.pair === p) { mainAction(); return; }
+    sel.pair = p;
+    Au.sfx('click');
+    refresh();
+  }
+  function onPick(hit) {
+    if (busy || !bar || !bar.hand || UI.modalOpen()) return;
+    var h = bar.hand;
+    if (target) { targetPick(hit); return; }
+    if (!hit || hit.zone !== 'player') {
+      if (sel.slot >= 0 || sel.pair >= 0) { sel.slot = -1; sel.pair = -1; refresh(); }
+      return;
+    }
+    if (h.need === 'arrange') {
+      if (h.noSwap) { UI.toast('Your cards are shuffled blind this hand.', 'bad'); return; }
+      if (sel.slot < 0) { sel.slot = hit.idx; Au.sfx('click'); refresh(); }
+      else if (sel.slot === hit.idx) { sel.slot = -1; refresh(); }
+      else { var a = sel.slot; sel.slot = -1; play(bar.swap(a, hit.idx)); }
+    } else if (h.need === 'discard') pickPair(hit.idx >> 1);
+    else if (h.need === 'tax' && hit.zone === 'player' && h.tax.slots.indexOf(hit.idx) >= 0) play(bar.giveTax(hit.idx));
+  }
+
+  /* pick-a-card flows */
+  function startTarget(kind) {
+    var h = bar.hand, uids = [];
+    if (kind === 'muse') {
+      h.player.forEach(function (c, i) { if (c && !c.dead && !c.beamed && h.alive[i >> 1]) uids.push(c.uid); });
+      target = { kind: kind, step: 'card', hint: 'Click the card the Muse raises one rank.' };
+    } else if (kind === 'jade' || kind === 'summon') {
+      h.player.forEach(function (c) { if (c && !c.dead && !c.beamed) uids.push(c.uid); });
+      target = { kind: kind, step: 'card', hint: 'Click the card you will sacrifice.' };
+    } else if (kind === 'oracle') {
+      h.muck.forEach(function (m) { m.cards.forEach(function (c) { if (c && !c.dead) uids.push(c.uid); }); });
+      if (!uids.length) { UI.toast('Nothing in the muck to bring back.', 'bad'); return; }
+      target = { kind: kind, step: 'muck', hint: 'Click the discarded card you want back. The Oracle turns your muck face-up while you choose.' };
+      bar.peekMuck(true);
+      S.sync(bar.snap());
+    } else if (kind === 'bigbet') {
+      h.player.forEach(function (c) { if (c && !c.dead) uids.push(c.uid); });
+      target = { kind: kind, step: 'pair', hint: '<b>The Big Bet:</b> click the pair you bet everything on. The other four cards go straight to the muck.' };
+    }
+    S.setInteract({ mode: 'target', targets: uids, selUid: null });
+    refresh();
+  }
+  function cancelTarget() {
+    target = null;
+    if (bar && bar.hand && bar.hand.muckPeek) { bar.peekMuck(false); S.sync(bar.snap()); }
+    UI.modal(null);
+    S.setInteract({ mode: 'none', targets: null, selUid: null });
+    refresh();
+  }
+  function targetPick(hit) {
+    if (!hit) return;
+    var h = bar.hand;
+    if (target.kind === 'bigbet') { if (hit.zone === 'player') pickPair(hit.idx >> 1); return; }
+    if (target.step === 'card') {
+      if (hit.zone !== 'player') return;
+      var c = h.player[hit.idx];
+      if (!c || c.dead || c.beamed) return;
+      target.slot = hit.idx;
+      if (target.kind === 'muse') {
+        target = null;
+        S.setInteract({ mode: 'none', targets: null, selUid: null });
+        play(bar.useSeven('muse', { slot: hit.idx }));
+        return;
+      }
+      S.setInteract({ selUid: hit.uid });
+      UI.rankPicker(target.kind === 'jade' ? 'The Jade Princess' : 'Blood of Quetzalcoatl');
+    } else if (target.step === 'muck') {
+      if (hit.zone !== 'muck') return;
+      var m = hit.idx >> 1, ci = hit.idx & 1, mc = h.muck[m] && h.muck[m].cards[ci];
+      if (!mc || mc.dead) return;
+      target.muck = m; target.card = ci; target.step = 'mine';
+      target.hint = 'Now click the showdown card it replaces.';
+      var sp = h.alive.indexOf(true), uids = [];
+      [h.player[2 * sp], h.player[2 * sp + 1]].forEach(function (pc) { if (pc) uids.push(pc.uid); });
+      S.setInteract({ targets: uids, selUid: hit.uid });
+      refresh();
+    } else if (target.step === 'mine') {
+      if (hit.zone !== 'player') return;
+      var t = target;
+      target = null;
+      S.setInteract({ mode: 'none', targets: null, selUid: null });
+      bar.peekMuck(false);
+      play(bar.useSeven('oracle', { muck: t.muck, card: t.card, slot: hit.idx }));
+    }
+  }
+  function rankChosen(r) {
+    if (!target || target.step !== 'card') return;
+    var t = target;
+    target = null;
+    UI.modal(null);
+    S.setInteract({ mode: 'none', targets: null, selUid: null });
+    if (t.kind === 'jade') play(bar.useSeven('jade', { slot: t.slot, rank: r }));
+    else play(bar.summon(t.slot, r));
+  }
+  function useSeven(id) {
+    if (busy || !bar || !bar.hand || target) return;
+    var s = bar.sevenState(id);
+    if (!s.usable) {
+      UI.toast(s.left <= 0 ? 'She has no charm left for this bar.' : 'Not the moment for her: ' + D.SEVENS[id].text, 'bad');
+      Au.sfx('deny');
+      return;
+    }
+    if (id === 'jade' || id === 'oracle' || id === 'muse') startTarget(id);
+    else play(bar.useSeven(id, {}));
+  }
+
+  /* ---------------- the one click handler ---------------- */
+  function act(name, data) {
+    Au.unlock();
+    switch (name) {
+      case 'main': mainAction(); break;
+      case 'alt': altAction(); break;
+      case 'bet':
+        if (busy || !bar || !bar.hand) break;
+        if (target) cancelTarget(); else if (bar.canBigBet()) startTarget('bigbet');
+        break;
+      case 'map-world': {
+        var wv = +data.w;
+        if (!run || wv > Math.min(7, run.reachW)) break;
+        E.travel(run, wv, wv === run.reachW ? run.reachB : 1);
+        Au.sfx('whoosh'); save(); showStage();
+        break;
+      }
+      case 'map-stop':
+        if (run && E.travel(run, run.world, +data.b)) { Au.sfx('click'); save(); showStage(); }
+        break;
+      case 'achievements':
+        if (bar) { UI.modal(null); backFn = function () { UI.screen(null); }; }
+        else { backFn = run ? showStage : goTitle; S.titleCards(false); }
+        UI.achievements(profile, 'back');
+        break;
+      case 'pair': if (bar && bar.hand) pickPair(+data.pair); break;
+      case 'drink': if (!busy && bar && bar.hand) play(bar.orderDrink(data.id)); break;
+      case 'seven': useSeven(data.id); break;
+      case 'rank': rankChosen(+data.r); break;
+      case 'cancel-target': cancelTarget(); break;
+      case 'menu': if (bar) UI.pause(profile); break;
+      case 'resume': UI.modal(null); break;
+      case 'quit':
+        if (bar && runBackup) { profile[slot] = JSON.parse(runBackup); }
+        bar = null; runBackup = null;
+        save(); goTitle();
+        break;
+      case 'sound':
+        profile.settings.sound = !profile.settings.sound;
+        Au.setEnabled(profile.settings.sound);
+        save();
+        if (UI.modalOpen()) UI.pause(profile); else UI.title(profile);
+        break;
+      case 'music':
+        profile.settings.music = profile.settings.music === false;
+        Au.setMusic(profile.settings.music);
+        save();
+        if (UI.modalOpen()) UI.pause(profile); else UI.title(profile);
+        break;
+      case 'continue': slot = 'run'; run = profile.run; Au.sfx('click'); showStage(); break;
+      case 'new':
+        if (profile.hangover) { Au.sfx('click'); S.titleCards(false); UI.hangovers(profile); break; }
+        /* falls through: no hangover unlocked yet, start sober */
+      case 'new-h':
+        slot = 'run';
+        profile.run = E.newRun('campaign', 0, Math.min(+(data && data.h) || 0, profile.hangover || 0));
+        run = profile.run;
+        save();
+        S.titleCards(false);
+        UI.story(D.STORY.intro, 'intro-done', 'Push open the doors');
+        break;
+      case 'intro-done':
+        Au.sfx('click');
+        if (!profile.seenHelp) { profile.seenHelp = true; save(); backFn = showStage; UI.help('back'); }
+        else showStage();
+        break;
+      case 'endless':
+        slot = 'endless';
+        if (!profile.endless || profile.endless.over) { profile.endless = E.newRun('endless'); profile.endless.cash = 20; }
+        run = profile.endless;
+        showStage();
+        break;
+      case 'enter': enterBar(); break;
+      case 'title': goTitle(); break;
+      case 'decks':
+        deckWorld = run ? run.world : (deckWorld || 1);
+        if (bar) { UI.modal(null); backFn = function () { A.onDeckChange = null; UI.screen(null); }; }
+        else { backFn = function () { A.onDeckChange = null; if (run) showStage(); else goTitle(); }; S.titleCards(false); }
+        A.onDeckChange = function () { if (document.getElementById('deck-form')) UI.decks(profile, deckWorld); };
+        UI.decks(profile, deckWorld);
+        break;
+      case 'deck-world': deckWorld = Math.max(1, Math.min(7, +data.w || 1)); Au.sfx('click'); UI.decks(profile, deckWorld); break;
+      case 'deck-set': case 'deck-img': case 'deck-reset': {
+        if (!A.deckUnlocked(deckWorld)) break;
+        var dk = profile.decks[deckWorld] = profile.decks[deckWorld] || {};
+        if (name === 'deck-set') { if (!A.deckValid(data.field, data.value)) break; dk[data.field] = data.value; }
+        else if (name === 'deck-img') {
+          if (!/^[JQKA]$/.test(data.rank) || !A.deckValid('img', data.url)) break;
+          dk.imgs = dk.imgs || {}; dk.imgs[data.rank] = data.url; dk[data.rank] = 'custom';
+        } else profile.decks[deckWorld] = {}; // back to the world's own deck
+        refreshDecks();
+        if (!save()) UI.toast('Could not save: the browser storage is full. Try a smaller picture.', 'bad');
+        Au.sfx('flip');
+        UI.decks(profile, deckWorld);
+        break;
+      }
+      case 'shelf':
+        backFn = run ? showStage : goTitle;
+        S.titleCards(false);
+        UI.shelf(profile, 'back');
+        break;
+      case 'help':
+        if (bar) { UI.modal(null); backFn = function () { UI.screen(null); }; }
+        else { backFn = run ? showStage : goTitle; S.titleCards(false); }
+        UI.help('back');
+        break;
+      case 'back': if (backFn) backFn(); break;
+      case 'after-win': showStage(); break;
+      case 'after-lose':
+        if (run && run.mode === 'endless') { profile.endless = null; save(); goTitle(); }
+        else showStage();
+        break;
+      case 'boon':
+        E.applyBoon(run, data.id);
+        E.nextWorld(run);
+        delete run.wishOpts;
+        lastOut = null;
+        Au.sfx('magic');
+        save();
+        showStage();
+        break;
+      case 'buy-trinket': shopDo(E.buyTrinket(run, +data.i)); break;
+      case 'buy-tip': shopDo(E.buyTip(run, +data.i)); break;
+      case 'buy-coffee': shopDo(E.buyCoffee(run)); break;
+      case 'reroll': shopDo(E.reroll(run, rng)); break;
+      case 'sell': shopDo(E.sellTrinket(run, +data.i)); break;
+      case 'leave-shop':
+        run.stage = 'map'; run.shop = null;
+        if (run.mode === 'campaign' && run.reachW <= 7) { run.world = run.reachW; run.bar = run.reachB; }
+        save(); showStage();
+        break;
+      case 'final-wish': {
+        var w = D.STORY.finalWishes.filter(function (x) { return x.id === data.id; })[0];
+        run.over = true;
+        save();
+        Au.sfx('bottle');
+        UI.ending(w, run);
+        break;
+      }
+      case 'end-endless': profile.run = null; save(); act('endless', {}); break;
+      case 'end-title': profile.run = null; save(); goTitle(); break;
+    }
+  }
+  function shopDo(res) {
+    if (!res.ok) { if (res.why) UI.toast(res.why, 'bad'); Au.sfx('deny'); return; }
+    Au.sfx('coin');
+    S.setDrunk(drunkVisual());
+    save();
+    UI.shop(run, shopName(E.barInfo(run)));
+  }
+
+  /* ---------------- art gallery (index.html?gallery) for checking the drawings ---------------- */
+  function gallery() {
+    document.body.style.overflow = 'auto';
+    document.body.style.background = '#222';
+    document.getElementById('ui').style.display = 'none';
+    document.getElementById('gl').style.display = 'none';
+    var box = document.createElement('div');
+    box.style.cssText = 'padding:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end';
+    document.body.appendChild(box);
+    var add = function (c, w) { c.style.width = (w || 90) + 'px'; c.style.height = 'auto'; box.appendChild(c); };
+    var q = location.search;
+    if (q.indexOf('cards') >= 0 || q === '?gallery') {
+      for (var s = 0; s < 4; s++) for (var r = 2; r <= 14; r++) add(A.cardCanvas('F:' + r + ':' + s, 1));
+      ['C:9:r', 'C:13:b', 'G:7', 'G:12', 'S:0', 'S:1', 'S:2', 'S:3', 'H', 'H+L', 'X', 'A', 'D:burned', 'D:drowned', 'D:defected', 'F:14:1+L'].forEach(function (k) { add(A.cardCanvas(k, 1)); });
+      for (var w = 1; w <= 7; w++) add(A.cardCanvas('B', w));
+      D.SEVEN_ORDER.forEach(function (id, i) { add(A.sevenCanvas(id, 1 + (i % 3), false), 150); });
+      add(A.sevenCanvas('jade', 1, true), 150);
+    }
+    if (q.indexOf('people') >= 0) {
+      Object.keys(A.PEOPLE).forEach(function (k) {
+        ['neutral', 'smug', 'mad', 'shock'].forEach(function (m) { var pc = A.personCanvas(k, m); pc.style.background = '#6a5a48'; add(pc, 118); });
+      });
+      for (var lv = 0; lv < 5; lv++) { var dc = A.playerCanvas(lv); dc.style.background = '#4a5a48'; add(dc, 118); }
+      ['neutral', 'happy', 'sad', 'shock', 'worried'].forEach(function (m) { var fc = A.fishCanvas(m); fc.style.background = '#3a6a8a'; add(fc, 118); });
+      for (var hw = 1; hw <= 7; hw++) { var hc = A.dickyPortraitCanvas(hw, 'neutral'); hc.style.background = D.WORLDS[hw - 1].pal.felt; add(hc, 150); }
+      for (var mw = 1; mw <= 7; mw++) { var fd = A.feltDecalCanvas(mw); fd.style.background = D.WORLDS[mw - 1].pal.felt; add(fd, 236); add(A.medallionCanvas(mw, mw > 3), 60); }
+      [[1, 1, 1, 0.35, 0], [1, 2, 1, 0.8, 0], [1, 3, 1, 1, 1], [2, 2, 1, 0.6, 1], [7, 7, 1, 0.5, 1], [3, 4, 0]].forEach(function (b) { var bc = A.bottleCanvas(b[0], b[1], !!b[2], b[3], !!b[4]); bc.style.background = '#433'; add(bc, 70); });
+    }
+    if (q.indexOf('world') >= 0 || q === '?gallery') {
+      D.WORLDS.forEach(function (wd) { add(A.backdropCanvas(wd.key), 620); });
+      ['cowboy', 'sheriff', 'feather', 'priest', 'cap', 'alien', 'tophat', 'dracula', 'fins', 'kraken', 'hood', 'hades', 'hermes', 'dionysus', 'aphrodite', 'ares', 'apollo', 'athena', 'zeus'].forEach(function (k, i) {
+        var c = A.dealerCanvas(k, D.WORLDS[i % 7].pal, i % 2 === 1); c.style.background = '#665'; add(c, 150);
+      });
+      Object.keys(D.DRINKS).forEach(function (id) { var c = A.drinkCanvas(D.DRINKS[id].icon, 2); c.style.background = '#334'; add(c, 60); });
+      for (var ww = 1; ww <= 7; ww++) for (var b = 1; b <= 7; b++) { var bc = A.bottleCanvas(ww, b, b !== 4); bc.style.background = '#433'; add(bc, 48); }
+    }
+  }
+
+  /* ---------------- boot ---------------- */
+  function boot() {
+    if (location.search.indexOf('gallery') >= 0) { gallery(); return; }
+    var canvas = document.getElementById('gl');
+    var ok = false;
+    try { ok = S.init(canvas); } catch (e) { console.error(e); ok = false; }
+    if (!ok) { document.getElementById('nogl').classList.remove('hidden'); document.getElementById('ui').style.display = 'none'; return; }
+    profile = load();
+    refreshDecks();
+    Au.setEnabled(profile.settings.sound);
+    Au.setMusic(profile.settings.music !== false);
+    UI.init(act);
+    window.addEventListener('resize', function () { S.resize(); });
+    canvas.addEventListener('pointermove', function (ev) {
+      var hit = S.pick(ev.clientX, ev.clientY);
+      S.setInteract({ hoverUid: hit ? hit.uid : null });
+      var hot = hit && bar && bar.hand && !busy && ((hit.zone === 'player' && (bar.hand.need === 'arrange' || bar.hand.need === 'discard')) || !!target);
+      canvas.style.cursor = hot ? 'pointer' : 'default';
+    });
+    canvas.addEventListener('pointerdown', function (ev) {
+      Au.unlock();
+      onPick(S.pick(ev.clientX, ev.clientY));
+    });
+    window.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') {
+        if (target) cancelTarget();
+        else if (UI.modalOpen()) UI.modal(null);
+        else if (bar) UI.pause(profile);
+        return;
+      }
+      if (UI.modalOpen() || document.getElementById('screen').classList.contains('show')) return;
+      if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); Au.unlock(); mainAction(); }
+      else if (ev.key >= '1' && ev.key <= '3' && bar && bar.hand) pickPair(+ev.key - 1);
+    });
+    var last = performance.now(), frameErrors = 0;
+    (function loop(now) {
+      // schedule the next frame first, so one bad frame can never freeze the game
+      requestAnimationFrame(loop);
+      var dt = Math.min(0.1, ((now || last) - last) / 1000);
+      last = now || last;
+      try { S.frame(dt); } catch (e) {
+        if (frameErrors++ === 0) {
+          console.error(e);
+          UI.toast('Graphics error: ' + String((e && e.message) || e).replace(/[<>&]/g, '') + '. Try reloading the page.', 'bad');
+        }
+      }
+      try { tickTimer(dt); UI.frame(); } catch (e) { console.error(e); }
+    })(last);
+    goTitle();
+  }
+  M.Game = {
+    act: act,
+    state: function () { return { busy: busy, run: run, bar: bar, profile: profile, target: target, sel: sel }; },
+    /* test hook: jump straight to a bar */
+    jump: function (world, barNo, extra) {
+      profile.run = E.newRun('campaign');
+      profile.run.world = world; profile.run.bar = barNo; profile.run.reachW = world; profile.run.reachB = barNo;
+      if (extra) for (var k in extra) profile.run[k] = extra[k];
+      slot = 'run'; run = profile.run;
+      showStage();
+    },
+    pick: onPick,
+    setSpeed: function (x) { S.timeScale = x; }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})(window);
