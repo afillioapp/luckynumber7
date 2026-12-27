@@ -105,7 +105,7 @@
   UI.showHud = function (on) { $('hud').classList.toggle('hidden', !on); };
 
   /* The menu at the table: a few pictures. A phone has room for the last one only; the others are inside it. */
-  var barName = '', barPlace = '';
+  var barName = '', barPlace = '', lastCall = false;
   function menuIcons(profile) {
     var on = profile.settings.music !== false;
     return [['home', '\ud83c\udfe0', 'Home'], ['to-map', '\ud83d\uddfa\ufe0f', 'Map', '<br>' + esc(barName) + '<br>' + esc(barPlace)], ['achievements', '\ud83c\udfc6', 'Achievements'], ['music', '\u266b', 'Music ' + (on ? 'on' : 'off')], ['menu', '\u2699\ufe0f', 'More']].map(function (m) {
@@ -118,7 +118,7 @@
   };
 
   UI.setBar = function (info, borrow) {
-    barName = info.name;
+    barName = info.name; lastCall = info.pressure.id === 'tab';
     barPlace = info.mode === 'endless' ? 'Endless night · bar ' + info.endlessN : 'World ' + info.worldId + ' · ' + info.world.name + ' · bar ' + info.barNo + ' of 7';
     function title(k, name) { return '<button class="panel-title" data-act="fold" data-k="' + k + '">' + esc(name) + '</button>'; }
     var h = '<div class="panel-kicker">' + esc(info.name) + (info.boss ? '<span class="boss-tag">Boss</span>' : '') + '</div>' +
@@ -154,7 +154,9 @@
     if (opts.instant || h.chips < shownChips) { shownChips = h.chips; $('chips').textContent = h.chips; }
     else if (h.chips !== shownChips) UI.countChips(h.chips);
     $('goal-fill').style.width = Math.min(100, 100 * h.chips / h.target) + '%';
-    var pips = '<span class="lbl display">Hands</span>';
+    var call = lastCall && h.handsLeft > 0, last = call && h.handsLeft === 1;      // the West counts down to closing time
+    var pips = '<span class="lbl display">' + (last ? 'Last call!' : call ? 'Last call in' : 'Hands') + '</span>';
+    $('hands').classList.toggle('last', last);
     for (var i = 0; i < h.handsTotal; i++) pips += '<span class="pip' + (i < h.handsLeft ? '' : ' used') + '"></span>';
     $('hands').innerHTML = pips;
     var cash = $('cash');
@@ -388,11 +390,15 @@
   /* The bar's prize bottle. state: 'stand' while you play, 'won' = click it, 'taken' = it flies to you. */
   UI.prize = function (info, state, price) {
     var b = $('prize'), show = !!(info && info.bottleKey);
+    var g = $('goal-prize'); g.classList.toggle('hidden', !show);
     b.className = show ? state : 'hidden'; b.disabled = state !== 'won';
     if (!show) return;
     var src = UI.url('bottle:' + info.bottleKey.replace('-', ':') + ':1:1:0');
     if (b.firstChild.src !== src) b.firstChild.src = src;
     b.setAttribute('aria-label', (state === 'won' ? (price ? 'Buy the bottle for ' + money(price) + ': ' : 'Take the bottle: ') : 'The prize: ') + info.bottleName);
+    if (g.firstChild.src !== src) g.firstChild.src = src;
+    g.lastChild.textContent = price ? money(price) : 'Free';
+    g.dataset.tip = '<b>' + esc(info.bottleName) + '</b><br>Win ' + info.target + ' chips, then ' + (price ? 'buy it for ' + money(price) + ' of your cash.' : 'it is yours for free.');
     b.dataset.name = (price ? 'buy ' : 'take ') + info.bottleName + (price ? ' · ' + money(price) : '');
   };
 
@@ -503,7 +509,7 @@
     M.Room.show(profile); M.Room.open = false; M.Vista.wear(M.Wardrobe.look(profile));
     UI.screen('<div id="mainmenu"><h1>My Lucky Card</h1><nav aria-label="Main menu">' + item('new', 'Start the game', '') +
       item('continue', 'Load game', run ? esc(D.WORLDS[run.world - 1].name) + ' \u00b7 bar ' + run.bar : 'No saved journey yet', !run) +
-      item('room', 'Your room', countBottles(profile) + ' of 49 bottles') + item('achievements', 'Achievements', M.Ach.count(profile) + ' of ' + D.ACHIEVEMENTS.length) + item('settings', 'Settings', '') + '</nav></div>');
+      item('room', 'Your room', countBottles(profile) + ' of 49 bottles') + item('achievements', 'Achievements', M.Ach.count(profile) + ' of ' + D.ACHIEVEMENTS.length) + item('story', 'Introduction', 'See the story again') + item('settings', 'Settings', '') + '</nav></div>');
   }
   UI.settings = function (profile) {
     if (M.Room) M.Room.open = false;
@@ -535,7 +541,7 @@
     } else h += '<button class="btn big" data-act="new">Start the journey</button><div class="pair">';
     var en = profile.endless && !profile.endless.over;
     h += '<button class="btn ghost" data-act="endless">' + (en ? 'Endless night · bar ' + profile.endless.endlessN : 'Endless night') + (profile.endlessBest ? ' · best ' + profile.endlessBest : '') + '</button></div>';
-    h += '<nav class="tlinks"><button data-act="shelf">Bottle shelf</button><button data-act="decks">Card decks</button><button data-act="cursors">Mouse cursors</button><button data-act="achievements">Achievements ' + M.Ach.count(profile) + '/' + D.ACHIEVEMENTS.length + '</button><button data-act="help">How to play</button>' +
+    h += '<nav class="tlinks"><button data-act="shelf">Bottle shelf</button><button data-act="decks">Card decks</button><button data-act="cursors">Mouse cursors</button><button data-act="achievements">Achievements ' + M.Ach.count(profile) + '/' + D.ACHIEVEMENTS.length + '</button><button data-act="story">Introduction</button><button data-act="help">How to play</button>' +
       '<button data-act="sound">Sound ' + (profile.settings.sound ? 'on' : 'off') + '</button>' +
       '<button data-act="music">Music ' + (profile.settings.music !== false ? 'on' : 'off') + '</button>' +
       '<button data-act="ambience">Bar noise ' + (profile.settings.ambience !== false ? 'on' : 'off') + '</button></nav>';
@@ -558,13 +564,13 @@
     UI.screen(h);
   };
 
-  /* The opening, page i. A click anywhere turns the page. */
-  UI.intro = function (i) {
+  /* The opening, page i. A click anywhere turns the page. again = seen from the menu, so it ends there. */
+  UI.intro = function (i, again) {
     var pages = D.STORY.intro, p = pages[i], last = i === pages.length - 1, next = last ? 'data-act="intro-done"' : 'data-act="intro" data-i="' + (i + 1) + '"', at = 0.2;
     var h = '<div class="center intro" ' + next + '><div class="story">';
     if (p.art) { h += '<div class="art">' + img(p.art === 'hero' ? (M.Voxels ? 'me:0:' + JSON.stringify(look) : 'player:0') : p.art) + '</div>'; at = 0.7; }
     p.lines.forEach(function (l, n) { h += '<p style="animation-delay:' + (at + n * 1.3) + 's">' + esc(l) + '</p>'; });
-    h += '</div><div class="rowbtns"><button class="btn big" ' + next + '>' + (last ? 'Push open the doors' : 'Next') + '</button>' + (last ? '' : '<button class="btn ghost" data-act="intro-done">Skip</button>') + '</div></div>';
+    h += '</div><div class="rowbtns"><button class="btn big" ' + next + '>' + (last ? (again ? 'Back to the menu' : 'Push open the doors') : 'Next') + '</button>' + (last ? '' : '<button class="btn ghost" data-act="intro-done">Skip</button>') + '</div></div>';
     UI.screen(h);
     document.querySelector('.intro .btn.big').focus();
   };

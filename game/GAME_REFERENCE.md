@@ -322,7 +322,7 @@ Each world has one pressure that applies at every bar and grows the longer you s
 
 | World | Pressure | Effect |
 | --- | --- | --- |
-| 1 Wild West | The Bar Tab | Each hand costs cash: $1 at bars 1–3, $2 at bars 4–6, $3 at the boss. |
+| 1 Wild West | Last Call | The hands count down to closing time, with a bell on the last one. Each hand also costs cash: $1 at bars 1–3, $2 at bars 4–6, $3 at the boss. |
 | 2 Aztec Empire | The Setting Sun | Every bar has only 4 hands instead of 5. |
 | 3 Area 51 | The Security Sweep | From hand 2, some of your cards are dealt face-down ("classified"): 1 card at hands 2–3, 2 cards from hand 4. |
 | 4 Count's Castle | Blood Debt | Every hand you lose costs cash: $1, then $2, then $3 and so on. Winning a hand resets the debt to $1. |

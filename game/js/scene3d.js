@@ -571,7 +571,7 @@
     if (sig !== texDecks) { texDecks = sig; for (var old in tex) tex[old].dispose(); tex = {}; }   // another world, or the player changed a deck
     if (!tex[key]) {
       // enlarged with hard edges first, then shrunk smoothly: no uneven or broken pixels at any size or angle
-      var big = smallCanvas(X.W * 6, X.H * 6), c = big.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(X.cardCanvas(key, world), 0, 0, big.width, big.height);
+      var small = X.cardCanvas(key, world), n = small.width > 100 ? 3 : 6, big = smallCanvas(small.width * n, small.height * n), c = big.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(small, 0, 0, big.width, big.height);
       tex[key] = canvasTex(big); tex[key].anisotropy = renderer.capabilities.getMaxAnisotropy();
     }
     return tex[key];
@@ -624,6 +624,36 @@
     return { x: x + ci * step, z: L.dealer.z, s: sc, tilt: L.dealer.tilt };
   }
 
+  /* How each boss puts down the flop, the turn and the river. Looks only: the cards are already drawn, and they turn over as they land.
+     secs = one card's flight, gap = between cards, fly(q, p, i, e) = how far off its place card i still is (q runs 1 to 0, p = 1 - q),
+     land = burst, colour, shake, sound. */
+  var DEALS = {
+    sheriff: { secs: 0.28, gap: 0.34, fly: function (q, p, i, e) { e.z = -2.4 * q; e.y = 0.35 * q; e.turn = 9 * q; }, land: ['puff', [0.75, 0.72, 0.66], 0.35, 'shot'] },                       // shot across the table
+    priest: { secs: 1, gap: 0.1, fly: function (q, p, i, e) { e.y = 2.8 * q * q; }, land: ['beam', [1, 0.8, 0.25], 0, 'offer'] },                                                            // lowered like an offering
+    visitor: { secs: 1.1, gap: 0.2, fly: function (q, p, i, e) { e.y = 2.1 * q + 0.25 * Math.sin(p * 9) * q; e.turn = 6.283 * q; e.x = Math.sin(p * 11) * 0.3 * q; }, land: ['beam', [0.3, 1, 0.5], 0, 'magic'] },   // tractor beam
+    dracula: { secs: 1, gap: 0.16, fly: function (q, p, i, e) { e.x = (i % 2 ? 4.5 : -4.5) * q; e.y = 1.1 * Math.sin(p * Math.PI) + 0.35 * Math.abs(Math.sin(p * 22)) * q; e.roll = Math.sin(p * 26) * 0.9 * q; }, land: ['puff', [0.7, 0.05, 0.12], 0, 'whoosh'] },   // bats
+    kraken: { secs: 0.95, gap: 0.2, fly: function (q, p, i, e) { e.x = -5.5 * q; e.y = Math.abs(Math.sin(p * 9.42)) * 1.1 * q; e.turn = Math.sin(p * 9.42) * 0.5 * q; }, land: ['spark', [0.3, 0.75, 1], 0.15, 'whoosh'] },          // washed in by waves
+    hades: { secs: 1, gap: 0.24, fly: function (q, p, i, e) { e.y = -1.5 * q; e.tip = 1.1 * Math.min(1, q * 2); }, land: ['beam', [0.55, 0.35, 1], 0, 'offer'] },                             // up through the table
+    hermes: { secs: 0.22, gap: 0.11, fly: function (q, p, i, e) { e.x = 6 * q; e.y = 0.25 * q; e.turn = -6 * q; }, land: ['puff', [1, 0.9, 0.5], 0, 'card'] },                                // faster than you can see
+    dionysus: { secs: 1.2, gap: 0.22, fly: function (q, p, i, e) { e.z = -2.4 * q; e.x = Math.sin(p * 10 + i) * 0.8 * q; e.y = 0.3 * q; e.turn = Math.sin(p * 13) * 0.8 * q; }, land: ['fizz', [0.6, 0.2, 0.75], 0, 'glass'] },      // staggering
+    aphrodite: { secs: 1.3, gap: 0.2, fly: function (q, p, i, e) { e.y = 2.4 * q; e.x = Math.sin(p * 9 + i) * 0.7 * q; e.turn = Math.sin(p * 7) * 0.9 * q; e.roll = Math.sin(p * 9 + i) * 0.5 * q; }, land: ['puff', [1, 0.55, 0.72], 0, 'pet'] },   // falling petals
+    ares: { secs: 0.34, gap: 0.4, fly: function (q, p, i, e) { e.y = 3.4 * q; e.tip = 1.1 * Math.min(1, q * 3); }, land: ['spark', [1, 0.3, 0.15], 0.7, 'shot'] },                              // thrown down like spears
+    apollo: { secs: 1.05, gap: 0.2, fly: function (q, p, i, e) { e.x = -4.5 * q; e.y = 2 * Math.sin(p * Math.PI); e.turn = 3.1416 * q; }, land: ['spark', [1, 0.85, 0.3], 0, 'magic'] },       // the sun's arc
+    athena: { secs: 0.7, gap: 0.3, fly: function (q, p, i, e) { e.z = -1.6 * Math.min(1, q * 2); e.x = 3 * Math.max(0, q * 2 - 1); e.y = 0.3 * Math.min(1, q * 4); }, land: ['puff', [0.8, 0.85, 0.9], 0, 'card'] },                     // straight lines, exact
+    zeus: { secs: 0.24, gap: 0.45, fly: function (q, p, i, e) { e.y = 4.5 * q; }, land: ['spark', [0.95, 0.95, 1], 0.9, 'thunder'], flash: 0.25 }                                          // lightning
+  };
+  S.dealStyle = function (id) { return calm.matches ? null : DEALS[id] || null; };
+  function fly(c, dt) {
+    var a = c.deal, l = a.how.land;
+    a.p += dt / a.how.secs;
+    c.x = c.tx; c.z = c.tz; c.s = c.ts; c.tilt = c.tTilt; c.ry = c.tRy;
+    if (a.p < 1) return;
+    c.deal = null;
+    S.burst(l[0], null, { at: new T.Vector3(c.x, 0.25, c.z), color: l[1], n: 16 });
+    if (l[2]) S.shake(l[2]);
+    if (a.how.flash) S.flash(a.how.flash, a.how.flash, a.how.flash);
+  }
+
   S.sync = function (snap, opts) {
     opts = opts || {};
     if (!snap || !snap.player) return;
@@ -631,7 +661,7 @@
     function place(uid, zone, idx, put) {
       if (uid === null || uid === undefined) return;
       var c = cards[uid];
-      if (!c) { c = spawn(uid, L.deck[0], L.deck[1]); c.delay = n * step + (opts.delay || 0); n++; }
+      if (!c) { c = spawn(uid, L.deck[0], L.deck[1]); c.delay = n * step + (opts.delay || 0); n++; if (opts.deal && zone === 'board') c.deal = { how: opts.deal, p: 0 }; }
       else if (opts.staggerAll) { c.delay = n * step; n++; }
       c.dying = false; c.zone = zone; c.idx = idx;
       put(c);
@@ -645,7 +675,7 @@
     snap.muck.forEach(function (m, i) { m.forEach(function (uid, j) { place(uid, 'muck', i * 2 + j, function (c) { toTable(c, function () { return { x: L.muck[0] + (j ? 0.33 : -0.33), z: L.muck[1] + (i - 0.5) * 0.8, s: 0.62, ry: j ? -0.05 : 0.05 }; }); }); }); });
     for (var uid in cards) if (!seen[uid] && !cards[uid].dying && !cards[uid].deco) dismiss(cards[uid]);
   };
-  function dismiss(c) { toTable(c, function () { return { x: L.deck[0], z: L.deck[1], s: 0.8 }; }); c.dying = true; c.tflip = 1; }
+  function dismiss(c) { toTable(c, function () { return { x: L.deck[0], z: L.deck[1], s: 0.8 }; }); c.deal = null; c.dying = true; c.tflip = 1; }
   S.clearTable = function () {
     var n = 0;
     for (var uid in cards) if (!cards[uid].deco) { dismiss(cards[uid]); cards[uid].delay = n * 0.025; n++; }
@@ -700,9 +730,10 @@
       c.lift = ease(c.lift, k.lift, 14, dt); c.glowA = ease(c.glowA, k.ga, 10, dt); c.dim = ease(c.dim, k.dim, 8, dt); c.green = ease(c.green, k.green, 8, dt); c.red = ease(c.red, k.red, 16, dt);
       c.x = ease(c.x, c.tx, 11, dt); c.z = ease(c.z, c.tz, 11, dt); c.px = ease(c.px, c.tpx, 12, dt); c.py = ease(c.py, c.tpy, 12, dt);
       c.h = ease(c.h, c.th, 8, dt); c.s = ease(c.s, c.ts, 10, dt); c.ry = ease(c.ry, c.tRy, 10, dt); c.tilt = ease(c.tilt, c.tTilt, 9, dt);
+      if (c.deal) fly(c, dt);
       if (Math.abs(c.th - c.h) < 0.002) c.h = c.th;
       var far = Math.hypot(c.tx - c.x, c.tz - c.z) * (1 - c.th) + Math.abs(c.th - c.h) * 3;
-      if (!(c.tflip < 0.5 && far > 0.9 && !c.deco)) c.flip = ease(c.flip, c.tflip, 9, dt);   // turn face-up only when nearly home
+      if (!(c.tflip < 0.5 && (c.deal || far > 0.9) && !c.deco)) c.flip = ease(c.flip, c.tflip, 9, dt);   // turn face-up only when nearly home
       c.sq = 1;
       if (c.sqT < 1) {
         c.sqT = Math.min(1, c.sqT + dt * 5);
@@ -713,6 +744,7 @@
       if (c.dying && far < 0.25) drop(uid);
     }
   }
+  var away = {};
   function drawCards() {
     for (var uid in cards) {
       var c = cards[uid], size = CARD_W * c.s;
@@ -720,7 +752,10 @@
       if (!c.g.visible) continue;
       // on the table
       v1.set(c.x, 0.015 + (c.idx % 10) * 0.004 + c.lift * (1 - c.h) + Math.min(0.7, Math.hypot(c.tx - c.x, c.tz - c.z) * 0.16) + Math.sin(c.flip * Math.PI) * size * 0.5 + Math.sin(c.tilt) * size * RATIO / 2, c.z);
-      eu.set(-Math.PI / 2 + c.tilt, 0, c.ry); q1.setFromEuler(eu);
+      var off = away; off.x = off.y = off.z = off.turn = off.tip = off.roll = 0;
+      if (c.deal) c.deal.how.fly(1 - c.deal.p, c.deal.p, c.idx, off);
+      v1.x += off.x; v1.y += off.y; v1.z += off.z;
+      eu.set(-Math.PI / 2 + c.tilt + off.tip, off.roll, c.ry + off.turn); q1.setFromEuler(eu);
       if (c.h > 0) {                                           // held up to the screen
         camPoint(v2, c.px, c.py - c.lift * hand.w * 0.55, HAND_D - c.idx * 0.004); camera.localToWorld(v2);
         eu.set(0, 0, c.ry); q2.setFromEuler(eu).premultiply(camera.quaternion);
@@ -955,7 +990,7 @@
   }
   S.burst = function (kind, pos, opts) {
     opts = opts || {};
-    var r = resolve(pos), at = r.at, k = r.k, c = opts.color || [1, 0.85, 0.4], i, a, sp;
+    var r = opts.at ? { at: opts.at, k: 1 } : resolve(pos), at = r.at, k = r.k, c = opts.color || [1, 0.85, 0.4], i, a, sp;
     function ring(n, lo, hi, up0, up1, life, size, color, grav) {
       for (i = 0; i < n; i++) { a = Math.random() * 6.283; sp = rnd(lo, hi); emit(at, k, 0, 0, 0, Math.cos(a) * sp, rnd(up0, up1), Math.sin(a) * sp, rnd(life * 0.5, life), rnd(size * 0.5, size), color, grav); }
     }

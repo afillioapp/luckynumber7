@@ -327,6 +327,7 @@
         UI.dickySay(null);
         S.setDrinks([]); poured = null;
         UI.setBar(bar.info, e.borrow);
+        if (bar.info.pressure.id === 'tab' && bar.handsLeft === 1) { Au.sfx('lastcall'); UI.toast('<b>Last call!</b> One hand left, then the doors close.', 'boss'); }
         if (e.borrow) UI.toast('Zeus borrows <b>' + D.GIMMICKS[e.borrow].name + '</b>', 'boss');
         break;
       case 'drink': {
@@ -356,9 +357,11 @@
         await wait(1.15);
         break;
       case 'board':
-        S.sync(st, { stagger: 0.13 });
-        for (var j = 0; j < (e.street === 'flop' ? 3 : 1); j++) Au.sfx('card', j * 0.13);
-        await wait(e.street === 'flop' ? 0.85 : 0.6);
+        var how = bar.info.boss && S.dealStyle ? S.dealStyle(bar.info.gim) : null, cards = e.street === 'flop' ? 3 : 1;      // every boss deals in their own way
+        S.sync(st, { stagger: how ? how.gap : 0.13, deal: how });
+        if (how) S.dealerPulse();
+        for (var j = 0; j < cards; j++) Au.sfx(how ? how.land[3] : 'card', how ? j * how.gap + how.secs : j * 0.13);
+        await wait(how ? (cards - 1) * how.gap + how.secs + 0.45 : cards === 3 ? 0.85 : 0.6);
         break;
       case 'swapSlots':
         S.sync(st);
@@ -542,6 +545,10 @@
     UI.hud(h, { keepScore: keep || (bar && bar.hand && bar.hand.need === 'done') });
   }
 
+  /* Once the cards are on their way the buttons are done; refresh() brings back the ones for the next move. Swapping two cards leaves them alone. */
+  var BIG_MOVES = ['deal', 'board', 'discard', 'redraw', 'showdown'];
+  function clearBtns() { UI.mainBtn('', false); UI.altBtn(null); UI.betBtn(null); }
+
   async function play(res) {
     if (!res || !res.ok) {
       if (res && res.why && res.why !== 'not now') UI.toast(res.why, 'bad');
@@ -549,6 +556,7 @@
       return false;
     }
     busy = true;
+    if (res.events.some(function (e) { return BIG_MOVES.indexOf(e.t) >= 0; })) clearBtns();
     try {
       for (var i = 0; i < res.events.length; i++) await playEvent(res.events[i]);
       // the engine deals the next street by itself once a pair has gone
@@ -688,7 +696,7 @@
       if (bar.over === 'won' && !E.bottleCost(profile, bar.info)) { takePrize(); return; }
       if (bar.over) { finishBar(); return; }
       busy = true;
-      UI.banner(null); UI.tally(null);
+      clearBtns(); UI.banner(null); UI.tally(null);
       await S.clearTable();
       busy = false;
       nextHand();
@@ -981,9 +989,11 @@
         S.titleCards(false);
         UI.intro(0);
         break;
-      case 'intro': Au.sfx('click'); UI.intro(+data.i); break;
+      case 'story': Au.sfx('click'); S.titleCards(false); UI.intro(0, true); break;             // from the menu: no journey is touched
+      case 'intro': Au.sfx('click'); UI.intro(+data.i, !run); break;
       case 'intro-done':
         Au.sfx('click');
+        if (!run) { goTitle(); break; }
         if (!profile.seenHelp) { profile.seenHelp = true; save(); backFn = showStage; UI.help('back'); }
         else showStage();
         break;

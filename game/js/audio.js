@@ -119,6 +119,9 @@
     boss: function (t) { [55, 82.4, 110].forEach(function (f) { tone(f, t, 1.4, 'sawtooth', 0.14); }); },
     cock: function (t) { noise(t, 0.05, 2600, 3, 0.6); tone(420, t, 0.05, 'square', 0.12); noise(t + 0.16, 0.07, 1500, 3, 0.8); tone(210, t + 0.16, 0.08, 'square', 0.16); },
     pet: function (t) { for (var i = 0; i < 4; i++) tone(330 + i * 70 + Math.random() * 60, t + i * 0.075, 0.09, 'sine', 0.13, null, 620 + i * 90); },      // happy bubbles
+    lastcall: function (t) { [0, 0.28, 0.56].forEach(function (d) { tone(1180, t + d, 0.9, 'sine', 0.2); tone(2950, t + d, 0.35, 'sine', 0.07); }); },      // the barman rings the brass bell
+    shot: function (t) { noise(t, 0.05, 3200, 0.7, 0.7); noise(t, 0.28, 420, 0.5, 0.7, 'lowpass'); tone(150, t, 0.16, 'square', 0.16, null, 50); },
+    offer: function (t) { tone(82, t, 0.5, 'sine', 0.5, null, 48); noise(t, 0.12, 240, 0.8, 0.4, 'lowpass'); },      // one beat of a big drum
     whoosh: function (t) { noise(t, 0.4, 700, 0.6, 0.3); },
     passout: function (t) { tone(700, t, 1.1, 'sine', 0.3, null, 90); },
     bottle: function (t) { [392, 523, 659, 784, 1047].forEach(function (f, i) { tone(f, t + i * 0.12, 0.5, 'triangle', 0.24); }); tone(1568, t + 0.6, 0.9, 'sine', 0.12); }

@@ -16,12 +16,12 @@
     <div id="topbar">
       <nav id="menubar" class="menuicons" aria-label="Menu"></nav>
       <div id="goal">
-        <div id="goal-label"><span class="display">Chips</span> <b id="chips">0</b> <span class="of">/ <span id="target">0</span></span></div>
+        <div id="goal-label"><span class="display">Chips</span> <i class="chip" aria-hidden="true"></i><b id="chips">0</b> <span class="of">/ <span id="target">0</span></span><span id="goal-prize" class="hidden"><img alt="" draggable="false"><span></span></span></div>
         <div id="goal-bar"><div id="goal-fill"></div></div>
       </div>
       <div id="hands" data-tip="Hands left in this bar"></div>
       <div id="cash" data-tip="Your cash: buys drinks here and gear between bars">$0</div>
-      <img id="player-face" alt="You" data-tip="The Tabminator. The drunker you get, the worse you look.">
+      <img id="player-face" alt="You" data-tip="The Drunkinator. The drunker you get, the worse you look.">
       <div id="drunk" data-tip="How drunk you are. Past the mark, every drink risks a pass-out.">
         <div id="drunk-label" class="display">Sober</div>
         <div id="drunk-bar"><div id="drunk-fill"></div><div id="drunk-limit"></div></div>
@@ -102,6 +102,7 @@
   var voxel = !/[?&]flat\b/.test(location.search);
   if (voxel) document.documentElement.className = 'voxel';
   (voxel ? ['vendor/three', 'art-pixel', 'voxels', 'scene3d', 'room', 'vista'] : ['gl', 'scene']).forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });
+  if (voxel && /[?&]newcards\b/.test(location.search)) ['card-sprites', 'card-face'].forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });      // the redesigned West cards, for a look before they go in
 })();
 </script>
 <script src="js/audio.js"></script>

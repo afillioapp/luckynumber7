@@ -163,7 +163,7 @@
     {
       id: 1, key: 'west', icons: ['🍺', '🚢', '⛏️', '🎷', '🌴', '🎰', '⭐'], name: 'The Wild West', sub: 'Texas, 1870s',
       tagline: 'Home turf. You are broke, thirsty, and the saloon lights are on. Dicky sloshes in his plastic bag beside you.',
-      pressure: { id: 'tab', name: 'The Bar Tab', text: 'Sitting at a table costs money every hand. Slow, safe play bleeds you dry.' },
+      pressure: { id: 'tab', name: 'Last Call', text: 'The saloon is closing. Win the chips before the last hand is played or you are thrown out, and every hand you sit there goes on your tab.' },
       hands: 5, shop: 'The General Store', seven: 'cowgirl',
       drinks: ['beer', 'bourbon', 'tequila', 'snakeoil'],
       passout: 'Face-down in the desert outside town.',
@@ -548,7 +548,7 @@
   }
 
   /* The traveller: a wink at a certain film about a man who also arrives through time without his clothes. */
-  var HERO = { name: 'The Tabminator', exit: ['“I’ll be back. I left my trousers.”', '“I’ll be back. Keep the stool warm.”', '“I’ll be back. Put it on the tab.”'], bare: ['I need your boots, your coat and your whiskey? Get in line, pal.', 'Another one from the future with no trousers.', 'No shirt, no shoes, no credit, Tabminator.'] };
+  var HERO = { name: 'The Drunkinator', exit: ['“I’ll be back. I left my trousers.”', '“I’ll be back. Keep the stool warm.”', '“I’ll be back. Put it on the tab.”'], bare: ['I need your boots, your coat and your whiskey? Get in line, pal.', 'Another one from the future with no trousers.', 'No shirt, no shoes, no credit, Drunkinator.'] };
 
   var STORY = {
     /* One page at a time. art: a picture key for UI.url. */
@@ -557,7 +557,7 @@
       { lines: ['It is about love.', 'A divine love.'] },
       { lines: ['They say luck only ever loves you once.', 'If the cards adore you, your heart will always lose.'] },
       { lines: ['The cards adored our hero.', 'You can guess the rest.'] },
-      { art: 'hero', lines: ['“I am THE TABMINATOR. I come from the future. I have never paid a tab.”', 'That is you. Time travel burns off your clothes. The lucky underpants survived.'] },
+      { art: 'hero', lines: ['“I am THE DRUNKINATOR. I come from the future. I have never paid a tab.”', 'That is you. Time travel burns off your clothes. The lucky underpants survived.'] },
       { lines: ['“It was love that carried me here. Not love for a face. Love for a glass with the last of the evening sun in it.”', '“Others cross the centuries by machine. I take one sip, make one wish, and wake where the night is still young.”'] },
       { art: 'dicky', lines: ['And this is DICKY: goldfish, intellectual, financial advisor, only friend.', 'Whatever century you land in, he lands with you. He has already read about it.'] },
       { art: 'bottle:7:7:1:1:0', lines: ['Somewhere out there is THE BOTTLE, the drink of the gods.', 'They say whoever opens it may ask heaven for anything. Even love.'] },

@@ -6,7 +6,7 @@
     west: {
       insets: ['The Klondike', 'The Riviera'],
       /* The side each bar's name is written on, and the bend of the road from it to the next (in % of the map), so no road crosses the whole country. */
-      wide: { side: 'bbbrrbl', bends: [[50.5, 72], [40, 2], [36, 4], [71, 58], [73, 58], [74, 112, 40, 104]] },
+      wide: { side: 'bbbrrbl', bends: [[50, 74], [44, 18], [36, 4], [72, 58], [74, 54], [88, 112, 40, 112]] },
       tall: { side: 'bbrrlrb', bends: [[50, 45], [66, 66], [70, 40], [84, 32], [92, 66], [52, 60, 10, 60]] }
     }
   };

@@ -5,7 +5,7 @@
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports;
   var D = isNode ? require('./data.js') : root.MLC.Data;
-  var Wd = {}, GOLD = '#e9b44c', GOLD2 = '#a8741c', SKIN = '#eab38c', SKIN2 = '#cf9068', HAIR = '#7a4a26', WHITE = '#fffaf0', DARK = '#20120c';
+  var Wd = {}, GOLD = '#e9b44c', GOLD2 = '#a8741c', SKIN = '#eab38c', SKIN2 = '#cf9068', HAIR = '#7a4a26', HAIR2 = '#5f371a', WHITE = '#fffaf0', DARK = '#20120c';
 
   function brim(c, w, d) { return ['b', -w, 0, -d, w * 2, 1, d * 2, c]; }
   function star(y, z) { return [['b', -1, y, z, 2, 3, 1, GOLD], ['b', -2, y + 1, z, 4, 1, 1, GOLD]]; }
@@ -117,11 +117,14 @@
   };
   /* Head only, or the whole figure. level = how drunk, 0-4. */
   Wd.headOps = function (look, level) {
-    // nobody ever sees the face: it stays in the shadow of the hat, and only the drink shows on it
-    var o = [['b', -5, 19, -4, 10, 9, 9, '#5f4236'], ['b', -5, 22, -5, 10, 6, 2, HAIR], ['m', -6, 23, -3, 1, 5, 4, HAIR], ['b', -5, 27, -4, 10, 1, 9, HAIR], ['m', -6, 22, 1, 1, 2, 2, SKIN2],
-      ['b', -5, 23, 4, 10, 4, 1, '#2a1a1c'], ['b', -5, 21, 4, 10, 2, 1, '#43302b'], ['b', -5, 19, 4, 10, 1, 1, '#8a624c']];
-    if (level) o.push(['m', -5, 20, 4, 2, 1, 1, level > 2 ? '#d8543e' : '#a85a46']);
-    if (level > 1) o.push(['b', -1, 21, 5, 2, 1 + (level > 2), 1, level > 3 ? '#ff4a34' : '#c8402f']);
+    // a real face, but the eyes stay a secret: shaggy hair hangs over them. Below it a big nose, stubble and a crooked smile.
+    var STUB = '#c08c68', o = [['b', -5, 21, -4, 10, 7, 9, SKIN], ['b', -4, 19, -3, 8, 1, 8, STUB], ['b', -5, 20, -4, 10, 2, 9, STUB], ['b', -3, 21, 4, 6, 1, 1, SKIN],
+      ['b', -5, 23, 4, 10, 2, 1, SKIN2], ['b', -1, 22, 5, 2, 2, 1, '#f2c09a'], ['b', -1, 24, 5, 2, 1, 1, SKIN], ['b', -2, 20, 4, 3, 1, 1, '#7e3f30'], ['b', 1, 21, 4, 1, 1, 1, '#7e3f30'],
+      ['b', -5, 21, -5, 10, 7, 3, HAIR], ['b', -5, 27, -4, 10, 1, 9, HAIR], ['m', -6, 23, -4, 1, 5, 4, HAIR], ['m', -6, 25, 0, 1, 3, 4, HAIR], ['m', -6, 22, 0, 1, 3, 2, SKIN2], ['m', -5, 22, 3, 1, 4, 2, HAIR2],
+      ['b', -5, 25, 4, 10, 3, 1, HAIR], ['b', -4, 23, 4, 3, 2, 1, HAIR], ['b', 1, 23, 4, 3, 2, 1, HAIR], ['b', -4, 22, 4, 1, 1, 1, HAIR], ['b', 2, 22, 4, 1, 1, 1, HAIR], ['b', -3, 23, 4, 1, 3, 1, HAIR2], ['b', 0, 25, 4, 1, 2, 1, HAIR2], ['b', 3, 23, 4, 1, 3, 1, HAIR2],
+      ['b', -5, 26, 5, 6, 2, 1, HAIR], ['b', 2, 26, 5, 3, 2, 1, HAIR]];
+    if (level) o.push(['m', -4, 22, 4, 2, 1, 1, level > 2 ? '#e0604a' : '#e08a6c']);
+    if (level > 1) o.push(['b', -1, 22, 5, 2, 1 + (level > 2), 1, level > 3 ? '#ff4a34' : '#d8553e']);
     return o.concat(Wd.ITEMS.face[look.face].ops, Wd.lift(Wd.ITEMS.hat[look.hat].ops, 28));
   };
   /* The body is drawn larger than the head, so the head does not outgrow it: every edge moves out to the next whole voxel. */

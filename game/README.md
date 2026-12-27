@@ -38,7 +38,9 @@ hanger with your boots under it, trophies mark 1, 10, 25 and 47 achievements, an
 A **time portal** glows in the corner behind a sheet that is too small to hide it: click it to step into any world you have reached. After you have won, it leads back into your finished journey.
 The **endless night** is locked until you mix The Last Call: one named bottle from every world, each at least 75% full. Click the door for the recipe. The bottles are not used up, and anyone who already played an endless night keeps it.
 
-**Clothes** (`js/wardrobe.js`): hats, jackets, trousers, face and boots. You are The Tabminator (`HERO` in `js/data.js`) and start in your lucky underpants. Each world's boss gives a hat and a
+The main menu can play the introduction again ("Introduction"); it never touches the saved journey.
+
+**Clothes** (`js/wardrobe.js`): hats, jackets, trousers, face and boots. You are The Drunkinator (`HERO` in `js/data.js`) and start in your lucky underpants. Each world's boss gives a hat and a
 jacket, and the rest are bought with the journey's cash and kept forever. They are looks only and never change a rule.
 
 **At the table:** click the menu card to read and order drinks. Pull the slider above Deal to bet: chips move from your pile to the
@@ -61,7 +63,7 @@ change its deck's colours and pictures; the pixel cards keep their own lettering
 - **Achievements.** 47 achievements, including a straight flush in each of the seven worlds.
 - **Hangovers.** A 7-step difficulty ladder. Bringing THE BOTTLE home unlocks the next hangover, and each one stacks a new rule: tougher bosses, less starting cash, pricier drinks, fewer hands, pricier shops, a weaker stomach, and finally tougher bars everywhere.
 - **Deck customiser.** Turn each court card and ace through that world's pictures with the arrows, for all four suits at once or suit by suit, or use your own picture. Colours, the card back and the boss's table can change too.
-- **The traveller** has no visible face: it stays in the shadow of the hat. Only drink shows on it.
+- **The traveller** keeps his eyes a secret: shaggy hair hangs over them. The rest is a big nose, stubble and a crooked smile, and drink turns the nose and cheeks red.
 - **World decks.** Every world has its own dedicated deck, unlocked by completing that world (beating its boss). It has the world's lettering and colours and its own characters on the Jack, Queen, King and Ace: the Cowboy, the Cowgirl Seven and the Sheriff in the West, Dracula and the Countess in the castle, Zeus and the Muse on Olympus, and so on. Until then the world plays with the classic deck. An unlocked deck can be customized under "Card decks" (title screen, map or pause menu): font, colours, which of that world's pictures goes on each card, or your own uploaded picture. Uploaded pictures are shrunk to card size and stay in this browser's save.
 - **The theme song.** One slow, relaxed tune (8 bars) that every world re-arranges in its own style: soft fiddle and guitar in the West, clay flute and log drums in the Aztec Empire, a theremin in Area 51, harpsichord and organ in Dracula's castle, marimba and bubbles in Atlantis, bells and a low choir in the Underworld, horns and harp on Olympus. Then comes a short tune of the world's own, then the band alone for a while. Every second round a quiet harmony joins in. Drink changes the band: each drink bends the tune, then sets a new key, speed and mood for that hand, and the drunker you are, the slower and sloppier they play.
 - **Dicky.** Your goldfish sits on the table beside your hand, in a different container in every world (a plastic bag in the West, a painted vase in the Aztec Empire, and so on), and his mood follows how drunk you are: calm when you are sober, dancing when you are tipsy, giddy when you are drunk, in tears when you are close to passing out, belly up beyond that. A won or lost hand passes over his face for a moment. He calls himself your financial advisor: he sits by your chips, and after every lost hand or lost bar he has a sarcastic comeback (`DICKY` in `js/data.js`). Every time you drink you toast him (`TOASTS`) and clink your glass on his bowl; water just goes straight down.
@@ -104,3 +106,7 @@ node tests/sim.js 200 smart 7   # the same on Hangover 7
 ```
 
 `index.html?gallery` shows the generated cards and rooms; `index.html?gallery&people` shows every dealer in every mood, the player's five drunk states, Dicky in every mood and every container, the felt logos and the bottles.
+
+## Redesigned cards (preview)
+
+Open `index.html?newcards` to play the Wild West with the new cards. The pictures are in `tools/card-art/<world>/`, one file each; put a painted `king.png` (or `king-hearts.png`) beside `king.svg` and it is used instead. Then run `python3 tools/build-cards.py`, which writes `js/card-sprites.js`. Ranks, suits, pips and frames are drawn by `js/card-face.js`.

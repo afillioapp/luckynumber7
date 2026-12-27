@@ -55,7 +55,7 @@ b { font-weight: 700; }
   padding: 0.6em 1em 0.7em; background: linear-gradient(rgba(8, 5, 3, 0.94), rgba(8, 5, 3, 0.86));
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: 0 0.4em 1.4em rgba(0, 0, 0, 0.7);
 }
-.menuicons { display: flex; gap: 0.4em; } #menubar { flex: 1 1 0; min-width: 0; }
+.menuicons { display: flex; gap: 0.4em; } #menubar { flex: 1 1 0; min-width: max-content; }
 .menuicons .iconbtn { flex: none; } .menuicons .iconbtn img { width: 1.5em; height: 1.5em; } .menuicons .iconbtn.off { opacity: 0.45; }
 #modal .menuicons { display: none; justify-content: center; margin-top: 0.8em; } #modal .menuicons [data-act=menu] { display: none; }
 @media (max-width: 760px) { #menubar { flex: none; } #menubar .iconbtn:not([data-act=menu]) { display: none; } #modal .menuicons { display: flex; } }
@@ -668,7 +668,7 @@ body:not(.voxel) #prize.stand::after { content: ""; position: absolute; left: 50
 .voxel #banner .big { -webkit-text-stroke: 0; } .voxel #banner .big.win { background: none; color: #ffd76a; filter: none; text-shadow: 0 4px 0 #120a0e; }
 .voxel #bottom { background: linear-gradient(transparent, rgba(18, 8, 14, 0.75) 60%); }
 .voxel .mapboard { border: 0; box-shadow: 0 0 0 var(--px) #120a0e; image-rendering: pixelated; }
-.voxel .mapboard svg { shape-rendering: crispEdges; } .voxel .mapboard .road { stroke-linecap: butt; } .voxel .mapboard .road.dash { stroke-width: 6px; stroke-dasharray: 6px 10px; }
+.voxel .mapboard svg { shape-rendering: crispEdges; } .voxel .mapboard .road { stroke-linecap: butt; } .voxel .mapboard .road { stroke-width: 7px; } .voxel .mapboard .road.dash { stroke-width: 3px; stroke-dasharray: 5px 7px; } .mapboard:not(.real) .stop2.here .lbl { position: relative; top: 0.5em; }
 .voxel .stop2 .medal { border: 0; background: #e0b878; box-shadow: var(--block); } .voxel .stop2.done .medal { background: #f2bd4a; } .voxel .stop2.boss .medal { background: #c1272d; } .voxel .stop2.here .medal { box-shadow: 0 0 0 var(--px) #fff, 0 8px 0 3px rgba(0, 0, 0, 0.5); }
 .voxel .stop2 .lbl { font-family: var(--body); font-weight: 400; font-size: 0.85em; border: 0; } .voxel .stop2.here .lbl { background: #f2bd4a; }
 .voxel .stop2 .token { width: auto; height: 5.4em; border: 0; background: none; box-shadow: none; bottom: 62%; }
@@ -734,7 +734,7 @@ body:not(.voxel) #prize.stand::after { content: ""; position: absolute; left: 50
 .voxel [data-need="order"] #actions .btn, .voxel [data-need="arrange"] #actions .btn, .voxel [data-need="done"] #actions .btn { flex: none; }
 /* a real map: small pins, names beside them */
 .mapboard.real { background-size: 100% 100%; height: auto; border-radius: 0; box-shadow: 0 0 0 3px #120a0e; image-rendering: pixelated; width: min(100%, calc(var(--wide) * max(44vh, 15em))); margin: 0 auto; } .mapboard.real::before { background: none; }
-.mapboard.real .road { stroke: rgba(90, 20, 14, 0.35); stroke-width: 7px; } .mapboard.real .road.dash { stroke: #b3261e; stroke-width: 4px; stroke-dasharray: 8px 7px; }
+.voxel .mapboard.real .road, .mapboard.real .road { stroke: rgba(255, 240, 205, 0.4); stroke-width: 3px; } .voxel .mapboard.real .road.dash, .mapboard.real .road.dash { stroke: #a81f18; stroke-width: 2px; stroke-dasharray: 7px 5px; }
 .mapboard.real .maptitle { top: auto; bottom: 0.7em; }
 .sea { position: absolute; transform: translate(-50%, -50%); color: #3d2a14; opacity: 0.75; font-size: 0.8em; letter-spacing: 0.12em; white-space: nowrap; pointer-events: none; }
 .mapboard.real .stop2 .medal { font-size: 0.85em; } .mapboard.real .stop2.boss .medal { font-size: 0.95em; } .mapboard.real .stop2 .no { font-size: 0.75em; }
@@ -826,7 +826,7 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 .voxel [data-need="showdown"] #btn-alt { position: fixed; left: var(--x, 50%); top: var(--y, 75%); translate: -50% -50%; flex: none; white-space: nowrap; }
 
 /* the real map: pencilled roads ahead, names on the water, a brass plate under each inset */
-.mapboard.real .later .road { stroke: none; } .mapboard.real .later .road.dash { stroke: rgba(35, 18, 10, 0.6); stroke-width: 3px; stroke-dasharray: 3px 9px; }
+.voxel .mapboard.real .later .road, .mapboard.real .later .road { stroke: none; } .voxel .mapboard.real .later .road.dash, .mapboard.real .later .road.dash { stroke: rgba(35, 18, 10, 0.6); stroke-width: 2px; stroke-dasharray: 2px 7px; }
 .sea { color: #2a170a; opacity: 0.85; font-style: normal; } .sea.wet { color: #cfe6dc; opacity: 0.75; }
 .plaque { position: absolute; transform: translate(-50%, -55%); font-style: normal; font-size: 0.72em; padding: 0.15em 0.7em; background: #e9d5a4; color: #3a2414; box-shadow: 0 0 0 2px #3a2414; white-space: nowrap; pointer-events: none; }
 .mapboard.real .maptitle { left: 1.2em; bottom: 1em; }
@@ -841,3 +841,25 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 }
 @media (max-width: 760px) { .voxel #guide:has(.g-ladder) { left: 0; right: 0; transform: none; width: auto; } .voxel .g-ladder { flex: 1 1 0; min-width: 0; } }
 @media (min-width: 1400px) and (min-height: 600px) { .voxel #hint { max-width: 13.5em; margin-bottom: -2.8em; } }   /* beside the strip, clear of the cards */
+
+/* a big map: the bar's card becomes a slim strip under it (large screens) */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .sheet.map { width: min(110em, 97vw); padding: 0.6em 1em 0.8em; }
+  .sheet.map .wtabs { margin-bottom: 0.5em; } .voxel .sheet.map .wtab, .sheet.map .wtab { flex-direction: row; justify-content: center; width: auto; min-width: 5em; padding: 0.2em 0.7em 0.2em 0.4em; } .sheet.map .wtab img { width: 2em; height: 2em; }
+  .sheet.map .mapboard { height: max(20em, 100vh - 17.5em); } .sheet.map .mapboard.real { height: auto; width: min(100%, calc(var(--wide) * max(20em, 100vh - 17.5em))); }
+  .sheet.map .nextbar { margin-top: 0.6em; padding: 0.5em 1em; gap: 1.6em; }
+  .sheet.map .nextbar > div:first-child { display: grid; grid-template: auto 1fr / 12em 1fr; column-gap: 1.4em; } .sheet.map .nextbar dl { grid-area: 1 / 2 / 3 / 3; margin: 0; grid-template-columns: auto 1fr auto 1fr; align-content: center; font-size: 0.82em; }
+  .sheet.map .nextbar .nums { display: grid; grid-template-columns: auto auto; column-gap: 0.7em; align-items: baseline; } .sheet.map .nextbar .nums > :nth-child(n+3) { grid-column: 1 / -1; margin-top: 0 !important; font-size: 0.85em; }
+  .sheet.map .rowbtns { margin-top: 0.7em; }
+}
+
+/* what the chips are for: the prize bottle and its price */
+#goal-label .chip { align-self: center; flex: none; width: 1.3em; height: 1.3em; border-radius: 50%; border: 0.24em dashed #f6ead0; background: #b3262a; background-clip: border-box; box-shadow: 0 0 0 0.12em #120a0e; }
+#goal-prize { display: inline-flex; align-self: center; align-items: center; gap: 0.25em; margin-left: 0.5em; pointer-events: auto; font-size: 1.15em; font-weight: 700; color: #b9f0a0; }
+#goal-prize.hidden { display: none; }
+#goal-prize img { height: 2em; margin: -0.3em 0; image-rendering: pixelated; }
+#hands.last .lbl { display: inline; color: #ff8a5c; font-weight: 700; }
+#hands.last .pip:not(.used) { background: #ff6a3c; animation: lastcall 0.9s steps(2) infinite; }
+@keyframes lastcall { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { #hands.last .pip { animation: none; } }
+@media (orientation: portrait) and (max-width: 600px) { #goal-label > .display { display: none; } #goal-prize { margin-left: 0.2em; font-size: 1em; } #hands.last .lbl { display: none; } }

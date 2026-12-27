@@ -146,7 +146,7 @@
 
     if (shut) add(g, 'lock', [['b', -9, 19, 3, 18, 2, 1, '#8a8a92'], ['b', -3, 14, 3, 6, 7, 3, GOLD], ['b', -2, 21, 4, 1, 3, 1, '#c9c9d2'], ['b', 1, 21, 4, 1, 3, 1, '#c9c9d2'], ['b', -2, 24, 4, 4, 1, 1, '#c9c9d2'], ['b', -1, 16, 6, 1, 3, 1, DARK]], 0.075, 0, 0, 0);
 
-    // the portal, tucked in the corner behind a sheet that is too small for it: a ring, two swirls turning against each other, and sparks that get out
+    // the portal, tucked in the corner behind a sheet that very nearly hides it (about a tenth shows): a ring, two swirls turning against each other, and sparks that get out
     var pt = L.portal, rx = pt[3], ry = pt[4], q = 0.09, ring = [], seen = {};
     g = thing('portal', 'Time portal', pt[0], pt[1], pt[2], rx * 2, ry * 2);
     for (i = 0; i < 240; i++) {
@@ -158,16 +158,16 @@
       var hold = new T.Group(), m = new T.Mesh(o.quad, new T.MeshBasicMaterial({ map: K.canvasTex(swirl(n), true), transparent: true, depthWrite: false }));
       hold.position.set(0, ry, 0.05 + n * 0.06); hold.scale.set(rx * 2, ry * 2, 1); hold.add(m); g.add(hold); return m;
     });
-    var hung = [], cols = Math.round(rx * 1.75 / 0.07), long = Math.round(ry * 1.5 / 0.07), x0 = -Math.round(cols * 0.36);
+    var hung = [], cols = Math.round(rx * 2.15 / 0.07), long = Math.round(ry * 1.92 / 0.07), x0 = -Math.round(cols * 0.5);
     for (i = 0; i < cols; i++) {                               // folds, a torn hem, and patches where it has burned through before
-      var fold2 = [0, 1, 1, 0, -1][i % 5], end = long - [0, 2, 1, 3, 0, 4, 2][i % 7] - Math.round(i * 0.35), tone = ['#8f7f6a', '#a8977e', '#bbaa90', '#a8977e', '#7d6e5c'][i % 5];
+      var fold2 = [0, 1, 1, 0, -1][i % 5], end = long - [0, 2, 1, 3, 0, 4, 2][i % 7] - Math.round(i * 0.12), tone = ['#8f7f6a', '#a8977e', '#bbaa90', '#a8977e', '#7d6e5c'][i % 5];
       hung.push(['b', x0 + i, -end, 1 + fold2, 1, end, 1, tone], ['b', x0 + i, -end, 1 + fold2, 1, 1, 1, '#6b5c4c']);
       if (i > 2 && i < 8) hung.push(['b', x0 + i, -12, 1 + fold2, 1, 6, 1, i % 2 ? '#8d2230' : '#a3323e']);
       if (i > cols - 8 && i < cols - 3) hung.push(['b', x0 + i, -long + 9, 1 + fold2, 1, 5, 1, i % 2 ? '#3f6a7a' : '#4f7d8d']);
     }
     hung.push(['b', x0 - 1, -1, 0, 2, 2, 4, GOLD], ['b', x0 + cols - 2, -1, 0, 2, 2, 4, GOLD]);
     o.cloth = new T.Group(); o.cloth.position.set(0, ry * 2 + 0.12, 0.28); o.cloth.rotation.z = -0.07; g.add(o.cloth); add(o.cloth, 'cloth' + rx, hung, 0.07, 0, 0, 0);
-    var leak = new T.PointLight(0x6a8cff, 9, 5, 1.6); leak.position.set(-rx * 0.7, ry * 0.7, 0.9); g.add(leak);
+    var leak = new T.PointLight(0x6a8cff, 6, 5, 1.6); leak.position.set(-rx * 1.5, ry * 0.5, 0.35); g.add(leak);
     if (L === LAYOUTS.wide) { var side = flat(f, planks(200, 200, '#5c3531', '#3d211e', true), 20, 20, 7.0, 10, 10); side.rotation.y = -Math.PI / 2; }      // the wall that makes it a corner
     o.sparks = []; for (i = 0; i < 14; i++) { var sp = add(f, 'spark' + i % 2, [['b', 0, 0, 0, 1, 1, 1, i % 2 ? '#9fe8ff' : '#c9a4ff']], 0.09, 0, 0, 0); sp.material = o.signMat; sp.castShadow = false; o.sparks.push(sp); }
 
@@ -236,7 +236,7 @@
     spots.forEach(function (s, i) { var up = hot === i && !o.focus ? 1.05 + Math.sin(time * 6) * 0.012 * idle : 1, k = s.g.scale.x + (up - s.g.scale.x) * Math.min(1, dt * 14); s.g.scale.setScalar(k); });
     o.me.rotation.y = o.focus ? (idle ? Math.sin(time * 0.7) * 0.75 : 0.3) : -0.25 + mx * 0.4 * idle; o.me.position.y = Math.abs(Math.sin(time * 1.4)) * 0.03 * idle;
     var near2 = spots[hot] && spots[hot].act === 'portal' ? 3 : 1; o.swirl[0].rotation.z -= dt * 0.5 * near2 * idle; o.swirl[1].rotation.z -= dt * 1.1 * near2 * idle;
-    o.cloth.rotation.x = -(0.05 + Math.sin(time * 1.3) * 0.03 + (near2 > 1 ? 0.3 + Math.sin(time * 9) * 0.04 : 0)) * idle; o.cloth.rotation.y = Math.sin(time * 0.9) * 0.05 * idle;      // it breathes; point at it and it blows open
+    o.cloth.rotation.x = -(0.05 + Math.sin(time * 1.3) * 0.03 + (near2 > 1 ? 0.45 + Math.sin(time * 9) * 0.04 : 0)) * idle; o.cloth.rotation.y = Math.sin(time * 0.9) * 0.05 * idle;      // it breathes; point at it and it blows open
     var pt = L.portal; o.sparks.forEach(function (m, i) {
       var k = (i / o.sparks.length + time * 0.16 * near2 * idle) % 1, a = Math.PI * (0.62 + (i * 0.37 % 1) * 0.85), far = 0.9 + k * 0.55;
       m.position.set(pt[0] + Math.cos(a) * pt[3] * far, pt[1] + pt[4] + Math.sin(a) * pt[4] * far + k * 0.35, pt[2] + 0.35 + k * 0.5); m.scale.setScalar(o.focus ? 0 : Math.sin(k * Math.PI) * 0.8 + 0.02);
