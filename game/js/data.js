@@ -551,12 +551,13 @@
   var HERO = { name: 'The Drunkinator', exit: ['“I’ll be back. I left my trousers.”', '“I’ll be back. Keep the stool warm.”', '“I’ll be back. Put it on the tab.”'], bare: ['I need your boots, your coat and your whiskey? Get in line, pal.', 'Another one from the future with no trousers.', 'No shirt, no shoes, no credit, Drunkinator.'] };
 
   var STORY = {
-    /* One page at a time. art: a picture key for UI.url. */
+    /* One page at a time. art: a picture key for UI.url. burp: the line that is a burp, heard as it appears. */
     intro: [
-      { lines: ['This is a story.', 'No. A legend.'] },
-      { lines: ['It is about love.', 'A divine love.'] },
-      { lines: ['They say luck only ever loves you once.', 'If the cards adore you, your heart will always lose.'] },
-      { lines: ['The cards adored our hero.', 'You can guess the rest.'] },
+      { lines: ['This is a story.', 'A love story.'] },
+      { lines: ['Of a legend…', 'and his love.'] },
+      { lines: ['A divine love.', '*BUUUURP*'], burp: 1 },
+      { art: 'hero', lines: ['“In my galaxy we say: those who have luck in gambling and cards have no luck in relationships and love…”'] },
+      { art: 'drink:beer', lines: ['“To love…”'] },
       { art: 'hero', lines: ['“I am THE DRUNKINATOR. I come from the future. I have never paid a tab.”', 'That is you. Time travel burns off your clothes. The lucky underpants survived.'] },
       { lines: ['“It was love that carried me here. Not love for a face. Love for a glass with the last of the evening sun in it.”', '“Others cross the centuries by machine. I take one sip, make one wish, and wake where the night is still young.”'] },
       { art: 'dicky', lines: ['And this is DICKY: goldfish, intellectual, financial advisor, only friend.', 'Whatever century you land in, he lands with you. He has already read about it.'] },

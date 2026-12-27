@@ -159,9 +159,14 @@
   /* What the player sees between journeys: 'menu', 'room' or 'settings'. Screens opened from one of them come back to it. */
   var place = 'menu';
   function drawPlace() { if (place === 'room') UI.room(profile); else if (place === 'settings') UI.settings(profile); else UI.title(profile); }
-  function redrawSettings() { if (!bar) drawPlace(); else { UI.menuBar(profile); if (UI.modalOpen()) UI.pause(profile); } }
+  function redrawSettings() {
+    var open = UI.modalOpen();
+    if (!bar && document.querySelector('#screen [data-act="sound"]')) drawPlace();      // only the screens that show these switches; the map stays where it is
+    if (open) { if (bar) UI.pause(profile); else UI.more(profile); }
+    UI.menuBar(profile);
+  }
   function goTitle() {
-    bar = null; run = null; target = null; runBackup = null;
+    bar = null; run = null; target = null; runBackup = null; UI.menuBar(profile);
     UI.showHud(false); UI.modal(null);
     S.setMode('title'); S.setDrunk(0); senses(0); band(); poured = null; S.setHighlight(null); S.setDrinks([]);
     var w = D.WORLDS[(profile.run && !profile.run.over ? profile.run.world : 1) - 1];
@@ -937,6 +942,7 @@
         break;
       case 'take': takePrize(); break;
       case 'drinks': Au.sfx('click'); UI.drinksToggle(); break;
+      case 'stop-more': UI.stopMore(); break;
       case 'fold': profile.settings.fold = UI.fold(data.k); save(); break;
       case 'guide': UI.guideToggle(data.k); break;
       case 'stake': stake(+data.n, data.live); break;
@@ -945,8 +951,17 @@
       case 'seven': useSeven(data.id); break;
       case 'rank': rankChosen(+data.r); break;
       case 'cancel-target': cancelTarget(); break;
-      case 'menu': if (bar) UI.pause(profile); break;
-      case 'home': case 'to-map': if (bar) UI.leaveBar(name === 'to-map' ? 'map' : 'home'); break;
+      case 'menu': if (bar) UI.pause(profile); else { Au.sfx('click'); UI.more(profile); } break;
+      case 'home': case 'to-map':
+        if (busy) break;
+        Au.sfx('click');
+        if (bar) { UI.leaveBar(name === 'to-map' ? 'map' : 'home'); break; }
+        if (S.setHome) { S.setHome(false); M.Room.focus(false); }
+        A.onDeckChange = null;
+        if (name === 'home') { place = 'menu'; goTitle(); break; }
+        if (!run) { slot = profile.run && !profile.run.over ? 'run' : 'endless'; run = profile[slot]; }
+        if (run && !run.over) showStage(); else { run = null; UI.toast('Start a journey first.'); }
+        break;
       case 'resume': UI.modal(null); break;
       case 'quit':
         if (bar && runBackup) { profile[slot] = JSON.parse(runBackup); }

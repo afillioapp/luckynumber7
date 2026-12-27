@@ -350,6 +350,11 @@
   A.deckVersion = function () { return deckVersion; };
   A.setDecks = function (d, unlocked) { decks = d || {}; unlockedDecks = unlocked || {}; deckVersion++; picCache = {}; };
   A.deckUnlocked = function (w) { return !!unlockedDecks[w]; };
+  /* Has the player changed this deck's cards? (The boss's table and choices set back to the world's own do not count.) */
+  A.deckOwn = function (w) {
+    var o = decks[w] || {}, base = WORLD_DECKS[w] || {};
+    return !!unlockedDecks[w] && Object.keys(o).some(function (k) { return !/^(T|imgs|font)$/.test(k) && o[k] !== base[k.replace(/[0-3]$/, '')]; });
+  };
   A.deckFor = function (w) {
     var pal = D.WORLDS[(w || 1) - 1].pal, o = decks[w] || {};
     // packBack / paperSet: the asset-pack back and paper are used unless the player recoloured them in the editor

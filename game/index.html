@@ -14,7 +14,7 @@
 <div id="ui">
   <div id="hud" class="hidden">
     <div id="topbar">
-      <nav id="menubar" class="menuicons" aria-label="Menu"></nav>
+      <span id="menuspace"></span>
       <div id="goal">
         <div id="goal-label"><span class="display">Chips</span> <i class="chip" aria-hidden="true"></i><b id="chips">0</b> <span class="of">/ <span id="target">0</span></span><span id="goal-prize" class="hidden"><img alt="" draggable="false"><span></span></span></div>
         <div id="goal-bar"><div id="goal-fill"></div></div>
@@ -72,6 +72,7 @@
   </div>
 
   <div id="screen"></div>
+  <nav id="menubar" class="menuicons" aria-label="Menu"></nav>
   <div id="modal"></div>
   <div id="toasts"></div>
   <div id="tip"></div>
@@ -102,7 +103,7 @@
   var voxel = !/[?&]flat\b/.test(location.search);
   if (voxel) document.documentElement.className = 'voxel';
   (voxel ? ['vendor/three', 'art-pixel', 'voxels', 'scene3d', 'room', 'vista'] : ['gl', 'scene']).forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });
-  if (voxel && /[?&]newcards\b/.test(location.search)) ['card-sprites', 'card-face'].forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });      // the redesigned West cards, for a look before they go in
+  if (voxel) ['card-sprites', 'card-face'].forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });      // the redesigned cards (the Wild West so far)
 })();
 </script>
 <script src="js/audio.js"></script>

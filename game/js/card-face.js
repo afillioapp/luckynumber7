@@ -1,4 +1,4 @@
-/* My Lucky Card — the redesigned playing cards: 160 x 224 pixel art. PREVIEW: loaded by ?newcards only, and only the Wild West has a full deck.
+/* My Lucky Card — the redesigned playing cards: 160 x 224 pixel art. Only the Wild West has a full deck so far; the other worlds keep the cards of art-pixel.js.
    The pictures come from card-sprites.js (made by tools/build-cards.py); the paper, frame, ranks, suits and pips are laid out here,
    so a picture can be replaced without touching a rank or a suit, and a hidden card never shows one. */
 (function (root) {
@@ -98,7 +98,6 @@
     return c;
   };
   var old = X.cardCanvas, seen = A.deckVersion;
-  function own(w) { return A.deckUnlocked(w) && JSON.stringify(Object.assign({}, A.deckFor(w), { imgs: Object.keys(A.deckFor(w).imgs || {}) })) !== JSON.stringify(Object.assign({}, A.worldDeck(w), { imgs: [] })); }
-  X.cardCanvas = function (key, world) { return !own(world || 1) && C.canvas(key, world) || old(key, world); };      // a deck the player has made their own stays as it is
+  X.cardCanvas = function (key, world) { return !A.deckOwn(world || 1) && C.canvas(key, world) || old(key, world); };      // a deck the player has made their own stays as it is
   C.ready.then(function () { A.deckVersion = function () { return seen() + '+'; }; if (A.onDeckChange) A.onDeckChange(); });      // the pictures are in: draw every card again
 }(window));

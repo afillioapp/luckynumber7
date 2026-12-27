@@ -107,6 +107,6 @@ node tests/sim.js 200 smart 7   # the same on Hangover 7
 
 `index.html?gallery` shows the generated cards and rooms; `index.html?gallery&people` shows every dealer in every mood, the player's five drunk states, Dicky in every mood and every container, the felt logos and the bottles.
 
-## Redesigned cards (preview)
+## Redesigned cards (the Wild West so far)
 
-Open `index.html?newcards` to play the Wild West with the new cards. The pictures are in `tools/card-art/<world>/`, one file each; put a painted `king.png` (or `king-hearts.png`) beside `king.svg` and it is used instead. Then run `python3 tools/build-cards.py`, which writes `js/card-sprites.js`. Ranks, suits, pips and frames are drawn by `js/card-face.js`.
+The Wild West plays with these; the other six worlds keep the older pixel cards. A West deck the player has changed keeps its own look, and "Reset to the world's deck" brings the new cards back. The pictures are in `tools/card-art/<world>/`, one file each; put a painted `king.png` (or `king-hearts.png`) beside `king.svg` and it is used instead. Then run `python3 tools/build-cards.py`, which writes `js/card-sprites.js`. Ranks, suits, pips and frames are drawn by `js/card-face.js`.

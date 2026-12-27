@@ -102,17 +102,27 @@
     st.setProperty('--accent', world.pal.accent);
     st.setProperty('--glow', world.pal.glow);
   };
-  UI.showHud = function (on) { $('hud').classList.toggle('hidden', !on); };
+  UI.showHud = function (on) { $('hud').classList.toggle('hidden', !on); UI.menuBar(); };
 
-  /* The menu at the table: a few pictures. A phone has room for the last one only; the others are inside it. */
-  var barName = '', barPlace = '', lastCall = false;
+  /* The menu: the same five pictures in the same corner on every screen. At the table a phone has room for the last one only; the others are inside it. */
+  var barName = '', barPlace = '', lastCall = false, menuFor = null;
+  function atTable() { return !$('hud').classList.contains('hidden'); }
   function menuIcons(profile) {
-    var on = profile.settings.music !== false;
-    return [['home', '\ud83c\udfe0', 'Home'], ['to-map', '\ud83d\uddfa\ufe0f', 'Map', '<br>' + esc(barName) + '<br>' + esc(barPlace)], ['achievements', '\ud83c\udfc6', 'Achievements'], ['music', '\u266b', 'Music ' + (on ? 'on' : 'off')], ['menu', '\u2699\ufe0f', 'More']].map(function (m) {
-      return '<button class="iconbtn' + (m[0] === 'music' && !on ? ' off' : '') + '" data-act="' + m[0] + '" aria-label="' + m[2] + '" data-tip="<b>' + m[2] + '</b>' + (m[3] || '') + '">' + ico(m[1]) + '</button>';
+    var on = profile.settings.music !== false, bar = atTable(), go = bar || profile.run && !profile.run.over || profile.endless && !profile.endless.over;
+    return [['home', '\ud83c\udfe0', 'Home'], ['to-map', '\ud83d\uddfa\ufe0f', 'Map', bar ? '<br>' + esc(barName) + '<br>' + esc(barPlace) : go ? '' : '<br>Start a journey first'], ['achievements', '\ud83c\udfc6', 'Achievements'], ['music', '\u266b', 'Music ' + (on ? 'on' : 'off')], ['menu', '\u2699\ufe0f', 'More']].map(function (m) {
+      return '<button class="iconbtn' + (m[0] === 'music' && !on || m[0] === 'to-map' && !go ? ' off' : '') + '"' + (m[0] === 'to-map' && !go ? ' aria-disabled="true"' : '') + ' data-act="' + m[0] + '" aria-label="' + m[2] + '" data-tip="<b>' + m[2] + '</b>' + (m[3] || '') + '">' + ico(m[1]) + '</button>';
     }).join('');
   }
-  UI.menuBar = function (profile) { $('menubar').innerHTML = menuIcons(profile); };
+  UI.menuBar = function (profile) { menuFor = profile || menuFor; if (menuFor) { $('menubar').innerHTML = menuIcons(menuFor); menuRoom(); } };
+  /* The rest of the page keeps clear of the menu: --mb = its right edge, --mh = its lower edge. */
+  function menuRoom() { var r = $('menubar').getBoundingClientRect(), st = document.documentElement.style; st.setProperty('--mb', Math.ceil(r.right) + 'px'); st.setProperty('--mh', Math.ceil(r.bottom) + 'px'); }
+  root.addEventListener('resize', menuRoom);
+  /* The cogwheel away from the table */
+  UI.more = function (profile) {
+    function b(act, label) { return '<button class="btn ghost" data-act="' + act + '">' + label + '</button>'; }
+    UI.modal('<div class="sheet narrow settings"><h1>More</h1>' + (M.Room ? b('player', 'Clothes') + b('ladies', 'Sevens of Hearts') : '') + b('shelf', 'Bottle shelf') + b('decks', 'Card decks') + b('cursors', 'Mouse cursors') + b('help', 'How to play') +
+      toggles(profile).replace(/<button /g, '<button class="btn ghost" ') + '<button class="btn big" data-act="resume">Close</button></div>');
+  };
   UI.leaveBar = function (to) {
     UI.modal('<div class="sheet narrow" style="text-align:center"><h1>Leave the bar?</h1><p>This bar starts over when you come back.</p><div class="rowbtns" style="justify-content:center"><button class="btn ghost" data-act="quit" data-to="' + to + '">' + (to === 'map' ? 'Go to the map' : 'Go home') + '</button><button class="btn big" data-act="resume">Stay</button></div></div>');
   };
@@ -476,9 +486,11 @@
   UI.screen = function (html) {
     var el = $('screen');
     if (html === null || html === undefined) { el.classList.remove('show'); el.innerHTML = ''; return; }
+    UI.modal(null);
     el.innerHTML = html;
     el.classList.add('show');
     el.scrollTop = 0;
+    UI.menuBar();
   };
   UI.modal = function (html) {
     var el = $('modal');
@@ -565,14 +577,29 @@
   };
 
   /* The opening, page i. A click anywhere turns the page. again = seen from the menu, so it ends there. */
+  /* The time portal of the introduction: 0 = the deep swirl, dark in the middle so the words can be read; 1 = loose light turning the other way; 2 = the ring. */
+  var gateArt = [];
+  function gate(n) {
+    if (gateArt[n]) return gateArt[n];
+    var N = 120, c = document.createElement('canvas'), x = c.getContext('2d'), i, j, C = ['#0a0824', '#14113f', '#241d74', '#4a34c8', '#54b8ff'];
+    c.width = c.height = N;
+    for (i = 0; i < N; i++) for (j = 0; j < N; j++) {
+      var dx = i - N / 2 + 0.5, dy = j - N / 2 + 0.5, r = Math.sqrt(dx * dx + dy * dy) / (N / 2), a = Math.atan2(dy, dx), v = Math.sin(a * (n ? 2 : 3) + r * (n ? 11 : 8)) * 0.5 + 0.5, k = null;
+      if (n === 2) k = r > 0.93 && r <= 1 ? ['#7a5cff', '#54d6ff', '#c9a4ff', '#3a2a9a'][(i * 7 + j * 3) % 4] : null;
+      else if (r <= 0.95) k = n ? (v > 0.94 && r > 0.77 ? '#9fe8ff' : null) : C[Math.min(4, Math.floor(v * (r < 0.6 ? 1.99 : 1.99 + (r - 0.6) * 8.5)))];
+      if (k) { x.fillStyle = k; x.fillRect(i, j, 1, 1); }
+    }
+    return gateArt[n] = c.toDataURL();
+  }
   UI.intro = function (i, again) {
     var pages = D.STORY.intro, p = pages[i], last = i === pages.length - 1, next = last ? 'data-act="intro-done"' : 'data-act="intro" data-i="' + (i + 1) + '"', at = 0.2;
-    var h = '<div class="center intro" ' + next + '><div class="story">';
+    var h = '<div class="center intro" ' + next + '><div class="gateway"><svg viewBox="0 0 120 120" preserveAspectRatio="none" aria-hidden="true">' + [0, 1, 2].map(function (n) { return '<image href="' + gate(n) + '" width="120" height="120" style="animation-delay:-' + (performance.now() / 1000).toFixed(2) + 's"/>'; }).join('') + '</svg>' + '<div class="story">';
     if (p.art) { h += '<div class="art">' + img(p.art === 'hero' ? (M.Voxels ? 'me:0:' + JSON.stringify(look) : 'player:0') : p.art) + '</div>'; at = 0.7; }
     p.lines.forEach(function (l, n) { h += '<p style="animation-delay:' + (at + n * 1.3) + 's">' + esc(l) + '</p>'; });
-    h += '</div><div class="rowbtns"><button class="btn big" ' + next + '>' + (last ? (again ? 'Back to the menu' : 'Push open the doors') : 'Next') + '</button>' + (last ? '' : '<button class="btn ghost" data-act="intro-done">Skip</button>') + '</div></div>';
+    h += '</div></div><div class="rowbtns"><button class="btn big" ' + next + '>' + (last ? (again ? 'Back to the menu' : 'Push open the doors') : 'Next') + '</button>' + (last ? '' : '<button class="btn ghost" data-act="intro-done">Skip</button>') + '</div></div>';
     UI.screen(h);
     document.querySelector('.intro .btn.big').focus();
+    if (p.burp) document.querySelectorAll('.intro .story p')[p.burp].addEventListener('animationstart', function () { M.Audio.burp('unmixed'); });
   };
 
   function statline(run) {
@@ -583,22 +610,24 @@
 
   var STOPS = [[8, 76], [22, 44], [36, 72], [50, 38], [64, 70], [78, 36], [91, 64]];
   function stopCard(run, info, profile) {
-    var h = '<div class="nextbar"><div><div class="panel-kicker">' + (info.mode === 'endless' ? 'Next stop' : (info.firstClear ? 'Next stop' : 'Replay')) + (info.boss ? '<span class="boss-tag">Boss</span>' : '') + '</div><div class="nm">' + esc(info.name) + '</div><dl class="kv">' +
+    var h = '<div class="nextbar"><div><div class="panel-kicker">' + (info.mode === 'endless' ? 'Next stop' : (info.firstClear ? 'Next stop' : 'Replay')) + (info.boss ? '<span class="boss-tag">Boss</span>' : '') + '</div><div class="nm">' + esc(info.name) + '</div><div class="gist">' + esc(info.dealer) + ' · <b>' + esc(info.gimName) + '.</b> ' + esc(info.gimText) + '</div><dl class="kv">' +
       '<dt>Dealer</dt><dd>' + esc(info.dealer) + '</dd>' +
       '<dt>The trick</dt><dd><b>' + esc(info.gimName) + '.</b> <small>' + esc(info.gimText) + '</small></dd>' +
       '<dt>Pressure</dt><dd><b>' + esc(info.pressure.name) + '.</b> <small>' + esc(info.pressure.text) + '</small></dd>' +
       (run.hangover ? '<dt>Hangover ' + run.hangover + '</dt><dd><b>' + esc(D.HANGOVERS[run.hangover].name) + '.</b> <small>' + D.HANGOVERS.slice(1, run.hangover + 1).map(function (x) { return esc(x.text); }).join(' ') + '</small></dd>' : '') +
       (info.seconds ? '<dt>The clock</dt><dd>' + info.seconds + ' seconds to pair your cards each hand.</dd>' : '') +
       '<dt>On the menu</dt><dd>' + info.drinks.map(function (id) { var d = D.DRINKS[id]; return esc(d.name) + ' <small>' + (d.fx && d.fx.randomMult ? '×?' : mult(d.mult)) + '</small>'; }).join(' · ') + '</dd>';
+    var held = null;
     if (info.mode !== 'endless') {
       var bt = bottleOf(profile, info.worldId, info.barNo);
-      var bk = info.worldId + '-' + info.barNo, held = !bt && profile.held && profile.held[bk], cost = D.bottlePrice(info.worldId);
+      var bk = info.worldId + '-' + info.barNo, cost = D.bottlePrice(info.worldId); held = !bt && profile.held && profile.held[bk];
       h += '<dt>Your bottle</dt><dd>' + (held ? fillBar(held.fill) + (held.ltd ? ' <span class="ltd">LIMITED</span>' : '') + ' <button class="btn small" data-act="buy-bottle" data-key="' + bk + '"' + (run.cash < cost ? ' disabled' : '') + '>Buy it · ' + money(cost) + '</button> <small>' + (run.cash < cost ? 'kept behind the bar until you have the money' : 'won, waiting behind the bar') + '</small>' : bt ? fillBar(bt.fill) + (bt.ltd ? ' <span class="ltd">LIMITED</span>' : '') + (bt.fill < 1 ? ' <small>replay to pour a fuller one</small>' : '') : '<small>not yet won' + (info.worldBoss ? '' : '; ' + money(cost) + ' once you have') + '. Clear it fast to fill it to the brim; clear it in one hand for a limited edition.</small>') +
         (D.COCKTAIL.bottles.indexOf(info.worldId + '-' + info.barNo) >= 0 && !E.endlessOpen(profile) && !(bt && bt.fill >= D.COCKTAIL.need) ? ' <small><b>The endless cocktail needs this one ' + Math.round(D.COCKTAIL.need * 100) + '% full.</b></small>' : '') + '</dd>';
     }
-    h += '</dl></div><div class="nums"><div class="panel-kicker">Win</div><div class="t">' + info.target + '</div><div>chips in ' + info.hands + ' hands</div><div style="margin-top:0.7em;color:#b9f0a0">Pays ' + money(info.reward) + (info.firstClear === false ? ' <small>(replay)</small>' : '') + '</div></div></div>';
+    h += '</dl></div><button class="btn ghost small more" data-act="stop-more" aria-expanded="false">' + (held ? 'Buy the bottle' : 'Details') + '</button><div class="nums"><div class="panel-kicker">Win</div><div class="t">' + info.target + '</div><div>chips in ' + info.hands + ' hands</div><div style="margin-top:0.7em;color:#b9f0a0">Pays ' + money(info.reward) + (info.firstClear === false ? ' <small>(replay)</small>' : '') + '</div></div></div>';
     return h;
   }
+  UI.stopMore = function () { var b = document.querySelector('.nextbar'); b.querySelector('.more').setAttribute('aria-expanded', String(b.classList.toggle('open'))); };
   UI.map = function (run, info, profile) {
     var h, i;
     if (info.mode === 'endless') {
@@ -642,7 +671,6 @@
       h += '</div>' + stopCard(run, info, profile);
     }
     h += '<div class="rowbtns"><div class="statline grow">' + statline(run) + '</div>' +
-      '' + (M.Room ? '<button class="btn ghost small" data-act="player">Clothes</button><button class="btn ghost small" data-act="ladies">Sevens</button>' : '') + '<button class="btn ghost small" data-act="shelf">Shelf</button><button class="btn ghost small" data-act="decks">Decks</button><button class="btn ghost small" data-act="cursors">Cursors</button><button class="btn ghost small" data-act="achievements">Achievements</button><button class="btn ghost small" data-act="help">Rules</button><button class="btn ghost small" data-act="title">Menu</button>' +
       '<button class="btn big" data-act="enter">' + (info.firstClear === false ? 'Play it again' : 'Walk in') + '</button></div></div></div>';
     UI.screen(h);
   };
@@ -902,7 +930,7 @@
     for (i = 1; i <= 7; i++) h += '<button class="wtab' + (i === w ? ' on' : '') + (A.deckUnlocked(i) ? '' : ' locked') + '" data-act="deck-world" data-w="' + i + '" aria-label="' + esc(D.WORLDS[i - 1].name) + (A.deckUnlocked(i) ? '' : ' (locked)') + '" data-tip="<b>' + esc(D.WORLDS[i - 1].name) + '</b>' + (A.deckUnlocked(i) ? '' : '<br>Complete this world to unlock its deck') + '">' + img('medal:' + i + ':0') + '<span>' + esc(D.WORLDS[i - 1].name) + '</span></button>';
     h += '</div><form id="deck-form" onsubmit="return false">' + (open ? '<div class="suits" role="group" aria-label="Which suit to change">' + [['', 'All suits'], ['0', 'Spades'], ['1', 'Hearts'], ['2', 'Diamonds'], ['3', 'Clubs']].map(function (s) {
       return '<button type="button" class="btn ghost small" data-act="deck-suit" data-s="' + s[0] + '" aria-pressed="' + (deckSuit === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>' : '') + '<div class="skins">';
-    function card(k) { return '<img src="' + (M.Pixel || A).cardCanvas(k, w).toDataURL() + '" alt="" draggable="false">'; }
+    function card(k) { var c = (M.Pixel || A).cardCanvas(k, w); return '<img src="' + c.toDataURL() + '"' + (c.width > 100 ? ' class="fine"' : '') + ' alt="" draggable="false">'; }
     /* One picture you can turn over with the arrows, or replace with your own. */
     function skin(field, title, pic, cur, mixed) {
       var ids = pics.filter(function (p) { return p.id !== 'custom' || dk.imgs[field]; }), n = 0;
