@@ -142,7 +142,7 @@
 
   /* The Sevens of Hearts: one per world, won from its boss. Uses per bar = level. */
   var SEVENS = {
-    cowgirl: { world: 1, name: 'The Cowgirl Seven', power: 'Freeze', when: ['order'], text: 'Freeze the dealer for this hand: no gimmick, no pressure, and the hand is free.' },
+    cowgirl: { world: 1, name: 'The Cowgirl Seven', power: 'Take Back', when: ['turn', 'river'], text: 'Take back one pair you threw away. A pair from your hand goes to the muck in its place.' },
     jade: { world: 2, name: 'The Jade Princess Seven', power: 'Sacrifice', when: ['arrange'], text: 'Sacrifice one of your cards and draw a card of any rank you name.' },
     stella: { world: 3, name: 'Agent Stella Seven', power: 'Abduct', when: ['arrange', 'flop', 'turn', 'river'], text: "Abduct the dealer's best hole card for this hand." },
     countess: { world: 4, name: 'The Countess Seven', power: 'Night Vision', when: ['arrange', 'flop', 'turn', 'river'], text: 'Cancel every hidden-information effect for one street.' },

@@ -228,7 +228,7 @@
   var OWN = {
     west: { mel: [4, _, 5, 4, 2, _, 0, _, 2, _, _, _, 0, _, _, _, 3, _, 5, _, 3, _, 1, _, 2, _, 1, _, 0, _, _, _], chords: [0, 5, 3, 0] },                   // a porch at sundown
     aztec: { mel: [0, _, 2, 3, 4, _, _, _, 6, _, 4, 3, 4, _, _, _, 7, _, 6, 4, 3, _, 2, _, 0, _, 2, _, 0, _, _, _], chords: [0, 0, 3, 0] },                  // five notes, like a clay flute
-    area51: { mel: [0, _, _, _, 4, _, _, _, 6, _, _, _, 5, _, _, _, 3, _, _, _, 7, _, _, _, 6, _, _, _, _, _, _, _], chords: [0, 1, 0, 1] },                 // slow glides, never landing
+    area51: { mel: [4, _, _, _, 7, _, 6, _, 4, _, _, _, _, _, 2, _, 3, _, _, _, 6, _, 5, _, 4, _, _, _, _, _, _, _], chords: [0, 1, 3, 0] },                 // something hovers over the desert and hums
     castle: { mel: [7, _, _, 6, 4, _, 2, _, 3, _, _, 5, 3, _, _, _, 4, _, _, 3, 1, _, -1, _, 0, _, _, _, _, _, _, _], chords: [0, 3, 4, 0] },                // a tired waltz for one
     atlantis: { mel: [0, 2, 4, _, 7, _, 4, _, 1, 3, 5, _, 8, _, 5, _, 7, _, 6, _, 4, _, 2, _, 4, _, _, 2, 0, _, _, _], chords: [0, 1, 4, 0] },               // waves rising
     underworld: { mel: [0, _, _, _, 1, _, _, _, 0, _, _, _, -1, _, _, _, 4, _, _, _, 3, _, 1, _, 0, _, _, _, _, _, _, _], chords: [0, -1, 3, 0] },           // a slow toll
@@ -241,7 +241,7 @@
   var STYLES = {
     west: { gain: 1.7, bpm: 90, swing: 0.17, key: 220, scale: MAJOR, lead: 'guitar', comp: 'boomchick', drums: 'train' },
     aztec: { gain: 1.1, bpm: 78, swing: 0, key: 330, scale: MINOR, lead: 'flute', comp: 'drone', drums: 'log' },
-    area51: { gain: 1.5, bpm: 70, swing: 0, key: 261.6, scale: LYD_AUG, lead: 'slide', comp: 'pad', drums: 'none' },
+    area51: { gain: 1.5, bpm: 88, swing: 0, key: 293.7, scale: LYD_AUG, lead: 'theremin', comp: 'lab', drums: 'machine' },
     castle: { gain: 2, bpm: 78, swing: 0, key: 220, scale: HARMONIC, lead: 'harpsichord', comp: 'lute', drums: 'none' },
     atlantis: { gain: 1.8, bpm: 76, swing: 0.08, key: 261.6, scale: LYDIAN, lead: 'marimba', comp: 'arp', drums: 'shaker' },
     underworld: { gain: 1.35, bpm: 60, swing: 0, key: 196, scale: PHRYGIAN, lead: 'bell', comp: 'choir', drums: 'toms' },
@@ -349,9 +349,10 @@
       if (pos === 0) voice(deg2f(c, st.key / 4, st.scale), t, 0, BASS);
       voice(deg2f(c + [0, 2, 4, 7, 4, 2, 4, 2][pos], st.key / 2, st.scale), t, 0, NYLON);
     },
-    pad: function (st, c, pos, t, beat) { // a desert night: long soft chords and one low string
-      if (pos === 0) { pad(st, c, t, beat * 9, 0.05); voice(deg2f(c, st.key / 4, st.scale), t, 0, BASS); }
-      if (pos === 5) voice(deg2f(c + 4, st.key / 2, st.scale), t, 0, NYLON);
+    lab: function (st, c, pos, t, beat, bar) { // machines at night: a pulsing synth bass, a cold chord, and now and then a radar
+      voice(deg2f(c + [0, 0, 7, 0, 4, 0, 7, 4][pos], st.key / 4, st.scale), t, 0, { wave: 'sawtooth', vol: pos % 4 ? 0.13 : 0.2, pluck: 0.3, cut: 480 });
+      if (pos === 0) pad(st, c, t, beat * 9, 0.045);
+      if (pos === 6 && bar % 2) [0, 1, 2].forEach(function (i) { voice(deg2f(14 + c, st.key, st.scale), t + i * 0.24, 0, { wave: 'sine', vol: 0.07 / (i * 1.6 + 1), pluck: 0.3, send: true }); });
     },
     lute: function (st, c, pos, t) { // a lute by the fire
       if (pos === 0 || pos === 4) voice(deg2f(c + (pos ? 4 : 0), st.key / 4, st.scale), t, 0, BASS);
@@ -378,6 +379,11 @@
       if (pos === 4) voice(98, t, 0, { wave: 'sine', vol: 0.4, pluck: 0.25, bend: 1.5 });
       noise(t, 0.04, 6000, 1, pos % 2 ? 0.03 : 0.05, 'highpass', MG());
     },
+    machine: function (st, c, pos, t) { // a soft drum computer
+      if (pos === 0 || pos === 4 || pos === 7) voice(48, t, 0, { wave: 'sine', vol: pos === 7 ? 0.14 : 0.3, pluck: 0.16, bend: 2.4, bendT: 0.05 });
+      if (pos === 2 || pos === 6) noise(t, 0.09, 2400, 1.2, 0.06, 'bandpass', MG());
+      noise(t, 0.02, 9000, 2, pos % 2 ? 0.022 : 0.01, 'highpass', MG());
+    },
     shaker: function (st, c, pos, t) { noise(t, 0.07, 4200, 0.8, pos % 2 ? 0.012 : 0.022, 'bandpass', MG()); },
     toms: function (st, c, pos, t, beat, bar) { // slow, heavy drums
       if (pos === 0 || pos === 5) voice(65, t, 0, { wave: 'sine', vol: 0.45, pluck: 0.45, bend: 1.8, bendT: 0.1 });
@@ -395,7 +401,8 @@
     if (sip[3]) lead = Object.assign({}, lead, { vol: lead.vol * 0.7 / st.gain });          // a guest player, at the same loudness in every world
     songGain = st.gain;
     while (nextTime < until) {
-      var part = FORM[Math.floor(step / n) % FORM.length], at = step % n, s = part === 'own' ? at % half : at, pos = at % 8, bar = at >> 3, t = nextTime, tune = part === 'own' ? own : part === 'bridge' ? BRIDGE : SONG, c = tune.chords[s >> 3];
+      var part = FORM[Math.floor(step / n) % FORM.length]; if (part === 'theme' && musicKey === 'area51') part = 'own';                 // nobody sings the old song down there
+      var at = step % n, s = part === 'own' ? at % half : at, pos = at % 8, bar = at >> 3, t = nextTime, tune = part === 'own' ? own : part === 'bridge' ? BRIDGE : SONG, c = tune.chords[s >> 3];
       COMP[st.comp](st, c, pos, t, beat, bar);
       if (part !== 'band' || bar > 3) DRUMS[st.drums](st, c, pos, t, beat, bar);
       var d = part === 'band' ? null : part === 'solo' ? solo(pos, c) : tune.mel[s];
@@ -420,7 +427,7 @@
   }
   Au.music = function (key) {
     var k = STYLES[key] ? key : null;
-    if (k !== musicKey) step = 0; // a new world starts its tune from the top
+    if (k !== musicKey) step = FORM.indexOf('own') * SONG.mel.length; // a new world opens with the tune that only it has
     musicKey = k;
     if (!musicKey) { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } return; }
     if (ctx && ctx.state === 'running') startMusic();

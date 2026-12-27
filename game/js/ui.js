@@ -199,7 +199,6 @@
       if (h.raise) sub.push('Raises +' + h.raise);
       if (h.allIn) sub.push('ALL IN');
       if (h.broke) sub.push('Broke: proof halved');
-      if (h.frozen) sub.push('Dealer frozen');
       $('score-sub').textContent = sub.join(' · ');
     }
   };

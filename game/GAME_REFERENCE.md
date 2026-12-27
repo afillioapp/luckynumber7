@@ -233,7 +233,7 @@ You win one Seven by beating each world's boss. Owned Sevens appear beside the t
 
 | Seven | Won from | Power | When it can be played | What it does |
 | --- | --- | --- | --- | --- |
-| The Cowgirl Seven | World 1 boss (the Sheriff) | Freeze | Before the deal | Freezes the dealer for this hand: no gimmick, no world pressure, and the hand doesn't use up one of your hands. |
+| The Cowgirl Seven | World 1 boss (the Sheriff) | Take Back | After the turn or the river, once you have thrown a pair away | Take back one discarded pair; a pair from your hand goes to the muck in its place. Not for an announced pair, and not after the Big Bet. |
 | The Jade Princess Seven | World 2 boss (High Priest) | Sacrifice | While arranging | Sacrifice one of your cards and draw a card of any rank you name. |
 | Agent Stella Seven | World 3 boss (the Visitor) | Abduct | Arrange, flop, turn or river | Removes the dealer's best hole card for this hand. |
 | The Countess Seven | World 4 boss (Dracula) | Night Vision | Arrange, flop, turn or river | Cancels every hidden-information effect for one street. |
@@ -330,7 +330,7 @@ Each world names its shop differently (General Store, Market Stall, Black-Market
 
 ## 10. World pressures
 
-Each world has one pressure that applies at every bar and grows the longer you stay. The Cowgirl Seven's Freeze switches it off for one hand.
+Each world has one pressure that applies at every bar and grows the longer you stay.
 
 | World | Pressure | Effect |
 | --- | --- | --- |

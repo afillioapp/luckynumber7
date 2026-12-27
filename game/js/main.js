@@ -469,7 +469,6 @@
         Au.sfx('magic');
         S.burst('spark', { x: 4.6, y: 0.6, z: 0.9 }, { color: [1, 0.35, 0.5], n: 40 });
         UI.toast('<b>' + sv.name + '</b> · ' + sv.power, 'good');
-        if (e.id === 'cowgirl') UI.toast('The dealer is frozen for this hand.', 'good');
         if (e.id === 'countess') UI.toast('Night vision: you see everything this street.', 'good');
         if (e.id === 'muse') UI.toast('Your card ascends one rank.', 'good');
         S.sync(st);
@@ -859,6 +858,11 @@
     } else if (kind === 'jade' || kind === 'summon') {
       h.player.forEach(function (c) { if (c && !c.dead && !c.beamed) uids.push(c.uid); });
       target = { kind: kind, step: 'card', hint: 'Click the card you will sacrifice.' };
+    } else if (kind === 'cowgirl') {
+      h.muck.forEach(function (m) { if (m.cards.some(function (c) { return c && !c.dead; })) m.cards.forEach(function (c) { if (c) uids.push(c.uid); }); });
+      target = { kind: kind, step: 'muck', hint: 'Click the pair you want back. Your muck lies face-up while you choose.' };
+      bar.peekMuck(true);
+      S.sync(bar.snap());
     } else if (kind === 'oracle') {
       h.muck.forEach(function (m) { m.cards.forEach(function (c) { if (c && !c.dead) uids.push(c.uid); }); });
       if (!uids.length) { UI.toast('Nothing in the muck to bring back.', 'bad'); return; }
@@ -899,6 +903,17 @@
     } else if (target.step === 'muck') {
       if (hit.zone !== 'muck') return;
       var m = hit.idx >> 1, ci = hit.idx & 1, mc = h.muck[m] && h.muck[m].cards[ci];
+      if (target.kind === 'cowgirl') {
+        if (!h.muck[m] || !h.muck[m].cards.some(function (c) { return c && !c.dead; })) return;
+        target.muck = m;
+        var own = bar.swapPairs(), mineToo = [];
+        if (own.length === 1) { takeBack(own[0]); return; }
+        target.step = 'pair'; target.hint = 'Now click the pair you throw away instead.';
+        own.forEach(function (p) { [0, 1].forEach(function (i) { var pc = h.player[2 * p + i]; if (pc) mineToo.push(pc.uid); }); });
+        S.setInteract({ targets: mineToo, selUid: hit.uid });
+        refresh();
+        return;
+      }
       if (!mc || mc.dead) return;
       target.muck = m; target.card = ci; target.step = 'mine';
       target.hint = 'Now click the showdown card it replaces.';
@@ -906,6 +921,8 @@
       [h.player[2 * sp], h.player[2 * sp + 1]].forEach(function (pc) { if (pc) uids.push(pc.uid); });
       S.setInteract({ targets: uids, selUid: hit.uid });
       refresh();
+    } else if (target.step === 'pair') {
+      if (hit.zone === 'player' && bar.swapPairs().indexOf(hit.idx >> 1) >= 0) takeBack(hit.idx >> 1);
     } else if (target.step === 'mine') {
       if (hit.zone !== 'player') return;
       var t = target;
@@ -914,6 +931,13 @@
       bar.peekMuck(false);
       play(bar.useSeven('oracle', { muck: t.muck, card: t.card, slot: hit.idx }));
     }
+  }
+  function takeBack(p) {
+    var m = target.muck;
+    target = null; sel.slot = -1;
+    S.setInteract({ mode: 'none', targets: null, selUid: null });
+    bar.peekMuck(false);
+    play(bar.useSeven('cowgirl', { muck: m, pair: p }));
   }
   function rankChosen(r) {
     if (!target || target.step !== 'card') return;
@@ -932,7 +956,7 @@
       Au.sfx('deny');
       return;
     }
-    if (id === 'jade' || id === 'oracle' || id === 'muse') startTarget(id);
+    if (id === 'cowgirl' || id === 'jade' || id === 'oracle' || id === 'muse') startTarget(id);
     else play(bar.useSeven(id, {}));
   }
 

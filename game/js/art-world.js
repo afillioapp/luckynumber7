@@ -442,7 +442,7 @@
     sheriff: 'sheriff', priest: 'priest', visitor: 'alien', dracula: 'dracula', kraken: 'kraken', hades: 'hades',
     hermes: 'hermes', dionysus: 'dionysus', aphrodite: 'aphrodite', ares: 'ares', apollo: 'apollo', athena: 'athena', zeus: 'zeus'
   };
-  var WORLD_KIND = [null, 'cowboy', 'feather', 'cap', 'tophat', 'fins', 'hood', 'laurel'];
+  var WORLD_KIND = [null, 'cowboy', 'feather', 'alien', 'tophat', 'fins', 'hood', 'laurel'];
   A.dealerKind = function (info) { return DEALER_KIND[info.gim] || WORLD_KIND[info.worldId]; };
 
   A.dealerCanvas = function (kind, pal, boss) {

@@ -269,19 +269,22 @@ t("Charon's toll doubles each hand", function () {
   assert.deepStrictEqual(paid.slice(0, paid.length), [1, 2, 4, 8].slice(0, paid.length));
 });
 
-t('the Cowgirl Seven freezes the dealer: no tab and a free hand', function () {
-  const run = runAt(1, 7, 50);
-  const sevens = { cowgirl: { owned: true, xp: 0 } };
-  const bar = new E.Bar(run, sevens, P.makeRng(5));
-  bar.startHand();
-  assert.ok(bar.useSeven('cowgirl').ok);
-  assert.ok(!bar.useSeven('cowgirl').ok, 'once per bar at level 1');
-  deal(bar);
-  assert.strictEqual(run.cash, 500 - bar.bought, 'no tab while frozen');
-  bar.flop(); bar.discard(0);
-  assert.strictEqual(run.cash, 500 - bar.bought, 'no fine while frozen');
-  bar.advance(); bar.discard(1); bar.advance(); bar.showdown();
-  assert.strictEqual(bar.handsLeft, bar.handsTotal, 'the hand was free');
+t('the Cowgirl Seven takes one discarded pair back, for a pair in your hand', function () {
+  const sevens = { cowgirl: { owned: true, xp: 0 } }, bar = new E.Bar(runAt(1, 1), sevens, P.makeRng(5)), ranks = function (cs) { return cs.map(function (c) { return c.r; }); };
+  bar.startHand(); deal(bar);
+  rig(bar, [[14, 0], [14, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [12, 1]], [[10, 2], [9, 3], [4, 0], [5, 2], [11, 3]]);
+  bar.flop();
+  assert.ok(!bar.sevenState('cowgirl').usable, 'nothing thrown away yet');
+  bar.discard(0); bar.advance();
+  assert.ok(!bar.useSeven('cowgirl', { muck: 1, pair: 1 }).ok && !bar.useSeven('cowgirl', { muck: 0, pair: 0 }).ok && !bar.useSeven('cowgirl', {}).ok);
+  bar.hand.lockedPair = 1; assert.ok(!bar.useSeven('cowgirl', { muck: 0, pair: 1 }).ok, 'an announced pair stays'); bar.hand.lockedPair = -1;
+  assert.ok(bar.useSeven('cowgirl', { muck: 0, pair: 1 }).ok);
+  assert.deepStrictEqual(ranks(bar.hand.player.slice(2, 4)), [14, 14]);
+  assert.deepStrictEqual(ranks(bar.hand.muck[0].cards), [7, 2]);
+  assert.deepStrictEqual(bar.hand.alive, [false, true, true]); assert.strictEqual(bar.hand.need, 'discard');
+  assert.ok(!bar.useSeven('cowgirl', { muck: 0, pair: 2 }).ok, 'once per bar at level 1');
+  bar.discard(2); bar.advance();
+  assert.strictEqual(bar.showdown().ok, true); assert.strictEqual(bar.hand.result.player.cat, 1);
   assert.strictEqual(sevens.cowgirl.xp, 1);
 });
 

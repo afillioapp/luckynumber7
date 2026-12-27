@@ -147,7 +147,10 @@ function useSevens(bar, rng, eager) {
     if (!s.usable) return;
     if (!eager && rng() > 0.35) return;
     const h = bar.hand;
-    if (id === 'jade') {
+    if (id === 'cowgirl') {
+      const m = h.muck.findIndex(function (x) { return x.cards.some(function (c) { return c && !c.dead; }); });
+      bar.useSeven(id, { muck: m, pair: rng.pick(bar.swapPairs()) });
+    } else if (id === 'jade') {
       const st = bar.snap();
       const slots = [0, 1, 2, 3, 4, 5].filter(function (i) { const c = seen(st.faces[st.player[i]]); return c && !c.dead; });
       if (slots.length) bar.useSeven(id, { slot: rng.pick(slots), rank: 14 });

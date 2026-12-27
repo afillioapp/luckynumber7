@@ -92,7 +92,7 @@
   var CAST = [
     [['stetson', '#6b4226', 'short', 'mustache'], ['captain', '#d8d2c8', 'short', 'beard'], ['fur', '#c98a3a', 'long'], ['fedora', '#2a1c14', 'short'], ['panama', '#1a1412', 'short', 'goatee', '#c98d62'], ['top', '#1a1216', 'short', 'mustache'], ['star', '#3a2a1e', 'short', 'mustache', '#d9a27a']],
     [['plumes', '#d8d0c4', 'long', '', TAN], ['steps', '#151012', 'bowl', '', TAN2], ['flowers', '#151012', 'long', '', TAN], ['feathers', '#151012', 'bowl', '', TAN], ['rabbit', '#241612', 'bowl', '', TAN2], ['skull', '#dfe9e6', 'long', '', '#9fc4bc', '#e8fffa', '#1f5f5a'], ['headdress', '#151012', 'long', 'paint', TAN2]],
-    [['cap', '#8a5a34', 'short', 'beard'], ['army', '#2a2a2a', 'short', 'shades'], ['goggles', '#d8d8d8', 'wild'], ['goggles', '#c0482a', 'long'], ['ice', '#bfe8f6', 'short', 'beard', '#a9cfe2'], ['antenna', '', 'alien', '', '#8fb09a', '#0c0e12', '#6dff8a'], ['none', '', 'alien', '', GREY, '#0c0e12', '#b6ff3a']],
+    [['cap', '', 'grey', '', '#7ccf4a', '#0c0e12', '#eaff6a'], ['army', '', 'lizard', '', '#c9742e', '#ffe23a', '#1a0c04'], ['none', '', 'brain', '', '#4fb3d8', '#0c0e12', '#7fe8ff'], ['none', '', 'tendrils', '', '#b06ae0', '#0c0e12', '#ff9af0'], ['ice', '', 'grey', '', '#a9dcf4', '#123a5a', '#eaffff'], ['antenna', '', 'alien', '', '#8fb09a', '#0c0e12', '#6dff8a'], ['none', '', 'alien', '', GREY, '#0c0e12', '#b6ff3a']],
     [['fur', '#6b4226', 'short', 'beard'], ['top', '#2a1c1c', 'short', 'mustache'], ['helm', '#3a2a20', 'short'], ['none', '#2a2228', 'bowl', '', PALE], ['veil', '#0d0b0f', 'long', '', PALE, '#ffffff', '#a01828'], ['hood', '#7a7466', 'short', 'beard', '#cfc6b8'], ['none', '#0d0b0f', 'widow', 'fangs', PALE, '#ffffff', '#c4102a']],
     [['captain', '#b8d0c0', 'short', 'beard', SEA2], ['kelp', '#2f7a3a', 'long', '', SEA2, '#ffffff', '#5a2a7a'], ['pearls', '#e8f4f0', 'long', '', SEA], ['tricorn', '#4a6a66', 'long', 'beard', '#8fb8b8', '#e8fff8', '#1f5f6a'], ['lure', '', 'none', 'fangs', '#4a5a8a', '#ffe45a', '#141020'], ['fin', '#2f8f86', 'none', '', SEA, '#ffd84a', '#123a36'], ['none', '', 'kraken', '', '#8a4aa0', '#ffd84a', '#1a0a20']],
     [['none', '#e0eaf2', 'long', '', '#b4c4d4', '#e8f8ff', '#3a6a8a'], ['hood', '', 'none', '', '#3a3f52', '#54d6ff', '#eaffff'], ['dog', '#2a1c18', 'short', 'beard', '#b08a78', '#ffd84a', '#5a1010'], ['hood', '', 'none', '', '#8f8a78', '#d8d4b8', '#4a4838'], ['fedora', '', 'none', 'bones', '#f0ead8', '#1a1420', '#ffd76a'], ['horns', '#2a0c0c', 'short', 'goatee', '#b8402c', '#ffd84a', '#3a0808'], ['none', '#54d6ff', 'flame', 'beard', '#8fa2c8', '#e8fbff', '#1f7fb0']],
@@ -157,9 +157,19 @@
   /* `glow` = how drunk you are, 0-4: the more you drink, the better the dealer looks. 0 = double chin and all, 2 = trimmed and shaved, 3 and 4 = a beauty.
      Colours, headgear and skin stay, so you can still tell who it really is. */
   V.dealer = function (world, bar, cloth, trim, glow) {
-    var q = CAST[world - 1][bar - 1], c = new root.THREE.Color(), belle = glow > 2, hair = q[1] || (belle ? trim : ''), style = belle ? 'belle' : glow === 2 && q[2] === 'short' ? 'long' : q[2], beard = glow > 1 && q[3] !== 'fangs' && !(glow === 2 && q[3] === 'bones') ? '' : q[3], skin = q[4] || SKIN, sh = function (h, k) { return '#' + c.set(h).multiplyScalar(k).getHexString(); }, s2 = sh(skin, 0.74), h;
+    var q = CAST[world - 1][bar - 1], c = new root.THREE.Color(), belle = glow > 2, et = world === 3, hair = q[1] || (belle ? trim : ''), style = belle && !et ? 'belle' : glow === 2 && q[2] === 'short' ? 'long' : q[2], beard = glow > 1 && q[3] !== 'fangs' && !(glow === 2 && q[3] === 'bones') ? '' : q[3], skin = q[4] || SKIN, sh = function (h, k) { return '#' + c.set(h).multiplyScalar(k).getHexString(); }, s2 = sh(skin, 0.74), h;
     h = [['b', -6, 0, -5, 12, 12, 10, skin], ['m', -6, 0, 4, 1, 2, 1, null], ['m', -6, 0, -5, 1, 2, 1, null]];
     if (style === 'alien') h.push(['b', -8, 6, -6, 16, 8, 11, skin], ['b', -7, 14, -5, 14, 2, 9, skin], ['m', -6, 0, -5, 2, 4, 10, null], ['m', -5, 6, 4, 4, 5, 1, '#0c0e12'], ['b', -1, 4, 5, 2, 1, 1, s2]);
+    else if (et) {                                                // big eyes, no ears, no nose, and a chin that runs to a point
+      if (style !== 'lizard') h.push(['m', -6, 0, -5, 2, 3, 10, null], ['m', -6, 6, 4, 5, 4, 1, '#0c0e12'], ['m', -6, 9, 4, 2, 1, 1, '#0c0e12'], ['m', -1, 4, 5, 1, 1, 1, s2]);
+      if (style === 'grey') h.push(['m', -6, 10, -1, 1, 6, 1, s2], ['m', -8, 15, -1, 2, 2, 1, s2], ['m', -10, 16, -2, 3, 3, 3, '#ffe23a']);
+      if (style === 'lizard') h.push(['b', -4, 3, 5, 8, 3, 3, skin], ['b', -4, 3, 5, 8, 1, 3, '#f0cf8a'], ['m', -3, 5, 7, 1, 1, 1, '#2a1408'], ['m', -4, 1, 5, 1, 2, 2, '#fffdf2'], ['m', -7, 5, 1, 1, 4, 4, s2], ['m', -10, 1, -2, 4, 9, 1, '#e8432e'], ['m', -12, 3, -2, 2, 5, 1, '#ffb03a'], ['b', -1, 10, -8, 2, 6, 3, '#e8432e'], ['b', -6, 0, 4, 12, 1, 1, '#f0cf8a']);
+      if (style === 'brain') {
+        h.push(['b', -8, 11, -6, 16, 6, 12, '#f07aa8'], ['b', -7, 17, -5, 14, 2, 10, '#f07aa8'], ['b', -1, 12, -6, 2, 7, 12, '#a83a6c'], ['b', -2, 8, 5, 4, 3, 1, '#0c0e12'], ['b', -1, 9, 6, 1, 1, 1, '#7fe8ff']);           // the third eye is painted on
+        [[-7, 13, 3], [-5, 15, 3], [-7, 16, 2]].forEach(function (b) { h.push(['m', b[0], b[1], 5, b[2], 1, 1, '#a83a6c'], ['m', b[0], b[1] + 1, -7, b[2], 1, 1, '#a83a6c']); });
+      }
+      if (style === 'tendrils') h.push(['b', -6, 12, -5, 12, 2, 9, s2], ['m', -9, 7, -4, 3, 7, 6, s2], ['m', -11, -2, -3, 3, 10, 4, s2], ['m', -13, -5, -2, 3, 4, 3, '#ff9af0'], ['m', -4, 14, -3, 2, 5, 3, s2], ['m', -5, 19, -3, 3, 3, 3, '#ff9af0'], ['m', -4, 11, 5, 1, 1, 1, '#ff9af0'], ['b', -1, 12, 4, 2, 1, 1, '#ff9af0'], ['m', -6, 4, 4, 1, 1, 1, '#ff9af0']);
+    }
     else {
       if (style !== 'none' && style !== 'kraken') h.push(['b', -6, 3, -5, 12, 9, 3, hair], ['m', -6, 6, -3, 1, 6, 5, hair], ['b', -6, 11, -5, 12, 1, 9, hair]);
       h.push(['m', -7, 5, -1, 1, 3, 2, s2], ['b', -1, 5, 5, 2, belle ? 1 : 3, 1, s2], ['m', -5, 5, 4, 2, 1, 1, sh(skin, 0.88)]);
@@ -172,9 +182,10 @@
     if (style === 'flame') h.push(['b', -6, 12, -5, 12, 2, 10, hair], ['m', -6, 14, -2, 3, 3, 4, '#8fe8ff'], ['b', -2, 14, -3, 4, 6, 5, '#8fe8ff'], ['b', -1, 20, -1, 2, 2, 2, '#eaffff'], ['m', -7, 6, -4, 1, 9, 5, hair]);
     if (style === 'kraken') h.push(['b', -7, 9, -6, 14, 7, 12, skin], ['b', -5, 16, -4, 10, 2, 8, skin], ['m', -6, -5, 3, 2, 7, 3, skin], ['m', -3, -7, 4, 2, 9, 2, s2], ['m', -5, -3, 6, 1, 1, 1, '#e8b0ff'], ['m', -9, -2, -1, 3, 4, 3, skin], ['m', -10, 1, -1, 2, 4, 3, s2], ['m', -5, 12, 6, 2, 2, 1, s2]);
     if (!glow && q[3] !== 'bones') h.push(['m', -7, 0, -3, 1, 5, 6, skin], ['b', -6, -2, -3, 12, 2, 8, skin], ['b', -5, 0, 5, 10, 1, 1, s2]);      // jowls and a double chin
-    if (belle) h.push(['m', -6, 0, -5, 1, 3, 10, null], ['m', -5, 0, 3, 1, 1, 2, null], ['m', -5, 4, 4, 2, 1, 1, c.set(skin).lerp(new root.THREE.Color('#ff5a7a'), glow > 3 ? 0.55 : 0.3).getHexString().replace(/^/, '#')],
+    if (belle && et) h.push(['m', -5, 4, 4, 2, 1, 1, '#ff7ab0'], ['m', -7, 2, 0, 1, 2, 1, BRASS], ['m', -8, 0, 0, 2, 2, 2, 'glow']);        // still an alien, with blusher and earrings
+    else if (belle) h.push(['m', -6, 0, -5, 1, 3, 10, null], ['m', -5, 0, 3, 1, 1, 2, null], ['m', -5, 4, 4, 2, 1, 1, c.set(skin).lerp(new root.THREE.Color('#ff5a7a'), glow > 3 ? 0.55 : 0.3).getHexString().replace(/^/, '#')],
       ['m', -8, -7, -5, 2, 18, 7, hair], ['b', -7, -9, -7, 14, 21, 3, hair], ['m', -8, -8, 2, 2, 9, 2, hair], ['m', -7, 9, 2, 1, 2, 3, hair], ['b', -6, 11, 4, 9, 1, 2, hair], ['b', -6, 10, 4, 4, 1, 2, hair]);
-    if (glow > 3) h.push(['m', -9, -8, -4, 1, 12, 5, hair], ['m', -9, -9, 1, 2, 4, 3, hair], ['m', -9, 1, 1, 1, 3, 1, BRASS], ['m', -9, 0, 1, 1, 1, 1, 'glow']);
+    if (glow > 3 && !et) h.push(['m', -9, -8, -4, 1, 12, 5, hair], ['m', -9, -9, 1, 2, 4, 3, hair], ['m', -9, 1, 1, 1, 3, 1, BRASS], ['m', -9, 0, 1, 1, 1, 1, 'glow']);
     if (beard === 'mustache') h.push(['b', -4, 3, 5, 8, 2, 1, hair], ['m', -5, 2, 5, 2, 2, 1, hair], ['m', -6, 2, 5, 1, 1, 1, hair]);
     if (beard === 'goatee') h.push(['b', -3, 3, 5, 6, 1, 1, hair], ['b', -2, -2, 4, 4, 2, 2, hair]);
     if (beard === 'beard') h.push(['b', -6, -2, 2, 12, 3, 4, hair], ['m', -6, 0, 0, 1, 6, 5, hair], ['b', -4, 3, 5, 8, 1, 1, hair]);
@@ -183,7 +194,7 @@
     if (beard === 'shades') h.push(['m', -5, 7, 5, 4, 3, 2, '#14121a'], ['b', -6, 9, 5, 12, 1, 2, '#14121a'], ['m', -4, 8, 7, 1, 1, 1, '#7a8ab0']);
     if (beard === 'fangs') h.push(['m', -2, -1, 5, 1, 2, 1, '#fffdf2']);
     if (beard === 'bones') h.push(['b', -1, 5, 5, 2, 3, 1, null], ['b', -1, 5, 4, 2, 2, 1, '#241a20'], ['m', -5, 6, 4, 4, 4, 1, '#241a20'], ['m', -4, 1, 5, 1, 2, 1, '#241a20'], ['m', -2, 1, 5, 1, 2, 1, '#241a20']);
-    return { head: h, hat: headgear(q[0], cloth, trim, sh(cloth, 0.6)), skin: skin, white: q[5] || '#fffaf0', pupil: q[6] || '#20120c', brow: hair || s2, big: style === 'alien', belle: belle };
+    return { head: h, hat: headgear(q[0], cloth, trim, sh(cloth, 0.6)), skin: skin, white: q[5] || '#fffaf0', pupil: q[6] || '#20120c', brow: hair || s2, big: et, belle: belle };
   };
   /* A bottle or glass as one solid model, for the shelf at home and the menus. Half-widths of each row, from the bottom; `neck` rows stay empty. */
   var VESSELS = {

@@ -177,12 +177,10 @@
 
   Bar.prototype.gim = function (id) {
     var h = this.hand;
-    if (h && (h.frozen || h.forget)) return false;
+    if (h && h.forget) return false;
     return this.info.gim === id || !!(h && h.borrow === id);
   };
   Bar.prototype.pressure = function (id) {
-    var h = this.hand;
-    if (h && h.frozen) return false;
     return !!this.info.pressure && this.info.pressure.id === id;
   };
 
@@ -201,7 +199,7 @@
       handsLeft: this.handsLeft, handsTotal: this.handsTotal, handNo: this.handNo,
       street: h ? h.street : null, need: h ? h.need : null, drinks: h ? h.drinks.slice() : [],
       mult: mult, multUnknown: unknown, muck: this.muckValue(), raise: h ? h.raise : 0,
-      broke: !!(h && h.broke), frozen: !!(h && h.frozen), allIn: !!(h && h.allIn), borrow: h ? h.borrow : null,
+      broke: !!(h && h.broke), allIn: !!(h && h.allIn), borrow: h ? h.borrow : null,
       lockedPair: h ? h.lockedPair : -1, tax: h ? h.tax : null, mustLock: !!(h && h.mustLock), noSwap: !!(h && h.noSwap), bigBet: !!(h && h.bigBet)
     };
   };
@@ -362,7 +360,7 @@
     if (this.hand && this.hand.need !== 'done') return this.fail('hand in progress');
     var h = this.hand = {
       no: this.handNo + 1, street: 'order', need: 'order', drinks: [], alcohol: false, mults: [], fx: {},
-      frozen: false, forget: false, broke: false, player: [], alive: [true, true, true],
+      forget: false, broke: false, player: [], alive: [true, true, true],
       dealer: { groups: [[]], any: true }, board: [], muck: [], deck: [], borrow: null, raise: 0, allIn: false, bet: 0,
       lockedPair: -1, mustLock: false, noSwap: false, summons: 0, redraws: 0, telepathy: false,
       nightVision: null, revealAll: false, result: null
@@ -724,7 +722,7 @@
     if (h.fx.drift) this.driftSwap('drift', evs);
     if (this.gim('hermes')) this.hermesSwap(evs);
     if (this.gim('dracula')) this.draculaDrain(evs);
-    if (h.street === 'flop' && this.info.gim === 'zeus' && !h.frozen && !h.forget) this.zeusBolt(evs);
+    if (h.street === 'flop' && this.info.gim === 'zeus' && !h.forget) this.zeusBolt(evs);
   };
   Bar.prototype.lowestBoard = function () {
     var b = this.hand.board, k = 0;
@@ -961,20 +959,29 @@
     }
     var def = D.SEVENS[id];
     var usable = owned && used < level && !!phase && def.when.indexOf(phase) >= 0;
-    if (usable && id === 'cowgirl' && h.frozen) usable = false;
+    if (usable && id === 'cowgirl' && (h.bigBet || !this.swapPairs().length || !h.muck.some(function (m) { return liveCards(m.cards); }))) usable = false;      // the Big Bet rides on one pair
     if (usable && id === 'countess' && h.nightVision === h.street) usable = false;
     if (usable && id === 'muse' && h.ascended) usable = false;
     if (usable && id === 'stella' && !this.dealerCards().length) usable = false;
     return { id: id, owned: owned, level: level, used: used, left: Math.max(0, level - used), usable: usable, xp: s.xp || 0 };
   };
+  function liveCards(cs) { return cs.some(function (c) { return c && !c.dead; }); }
+  /* The pairs you may give up for one from the muck: an announced pair has to stay. */
+  Bar.prototype.swapPairs = function () { var h = this.hand; return [0, 1, 2].filter(function (p) { return h.alive[p] && h.lockedPair !== p; }); };
   Bar.prototype.useSeven = function (id, args) {
     var stt = this.sevenState(id);
     if (!stt.usable) return this.fail('Not now.');
     var h = this.hand, res, evs = [];
     args = args || {};
     if (id === 'cowgirl') {
-      h.frozen = true;
-      evs.push(this.ev('seven', { id: id }));
+      var back = h.muck[args.muck], gp = args.pair;
+      if (!back || !liveCards(back.cards)) return this.fail('Pick a pair you threw away.');
+      if (this.swapPairs().indexOf(gp) < 0) return this.fail('Pick a pair from your hand.');
+      var given = [h.player[2 * gp], h.player[2 * gp + 1]];
+      back.cards.forEach(function (c, i) { if (c) { c.revealed = true; delete c.beamed; } h.player[2 * gp + i] = c; });
+      if (h.fx.revealOnDiscard) given.forEach(function (c) { if (c) c.revealed = true; });
+      back.cards = given;
+      evs.push(this.ev('seven', { id: id }), this.ev('resurrect', { slot: 2 * gp }), this.ev('resurrect', { slot: 2 * gp + 1 }));
     } else if (id === 'jade') {
       res = this.summon(args.slot, args.rank, true);
       if (!res.ok) return res;
@@ -1172,8 +1179,7 @@
       if (take) notes.push('The house takes ' + D.dollars(take) + '.');
     }
     var cost = 1;
-    if (h.frozen) { cost = 0; notes.push('Frozen: this hand was free.'); }
-    else if (outcome === 'lose') {
+    if (outcome === 'lose') {
       if (has(run, 'wind') && !this.windUsed) { this.windUsed = true; cost = 0; notes.push(D.TRINKETS.wind.name + ': that loss did not cost a hand.'); }
       else if (this.gim('ares')) { cost = 2; notes.push('Bloodlust: that loss cost two hands.'); }
       else if (this.info.gim === 'zeus' && !h.forget) { cost = 2; notes.push('Zeus takes a long drink: that loss cost two hands.'); }
