@@ -30,15 +30,14 @@ The whole game is voxel art with pixel-art cards and its own pixel lettering (`c
 The first version's drawn table is still there: add `?flat` to the address. Both use the same save. If the frame rate stays low,
 the game switches to a lighter mode by itself.
 
-**The main menu** is a house cut open from cellar to roof (`LAYOUTS.house` and `shell` in `js/room.js`): the portal and the door to the endless night in the cellar, the bottles, bar, map and cards on the ground floor, the bed, clothes, Sevens and Dicky upstairs. Everything is a button, the plain list stands beside it, and the traveller is drinking in a new place each time (`HAUNTS`).
-
-**Your room** (`js/room.js`) shows everything you have won. Your bottles stand in the cabinet, the seven ladies' portraits hang on the wall, the
-world map starts or continues the journey, the decks, rule book and mouse are on the desk beside Dicky's bowl, your clothes are on the
+**The main menu** is the player's room (`js/room.js`): there is no list of buttons, every object in it opens its part of the game. The map
+starts or continues the journey, the packed suitcase starts a new one, the jukebox opens the settings and the picture of the portal plays the
+introduction again (it never touches the saved journey). The traveller is drinking somewhere else each time (`haunts`).
+The room also shows everything you have won. Your bottles stand in the cabinet, the seven ladies' portraits hang on the wall,
+the decks, rule book and mouse are on the desk beside Dicky's bowl, your clothes are on the
 hanger with your boots under it, trophies mark 1, 10, 25 and 47 achievements, and the door leads to the endless night.
 A **time portal** glows in the corner behind a sheet that is too small to hide it: click it to step into any world you have reached. After you have won, it leads back into your finished journey.
 The **endless night** is locked until you mix The Last Call: one named bottle from every world, each at least 75% full. Click the door for the recipe. The bottles are not used up, and anyone who already played an endless night keeps it.
-
-The main menu can play the introduction again ("Introduction"); it never touches the saved journey.
 
 **Clothes** (`js/wardrobe.js`): hats, jackets, trousers, face and boots. You are The Drunkinator (`HERO` in `js/data.js`) and start in your lucky underpants. Each world's boss gives a hat and a
 jacket, and the rest are bought with the journey's cash and kept forever. They are looks only and never change a rule.

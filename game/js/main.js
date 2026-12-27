@@ -157,9 +157,9 @@
   function shopName(info) { return info.mode === 'endless' ? 'The Back Room' : info.world.shop; }
 
   /* ---------------- screens ---------------- */
-  /* What the player sees between journeys: 'menu', 'room' or 'settings'. Screens opened from one of them come back to it. */
+  /* What the player sees between journeys: 'menu' or 'settings'. Screens opened from one of them come back to it. */
   var place = 'menu';
-  function drawPlace() { if (place === 'room') UI.room(profile); else if (place === 'settings') UI.settings(profile); else UI.title(profile); }
+  function drawPlace() { if (place === 'settings') UI.settings(profile); else UI.title(profile); }
   function redrawSettings() {
     var open = UI.modalOpen();
     if (!bar && document.querySelector('#screen [data-act="sound"]')) drawPlace();      // only the screens that show these switches; the map stays where it is
@@ -1045,7 +1045,7 @@
         break;
       case 'enter': enterBar(); break;
       case 'title': place = 'menu'; goTitle(); break;
-      case 'room': case 'settings': Au.sfx('click'); place = name; drawPlace(); break;
+      case 'settings': Au.sfx('click'); place = name; drawPlace(); break;
       case 'decks':
         deckWorld = run ? run.world : (deckWorld || 1);
         if (bar) { UI.modal(null); backFn = function () { A.onDeckChange = null; UI.screen(null); }; }
