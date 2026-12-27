@@ -563,6 +563,7 @@
   S.pairAnchor = function (p) { return { x: (slotX(p * 2) + slotX(p * 2 + 1)) / 2, y: hand.y + hand.w * RATIO / 2 + 5 }; };
   /* Where this bar's prize bottle stands: on the top shelf, above the back bar. */
   S.prizeSpot = function () { var q = o.shelf.position, p = project(q.x, q.y, q.z); return { x: p.x, y: p.y + 1, size: p.y - project(q.x, q.y + (L.name === 'desktop' ? 1.05 : 0.8), q.z).y }; };
+  S.slotBox = function (slot) { return { x: slotX(slot), y: hand.y, w: hand.w, h: hand.w * RATIO }; };
   S.pairBox = function (p) { return { x: (slotX(p * 2) + slotX(p * 2 + 1)) / 2, y: hand.y, size: hand.w * RATIO }; };
   S.anchor = function (name) {
     if (name === 'dicky') return project(L.dicky[0], 1.15 * L.propS, L.dicky[1]);

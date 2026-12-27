@@ -8,6 +8,7 @@
   var rng = P.makeRng((Date.now() ^ (Math.random() * 4294967296)) >>> 0);
   var sel = { slot: -1, pair: -1 };
   var target = null;         // a pick-a-card flow in progress (Jade Princess, Oracle, legendary drink)
+  var lesson = null;         // the practice hands of How to play: { at: step, back: what to return to }
   var lastOut = null, backFn = null, themeKey = null, lastSnap = null;
 
   /* ---------------- save ---------------- */
@@ -38,6 +39,7 @@
     A.setDecks(profile.decks, u);
   }
   function save() {
+    if (lesson) return true;                 // practice hands leave no trace
     try {
       var live = profile[slot];
       if (bar && runBackup) profile[slot] = JSON.parse(runBackup);   // mid-bar: keep the bar-start state on disk
@@ -66,7 +68,7 @@
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
   var GENERIC_START = ['Sit down, stranger.', 'Ante up, drunk.', 'Feeling lucky?', 'Cards don\u2019t lie. I do.', 'Another thirsty one.'];
   function announce(ids) {
-    if (!ids || !ids.length) return;
+    if (lesson || !ids || !ids.length) return;
     var before = Ach.count(profile) - ids.length;
     ids.forEach(function (id) { UI.achToast(Ach.BY_ID[id]); });
     Au.sfx('magic');
@@ -110,6 +112,7 @@
   /* An ordered drink stands on the table, unpaid and without effect, until you click it. */
   var poured = null;
   function pour(id) {
+    if (!may(id)) return;
     var chk = bar.canOrder(id);
     if (!chk.ok) { UI.toast(chk.why, 'bad'); Au.sfx('deny'); return; }
     poured = id;
@@ -119,7 +122,7 @@
     refresh();
   }
   async function drinkIt() {
-    if (busy || !poured) return;
+    if (busy || !poured || !may('alt')) return;
     var id = poured, b = bar, plain = !D.DRINKS[id].tier, early = plain ? 1500 : 0;      // nobody toasts with water
     poured = null; busy = true;
     UI.drinkMenu(null); UI.mainBtn('', false); UI.altBtn(null);
@@ -225,8 +228,8 @@
   async function enterBar() {
     if (busy || !run) return;
     busy = true;
-    runBackup = JSON.stringify(run);
-    bar = new E.Bar(run, profile.sevens, rng, { abilities: { bigBet: Ach.bigBetUnlocked(profile) } });
+    runBackup = lesson ? null : JSON.stringify(run);
+    bar = lesson ? M.Lesson.bar(run) : new E.Bar(run, profile.sevens, rng, { abilities: { bigBet: Ach.bigBetUnlocked(profile) } });
     var info = bar.info;
     UI.screen(null);
     await setWorld(info.world, info);
@@ -288,7 +291,7 @@
   var DICKY_MOOD = ['neutral', 'happy', 'happy', 'sad', 'sad'];
   /* Click the bottle to buy it with the chips on the table. */
   async function takePrize() {
-    if (busy || !bar || bar.over !== 'won') return;
+    if (busy || !bar || bar.over !== 'won' || !may('take')) return;
     if (bar.info.bottleKey) {
       busy = true;
       UI.prize(bar.info, 'taken'); UI.mainBtn('', false);
@@ -301,6 +304,7 @@
 
   async function finishBar() {
     if (busy) return;
+    if (lesson) { endLesson(true); return; }
     busy = true;
     var out = bar.finish(profile);
     lastOut = out;
@@ -325,6 +329,56 @@
       Au.sfx('passout');
       UI.lose(out, run);
     }
+  }
+
+  /* ---------------- How to play: practice hands (js/lesson.js) ---------------- */
+  /* Everything here happens to a copy of the profile and a journey of its own. A bar you were in waits, and comes back exactly as it was. */
+  function may(move) { return !lesson || M.Lesson.allows(lesson.at, move); }
+  async function startLesson() {
+    if (busy || lesson) return;
+    if (target) cancelTarget();
+    UI.modal(null); UI.screen(null); A.onDeckChange = null;
+    if (S.setHome) { S.setHome(false); M.Room.focus(false); }
+    S.titleCards(false); Au.sfx('click');
+    var back = { profile: profile, run: run, bar: bar, slot: slot, runBackup: runBackup, timer: timer, poured: poured, buying: buying };
+    var copy = JSON.parse(JSON.stringify(profile));
+    copy.settings = profile.settings; copy.run = copy.endless = null;
+    if (bar) await clearBar();
+    lesson = { at: 0, back: back }; bar = null; profile = copy; run = M.Lesson.run(); poured = null; timer = null;
+    feelDrunk();
+    await enterBar();
+  }
+  async function clearBar() {
+    busy = true;
+    UI.timer(null); UI.betBtn(null); UI.say(null); UI.dickySay(null); UI.youSay(null); UI.banner(null); UI.tally(null); UI.tint(null); UI.drinkMenu(null);
+    S.setChips(-1); S.setHighlight(null); S.setDrinks([]);
+    await S.clearTable();
+    busy = false;
+  }
+  async function endLesson(won) {
+    var b = lesson.back;
+    lesson.over = true; M.Lesson.hide(); UI.showHud(false);
+    await clearBar();
+    lesson = null;
+    profile = b.profile; run = b.run; bar = b.bar; slot = b.slot; runBackup = b.runBackup; timer = b.timer; poured = b.poured; buying = b.buying;
+    sel.slot = sel.pair = -1; UI.menuBar(profile);
+    if (bar) {
+      var h = bar.hand;
+      await setWorld(bar.info.world, bar.info);
+      UI.setBar(bar.info, h.borrow); UI.resetChips(); UI.showHud(true);
+      S.setChips(bar.chips / bar.info.target); if (S.setStake) S.setStake(bar.chips ? h.bet / bar.chips : 0);
+      S.setDrinks(poured ? h.drinks.concat(poured) : h.drinks, poured ? h.drinks.length : undefined);
+      S.sync(bar.snap()); refresh();
+      backFn = function () { UI.screen(null); };
+    } else { backFn = run ? showStage : goTitle; if (!won) backFn(); }
+    if (won) M.Lesson.page();
+  }
+  function tickLesson() {
+    if (!lesson || lesson.over || !bar || !bar.hand) return;
+    if (lesson.quit) { M.Lesson.hide(); if (!busy) endLesson(); return; }
+    var t = { bar: bar, poured: poured, sel: sel };
+    if (!busy) lesson.at = M.Lesson.reached(lesson.at, t);
+    M.Lesson.draw(lesson.at, t, busy);
   }
 
   /* ---------------- playing events ---------------- */
@@ -700,7 +754,7 @@
 
   /* ---------------- player actions ---------------- */
   async function mainAction() {
-    if (busy || !bar || !bar.hand || target) return;
+    if (busy || !bar || !bar.hand || target || !may('main')) return;
     var h = bar.hand;
     Au.sfx('click');
     if (h.need === 'order') {
@@ -730,6 +784,7 @@
     if (busy || !bar || !bar.hand) return;
     var h = bar.hand;
     if (target) { cancelTarget(); return; }
+    if (!may('alt')) return;
     if (h.need === 'order') drinkIt();
     else if (h.need === 'arrange' && h.summons > 0) startTarget('summon');
     else if (h.need === 'discard' && h.redraws > 0) play(bar.redrawFlop());
@@ -739,7 +794,7 @@
   /* now: throw it away at once (mouse, touch). Keys 1-3 only select, and the main button confirms. */
   function pickPair(p, now) {
     var h = bar.hand;
-    if (busy) return;
+    if (busy || !may('pair' + p)) return;
     if (target && target.kind === 'bigbet') {
       if (!h.alive[p]) return;
       target = null;
@@ -796,6 +851,7 @@
   /* Click the deck before the deal: the dealer shuffles it, and the cards you get will be different ones. */
   var riffling = null, asked = 0;                 // clicks made while the dealer is still shuffling count too: each one cuts the shuffle short
   async function shuffle() {
+    if (lesson) return;
     if (riffling) { asked = Math.min(asked + 1, 4 - bar.shuffles); riffling(); return; }
     if (busy || !bar || !bar.hand) return;
     if (bar.hand.need !== 'order') { UI.say('Not in the middle of a hand, friend.', 2); Au.sfx('deny'); return; }
@@ -842,6 +898,7 @@
     }
     if (h.need === 'arrange') {
       if (h.noSwap) { UI.toast('Your cards are shuffled blind this hand.', 'bad'); return; }
+      if (!may('slot' + hit.idx)) return;
       if (sel.slot < 0) { sel.slot = hit.idx; Au.sfx('click'); refresh(); }
       else if (sel.slot === hit.idx) { sel.slot = -1; refresh(); }
       else { var a = sel.slot; sel.slot = -1; play(bar.swap(a, hit.idx)); }
@@ -961,8 +1018,10 @@
   }
 
   /* ---------------- the one click handler ---------------- */
+  var IN_LESSON = ['main', 'alt', 'pair', 'drinks', 'drink', 'stake', 'buyin', 'guide', 'take', 'lesson-next', 'lesson-end'];
   function act(name, data) {
     Au.unlock();
+    if (lesson && IN_LESSON.indexOf(name) < 0) return;
     switch (name) {
       case 'main': mainAction(); break;
       case 'alt': altAction(); break;
@@ -1067,7 +1126,7 @@
       case 'intro-done':
         Au.sfx('click');
         if (!run) { goTitle(); break; }
-        if (!profile.seenHelp) { profile.seenHelp = true; save(); backFn = showStage; UI.help('back'); }
+        if (!profile.seenHelp) { profile.seenHelp = true; save(); startLesson(); }
         else showStage();
         break;
       case 'portal': Au.sfx('whoosh'); backFn = drawPlace; UI.portal(profile); break;
@@ -1155,10 +1214,10 @@
         UI.shelf(profile, 'back');
         break;
       case 'help':
-        if (bar) { UI.modal(null); backFn = function () { UI.screen(null); }; }
-        else { backFn = run ? showStage : goTitle; S.titleCards(false); }
-        UI.help('back');
+        if (busy) UI.toast('One moment: the cards are still moving.'); else startLesson();
         break;
+      case 'lesson-next': if (lesson && M.Lesson.STEPS[lesson.at].next) { Au.sfx('click'); lesson.at++; } break;
+      case 'lesson-end': if (lesson) lesson.quit = true; break;
       case 'back': if (backFn) backFn(); break;
       case 'after-win': showStage(); break;
       case 'after-lose':
@@ -1282,7 +1341,8 @@
     });
     window.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
-        if (target) cancelTarget();
+        if (lesson) lesson.quit = true;
+        else if (target) cancelTarget();
         else if (UI.modalOpen()) UI.modal(null);
         else if (bar) UI.pause(profile);
         return;
@@ -1304,7 +1364,7 @@
           UI.toast('Graphics error: ' + String((e && e.message) || e).replace(/[<>&]/g, '') + '. Try reloading the page.', 'bad');
         }
       }
-      try { tickTimer(dt); markFolds(); UI.frame(); } catch (e) { console.error(e); }
+      try { tickTimer(dt); markFolds(); UI.frame(); tickLesson(); } catch (e) { console.error(e); }
     })(last);
     goTitle();
   }

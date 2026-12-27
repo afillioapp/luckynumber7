@@ -315,12 +315,6 @@ b { font-weight: 700; }
 .sevensrow .sv img { width: 100%; filter: drop-shadow(0 4px 6px #000); }
 .sevensrow .sv b { color: var(--ink); display: block; font-size: 1.05em; }
 
-/* help */
-.help ol, .help ul { margin: 0.3em 0; padding-left: 1.3em; }
-.help li { margin: 0.25em 0; }
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2em; }
-.ranks { display: grid; grid-template-columns: 1fr auto; gap: 0.1em 1em; font-size: 0.9em; }
-.ranks span:nth-child(2n) { font-family: var(--display); color: #9fd8ff; text-align: right; }
 
 /* rank picker */
 .rankgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.4em; margin-top: 0.8em; }
@@ -331,7 +325,6 @@ b { font-weight: 700; }
 @media (max-width: 900px) {
   .shopgrid, .boons { grid-template-columns: 1fr; }
   .boons.hangs { grid-template-columns: repeat(2, 1fr); }
-  .cols { grid-template-columns: 1fr; }
   #dealer-panel, #pressure-panel { width: 44vw; font-size: 0.85em; }
 }
 
@@ -943,3 +936,16 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 /* the clock stands among the buttons, so it never covers one; on a sideways phone the Big Bet goes beside the main button, clear of the cards */
 :root:not(.voxel, :has(.voxel)) #timer { width: 11em; }
 @media (orientation: landscape) and (max-height: 599px) { .voxel [data-need="arrange"] #actions { display: grid; grid-auto-flow: column; justify-content: center; align-items: center; justify-items: center; } .voxel [data-need="arrange"] #actions .btn { grid-row: 1; } .voxel [data-need="arrange"] #timer { grid-row: 2; grid-column: 1 / span 2; margin-top: -0.3em; height: 1.2em; } }
+
+/* ---------- How to play: Dicky's box, the ring round what to click, and nothing else in the way ---------- */
+#coach { position: absolute; right: 1em; top: 5.2em; width: 19em; box-sizing: border-box; padding: 0.8em 1em; background: #fff6e0; color: #2a1406; border-radius: 1em; box-shadow: 0 0 0 4px #ff8a2a, 0 6px 0 4px rgba(0, 0, 0, 0.4); display: grid; grid-template-columns: 3.4em 1fr; gap: 0.4em 0.8em; align-items: center; z-index: 9; pointer-events: auto; font-size: 1.05em; }
+#coach img { width: 100%; image-rendering: pixelated; align-self: start; } #coach p { margin: 0; line-height: 1.35; } #coach b { color: #a33c00; }
+#coach footer { grid-column: 1 / -1; display: flex; gap: 0.6em; align-items: center; justify-content: flex-end; } #coach footer span { margin-right: auto; font-size: 0.8em; opacity: 0.75; } #coach .btn.ghost { color: #5a3a20; background: none; box-shadow: none; border-color: transparent; }
+.voxel #coach { border-radius: 0; } html:not(.voxel) #coach { right: 13em; }
+.ring { position: absolute; box-sizing: border-box; border: 4px solid #ff8a2a; border-radius: 10px; z-index: 8; pointer-events: none; animation: ringpulse 1s ease-in-out infinite; } .voxel .ring { border-radius: 0; }
+@keyframes ringpulse { 50% { box-shadow: 0 0 0 7px rgba(255, 138, 42, 0.4), 0 0 26px #ff8a2a; } }
+@media (prefers-reduced-motion: reduce) { .ring { animation: none; } }
+[data-lesson] :is(#menubar, #menuspace, #hint, #toasts, #dealer-panel, #pressure-panel, #trinkets, #sevens, #bubble, .topup) { visibility: hidden; } #hud:has(~ #screen.show) #guide { visibility: hidden; } [data-lesson]:not([data-need="order"]) #guide .g-bet { display: none; }
+.ready ul { list-style: none; margin: 1em 0; padding: 0; display: grid; gap: 0.7em; } .ready li { display: grid; grid-template-columns: 3em 1fr; gap: 0.9em; align-items: center; } .ready li img { width: 3em; height: 3em; object-fit: contain; image-rendering: pixelated; }
+@media (orientation: landscape) and (max-height: 599px) { #coach { right: 0.6em; top: 4em; width: 25em; font-size: 0.85em; padding: 0.5em 0.7em; grid-template-columns: 2.6em 1fr; } }
+@media (orientation: portrait) and (max-width: 999px) { #coach { left: 0.8em; right: 0.8em; width: auto; top: auto; bottom: 2.4em; } [data-lesson] #score-box, [data-lesson] #score-sub { visibility: hidden; } .voxel [data-need="done"] #coach { bottom: auto; top: 8.4em; } html:not(.voxel) [data-lesson] #tally { bottom: 28.5em; } html:not(.voxel) #coach { right: 0.8em; bottom: 15em; } }

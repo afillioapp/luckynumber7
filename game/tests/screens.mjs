@@ -79,6 +79,7 @@ async function room(g) {
     const before = await g.run('document.body.innerText');
     await g.click(...s.p); await sleep(350);
     g.check(before !== await g.run('document.body.innerText'), `clicking ${s.act} does nothing`);
+    if (s.act === 'help') { if (await g.until(`!!document.getElementById('coach')`)) await g.run(`MLC.Game.act('lesson-end')`); await g.until(`!!document.querySelector('#mainmenu')`); }
     await g.run(`document.querySelector('#modal.show')&&MLC.Game.act('resume');document.querySelector('#mainmenu')||MLC.Game.act('back')`);
   }
 }
@@ -91,7 +92,7 @@ async function screens(g) {
     const wide = await g.run('document.documentElement.scrollWidth-innerWidth');
     g.check(wide <= 0, `${n}: page is ${wide}px too wide`);
   };
-  for (const a of ['settings', 'achievements', 'shelf', 'decks', 'help', 'cursors', 'ladies', 'story']) { await g.run(`MLC.Game.act('title');MLC.Game.act('${a}')`); await menu(a); }
+  for (const a of ['settings', 'achievements', 'shelf', 'decks', 'cursors', 'ladies', 'story']) { await g.run(`MLC.Game.act('title');MLC.Game.act('${a}')`); await menu(a); }
   await g.run(`MLC.Game.act('title')`); await sleep(200);
   await g.run(`document.querySelector('.spot[data-act=player]').click()`); await sleep(700); await menu('clothes');
   await g.run(`MLC.Game.act('back');MLC.Game.jump(1,1,{cash:600,stats:Object.assign(MLC.Engine.newRun().stats,{bars:1})});MLC.Game.act('title');MLC.Game.act('stash')`); await menu('stash');
@@ -207,7 +208,39 @@ async function flat(g) {
   await g.shot('title');
 }
 
-const JOBS = [['dev', 'desk', dev, '?dev'], ['desk', 'desk', worlds], ['phone', 'phone', worlds], ['land', 'land', worlds], ['desk', 'desk', clock], ['phone', 'phone', clock], ['land', 'land', clock], ['flat', 'desk', clock, '?flat'], ['desk', 'desk', maps], ['phone', 'phone', maps], ['land', 'land', maps], ['desk', 'desk', room], ['phone', 'phone', room], ['land', 'land', room], ['desk', 'desk', screens], ['phone', 'phone', screens], ['land', 'land', screens], ['saves', 'desk', oldSaves], ['flat', 'desk', flat, '?flat']];
+/* How to play, by somebody who only does what the ring says: real clicks, both hands, from the middle of a bar and back. */
+async function lesson(g) {
+  const state = `(s=>JSON.stringify([localStorage.getItem('mlc.save.v1'),s.run,s.profile.ach,s.profile.tried,s.bar&&[s.bar.chips,s.bar.hand]]))(MLC.Game.state())`;
+  await g.run(`MLC.Game.jump(2,2,{cash:900})`); await sleep(300); await g.run(`document.querySelector('[data-act=enter]').click()`);
+  if (!await g.until(NEED + '==="order"')) return;
+  await g.run(`document.getElementById('btn-main').click()`); await sleep(1500);
+  const before = await g.run(state); await g.run(`MLC.Game.act('help')`);
+  if (!await g.until(`!!(document.querySelector('#coach p')||{}).textContent`)) return;
+  let last = '', same = 0;
+  for (let i = 0; i < 260; i++) {
+    const s = await g.run(`(()=>{const R=e=>e.getBoundingClientRect(),c=document.getElementById('coach');if(!c)return {end:1};if(MLC.Game.state().busy)return {busy:1};const k=R(c),v=[...document.querySelectorAll('.ring:not(.hidden)')].map(R),bad=[];
+      if(k.left<0||k.top<0||k.right>innerWidth||k.bottom>innerHeight)bad.push('his box leaves the screen');v.forEach((r,n)=>{if(Math.min(k.right,r.right)-Math.max(k.left,r.left)>2&&Math.min(k.bottom,r.bottom)-Math.max(k.top,r.top)>2)bad.push('his box covers ring '+n)});
+      const next=c.querySelector('[data-act=lesson-next]:not(.hidden)'),r=v[0],b=r&&[r.x+r.width/2,r.y+r.height/2],lab=[...document.querySelectorAll('.pair-label.show')].map(R).pop(),slider=b&&document.elementFromPoint(...b)?.closest('#betbar,.g-bet');
+      const p=next?[R(next).x+R(next).width/2,R(next).y+R(next).height/2]:b||(lab&&[lab.x+lab.width/2,lab.y+lab.height/2]);
+      return {n:c.querySelector('footer span').textContent,t:c.querySelector('p').textContent,p,slider:!!slider,tab:!!slider&&!slider.querySelector('input'),bad}})()`);
+    if (s.end) break;
+    if (s.busy) { await sleep(120); continue; }
+    if (s.n + s.t !== last) { await sleep(450); last = s.n + s.t; same = 0; await g.shot('lesson' + String(i).padStart(3, '0')); if (s.bad.length) g.fail(`lesson ${s.n} "${s.t}": ${s.bad.join(', ')}`); continue; }
+    if (++same > 8) { g.fail(`lesson is stuck at ${s.n} "${s.t}"`); await g.shot('lesson-stuck'); break; }
+    if (s.slider && !s.tab) await g.run(`(r=>{r.value=Math.ceil(r.max/3);r.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('#stake, #guide input'))`);
+    else if (s.p) await g.click(...s.p);
+    await sleep(200);
+  }
+  if (!await g.until(`!!document.querySelector('.ready')`)) return;
+  await sleep(600); await g.shot('lesson-end'); g.check(!await g.run(`!!document.querySelector('#coach,.ring')||'lesson' in document.body.dataset`), 'his box stays after the lesson');
+  g.check(await g.run(state) === before, 'the lesson changed the save, the journey or the bar it was opened from');
+  await g.run(`document.querySelector('.ready [data-act=back]').click()`); await sleep(500); await g.shot('lesson-back');
+  g.check(await g.run(NEED) === 'order', 'the bar does not come back after the lesson');
+  await g.run(`MLC.Game.act('help')`); await g.until(`!!document.getElementById('coach')`); await g.run(`document.querySelector('[data-act=lesson-end]').click()`);
+  g.check(await g.until(`!document.getElementById('coach')&&${NEED}==='order'`) && await g.run(state) === before, 'Skip does not lead back');
+}
+
+const JOBS = [['desk', 'desk', lesson], ['phone', 'phone', lesson], ['land', 'land', lesson], ['flat', 'desk', lesson, '?flat'], ['flatphone', 'phone', lesson, '?flat'], ['dev', 'desk', dev, '?dev'], ['desk', 'desk', worlds], ['phone', 'phone', worlds], ['land', 'land', worlds], ['desk', 'desk', clock], ['phone', 'phone', clock], ['land', 'land', clock], ['flat', 'desk', clock, '?flat'], ['desk', 'desk', maps], ['phone', 'phone', maps], ['land', 'land', maps], ['desk', 'desk', room], ['phone', 'phone', room], ['land', 'land', room], ['desk', 'desk', screens], ['phone', 'phone', screens], ['land', 'land', screens], ['saves', 'desk', oldSaves], ['flat', 'desk', flat, '?flat']];
 if (process.argv[3]) JOBS.splice(0, JOBS.length, ...JOBS.filter(j => j[2].name === process.argv[3]));                        // node tests/screens.mjs now maps
 const next = async () => {
   for (let job; (job = JOBS.shift());) {

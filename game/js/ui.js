@@ -927,36 +927,6 @@
     UI.screen(h);
   };
 
-  UI.help = function (backAct) {
-    var h = '<div class="center veil"><div class="sheet help"><div class="statline" style="justify-content:space-between"><h1>How to play</h1><button class="btn" data-act="' + backAct + '">Got it</button></div>' +
-      '<div class="cols"><div><h2>One hand</h2><ol>' +
-      '<li><b>Order</b> a drink from the menu if you dare, then deal.</li>' +
-      '<li>You get <b>6 cards in 3 pairs</b>. Click two cards to swap them until you like your pairs.</li>' +
-      '<li><b>Flop</b> (3 cards on the table): throw one pair away.</li>' +
-      '<li><b>Turn</b> (4th card): throw a second pair away.</li>' +
-      '<li><b>River</b> (5th card): your last pair plus the table plays the dealer’s hand' + (S.setStake ? ': click your green cards' : '') + '. Best five-card poker hand wins.</li></ol>' +
-      '<h2>Scoring</h2><p>Win and you score <b>Pot × Proof</b>.</p><ul>' +
-      '<li><b>Pot</b> = your hand type + your two cards + your <b>muck</b> (every card you threw away adds its value, so painful discards pay).</li>' +
-      '<li><b>Proof</b> starts at 1. Drinks multiply it; clothes with powers add to it.</li>' +
-      '<li>Your score is paid in chips. Get the price of the bottle on the table before you run out of hands.</li></ul>' +
-      '<h2>Money</h2><ul><li><b>' + money(1) + ' is one chip.</b> Every world has its own coins, but a coin is always worth one chip and your money is changed for free.</li><li>Sit down and <b>buy chips</b> from your pocket, up to the table’s maximum. The rest of your pocket pays for drinks.</li><li>The <b>price of the bottle</b> is your goal. Reach it, buy the bottle, and every chip left over goes back into your pocket.</li><li>Lose the bar and the chips on the table are gone. Your pocket is safe, unless you <b>pass out</b>: then somebody takes half of it.</li><li>Flat broke? The barkeeper lends you enough for one table and takes it back from your next win.</li><li>The <b>stash</b> in your room is always safe, and it stays when a journey ends.</li></ul>' +
-      '<h2>Betting</h2><p>Before the deal you can bet any chips you have on the table: ' + (S.setStake ? 'pull the slider above Deal and they move to the middle of the table.' : 'use the bet tab on the right.') + ' Win the hand and you gain that many more; lose and they are gone; on a push you keep them.</p>' + (S.shuffleDeck ? '<h2>The deck</h2><p>Click the deck before the deal and the dealer shuffles it for you. Twice. Don\u2019t push your luck.</p>' : '') + '<h2>Drinks</h2><p>Order a drink, then click the glass to drink it. You pay, and it counts, only once you drink. Every drink multiplies your score and takes something from your eyes: suits, ranks, whole cards. Each one also makes you drunker. Past the mark on the meter, the next drink might put you on the floor. Playing a hand sober brings the meter down.</p>' +
-      '<h2>Dicky</h2><p>Your goldfish and only friend. You carry him to every world, and he sits on the table beside your hand in whatever that world gives him to swim in. He calls himself your financial advisor, so he sits by your chips. He cheers your wins, worries when you drink too much, and has something to say about every loss.</p></div>' +
-      '<div><h2>Hand values (level 1)</h2><div class="ranks">';
-    for (var c = 9; c >= 0; c--) h += '<span>' + D.HANDS[c].name + '</span><span>' + D.HANDS[c].base + '</span>';
-    h += '</div><h2>The road</h2><ul><li>7 worlds, 7 bars each. Bottles cost ' + money(D.barTarget(1, 1)) + ' in the first saloon and ' + money(D.barTarget(7, 7)) + ' at the last table. Each world’s boss also hands you a <b>purse</b> for the road.</li>' +
-      '<li>Each world has its own <b>pressure</b> that punishes slow, safe play, and each dealer has a trick.</li>' +
-      '<li>Beat a world’s boss to win its <b>Seven of Hearts</b> (a power you play from the right edge) and make a <b>wish</b>.</li>' +
-      '<li>Lose a bar and you can try it again at once. Your discards lie <b>face-down</b>: remember what you threw away.</li>' +
-      '<li>The door to the <b>endless night</b> opens for one cocktail: a bottle from every world, each sealed at least ' + Math.round(D.COCKTAIL.need * 100) + '% full. Click the door to read the recipe.</li>' +
-      '<li>At the river you may go <b>All in</b> once per bar: double proof, but a loss costs half your chips.</li>' +
-      '<li>From world 2 on, a <b>clock</b> gives you 10 seconds to pair your cards.</li>' +
-      '<li>Earn ' + D.BIG_BET.unlockAt + ' <b>achievements</b> to unlock <b>The Big Bet</b>: one pair, four cards mucked before the flop, triple proof.</li>' +
-      '<li>Every bottle is poured as full as your clear was good. Clear a bar in one hand for a <b>limited edition</b>. You can replay any beaten bar from the map.</li></ul>' +
-      '<h2>Keys</h2><p><b>Space</b> or <b>Enter</b>: the main button · <b>1 2 3</b>: pick a pair · <b>Esc</b>: cancel / menu</p></div></div></div></div>';
-    UI.screen(h);
-  };
-
   UI.pause = function (profile) {
     UI.modal('<div class="sheet narrow" style="text-align:center"><h1>Paused</h1><nav class="menuicons">' + menuIcons(profile) + '</nav><div style="display:flex;flex-direction:column;gap:0.6em;align-items:center;margin-top:1em">' +
       '<button class="btn big" data-act="resume">Back to the table</button>' +
