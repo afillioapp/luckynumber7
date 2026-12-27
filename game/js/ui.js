@@ -111,8 +111,15 @@
     var on = profile.settings.music !== false, bar = atTable(), go = bar || profile.run && !profile.run.over || profile.endless && !profile.endless.over;
     return [['home', '\ud83c\udfe0', 'Home'], ['to-map', '\ud83d\uddfa\ufe0f', 'Map', bar ? '<br>' + esc(barName) + '<br>' + esc(barPlace) : go ? '' : '<br>Start a journey first'], ['achievements', '\ud83c\udfc6', 'Achievements'], ['music', '\u266b', 'Music ' + (on ? 'on' : 'off')], ['menu', '\u2699\ufe0f', 'More']].map(function (m) {
       return '<button class="iconbtn' + (m[0] === 'music' && !on || m[0] === 'to-map' && !go ? ' off' : '') + '"' + (m[0] === 'to-map' && !go ? ' aria-disabled="true"' : '') + ' data-act="' + m[0] + '" aria-label="' + m[2] + '" data-tip="<b>' + m[2] + '</b>' + (m[3] || '') + '">' + ico(m[1]) + '</button>';
-    }).join('');
+    }).join('') + (UI.devMode ? '<button class="iconbtn dev" data-act="dev" data-tip="Developer access">DEV</button>' : '');
   }
+  UI.dev = function (worlds) {
+    var h = '<div class="sheet devbox"><h1>Developer access</h1><p>Go straight to any bar. Money never runs out. Your real journey is not touched: this has a save of its own.</p>';
+    worlds.concat([{ id: 0, name: 'Endless night' }]).forEach(function (w) {
+      h += '<div class="devrow"><b>' + esc(w.name) + '</b>' + [1, 2, 3, 4, 5, 6, 7].map(function (b) { var n = w.id ? b : [1, 5, 10, 15, 20, 30, 50][b - 1]; return '<button class="btn small' + (w.id && b === 7 ? '' : ' ghost') + '" data-act="dev-go" data-w="' + w.id + '" data-b="' + n + '"' + (w.id ? ' data-tip="<b>' + esc(w.bars[b - 1].name) + '</b><br>' + esc(w.bars[b - 1].dealer) + '"' : '') + '>' + n + '</button>'; }).join('') + '</div>';
+    });
+    UI.modal(h + '<div class="rowbtns">' + (atTable() ? '<button class="btn ghost" data-act="dev-win">Win this bar now</button>' : '') + '<button class="btn big" data-act="resume">Close</button></div></div>');
+  };
   UI.menuBar = function (profile) { menuFor = profile || menuFor; if (menuFor) { $('menubar').innerHTML = menuIcons(menuFor); menuRoom(); } };
   /* The rest of the page keeps clear of the menu: --mb = its right edge, --mh = its lower edge. */
   function menuRoom() { var r = $('menubar').getBoundingClientRect(), st = document.documentElement.style; st.setProperty('--mb', Math.ceil(r.right) + 'px'); st.setProperty('--mh', Math.ceil(r.bottom) + 'px'); }

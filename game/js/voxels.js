@@ -81,11 +81,11 @@
   };
   var SAME_AS = { tonic: 'bottle', flask: 'bottle', jar: 'bottle', gourd: 'bottle', urn: 'bottle', amphora: 'bottle', horn: 'stem', martini: 'stem', coupe: 'stem', goblet: 'stem', chalice: 'stem', cup: 'bowl' };
   /* The dealer's model parts in other clothes. */
-  V.dress = function (name, cloth, trim, skin) {
+  V.dress = function (name, cloth, trim, skin, glow) {
     var c = new root.THREE.Color(), swap = {};
     function shade(hex, k) { return '#' + c.set(hex).multiplyScalar(k).getHexString(); }
     swap[VEST] = cloth; swap[VEST2] = shade(cloth, 0.6); swap[HAT] = shade(cloth, 0.75); swap[HAT2] = shade(cloth, 0.5); swap[RED] = trim; swap[RED2] = shade(trim, 0.65); if (skin) { swap[SKIN] = skin; swap[SKIN2] = shade(skin, 0.72); }
-    return V.MODELS[name].map(function (p) { p = p.slice(); var last = p.length - 1; if (swap[p[last]]) p[last] = swap[p[last]]; return p; });
+    return V.figure(name, glow).map(function (p) { p = p.slice(); var last = p.length - 1; if (swap[p[last]]) p[last] = swap[p[last]]; return p; });
   };
   /* ---- every dealer's own head: [headgear, hair, hair style, beard, skin, eye white, pupil], in bar order ---- */
   var PALE = '#e4dcea', TAN = '#b97a4e', TAN2 = '#a0643c', SEA = '#5fb5a6', SEA2 = '#7ac0a0', GREY = '#a7b4b0';
@@ -140,14 +140,29 @@
       default: return [];
     }
   }
+  /* The dealer's body for the same `glow`: a gut that strains the buttons, less of it, none, and then a slim waistcoat and painted nails. */
+  V.figure = function (name, glow) {
+    var m = V.MODELS[name], r = glow ? [9, 7, 7] : [12, 10, 11], y = glow ? 0 : 1, i, b = [];
+    if (name === 'body' && glow < 2) {
+      b = [['e', 0, y, 3, r[0], r[1], r[2], VEST], ['e', 0, y, 4, r[0] * 0.55, r[1] * 0.92, r[2], SHIRT]];
+      for (i = -4; i < 8; i += 3) b.push(['b', -1, i + y, Math.round(3.5 + r[2] * Math.sqrt(Math.max(0, 1 - Math.pow(i / r[1], 2)))), 2, 1, 1, BRASS]);
+      return m.slice(0, -6).concat(b, m.slice(-6));      // the scarf and the neck stay on top
+    }
+    if (glow < 3) return m;
+    if (name === 'arm') return m.concat([-2, 0, 2].map(function (x) { return ['b', x, -10, 21, 1, 1, 1, RED]; }));
+    return [['b', -6, -8, -4, 12, 6, 8, VEST], ['b', -5, -2, -3, 10, 5, 6, VEST], ['b', -7, 3, -4, 14, 8, 8, VEST], ['b', -8, 8, -4, 16, 4, 8, SHIRT], ['m', -5, 8, -4, 3, 4, 9, VEST], ['b', -2, 3, 4, 4, 9, 1, SHIRT], ['b', -5, -2, -3, 10, 1, 7, BRASS],
+      ['b', 0, 4, 5, 1, 1, 1, BRASS], ['b', 0, 7, 5, 1, 1, 1, BRASS], ['b', -4, 11, -3, 8, 2, 7, RED], ['b', -1, 10, 4, 2, 2, 2, RED2], ['m', -3, 10, 4, 2, 3, 2, RED], ['b', -2, 13, -2, 4, 1, 5, SKIN]];
+  };
   /* -> { head, hat: lists of shapes (hat null = Old Pete's hat in these colours), skin, white, pupil, brow } */
-  V.dealer = function (world, bar, cloth, trim) {
-    var q = CAST[world - 1][bar - 1], c = new root.THREE.Color(), hair = q[1], style = q[2], beard = q[3], skin = q[4] || SKIN, sh = function (h, k) { return '#' + c.set(h).multiplyScalar(k).getHexString(); }, s2 = sh(skin, 0.74), h;
+  /* `glow` = how drunk you are, 0-4: the more you drink, the better the dealer looks. 0 = double chin and all, 2 = trimmed and shaved, 3 and 4 = a beauty.
+     Colours, headgear and skin stay, so you can still tell who it really is. */
+  V.dealer = function (world, bar, cloth, trim, glow) {
+    var q = CAST[world - 1][bar - 1], c = new root.THREE.Color(), belle = glow > 2, hair = q[1] || (belle ? trim : ''), style = belle ? 'belle' : glow === 2 && q[2] === 'short' ? 'long' : q[2], beard = glow > 1 && q[3] !== 'fangs' && !(glow === 2 && q[3] === 'bones') ? '' : q[3], skin = q[4] || SKIN, sh = function (h, k) { return '#' + c.set(h).multiplyScalar(k).getHexString(); }, s2 = sh(skin, 0.74), h;
     h = [['b', -6, 0, -5, 12, 12, 10, skin], ['m', -6, 0, 4, 1, 2, 1, null], ['m', -6, 0, -5, 1, 2, 1, null]];
     if (style === 'alien') h.push(['b', -8, 6, -6, 16, 8, 11, skin], ['b', -7, 14, -5, 14, 2, 9, skin], ['m', -6, 0, -5, 2, 4, 10, null], ['m', -5, 6, 4, 4, 5, 1, '#0c0e12'], ['b', -1, 4, 5, 2, 1, 1, s2]);
     else {
       if (style !== 'none' && style !== 'kraken') h.push(['b', -6, 3, -5, 12, 9, 3, hair], ['m', -6, 6, -3, 1, 6, 5, hair], ['b', -6, 11, -5, 12, 1, 9, hair]);
-      h.push(['m', -7, 5, -1, 1, 3, 2, s2], ['b', -1, 5, 5, 2, 3, 1, s2], ['m', -5, 5, 4, 2, 1, 1, sh(skin, 0.88)]);
+      h.push(['m', -7, 5, -1, 1, 3, 2, s2], ['b', -1, 5, 5, 2, belle ? 1 : 3, 1, s2], ['m', -5, 5, 4, 2, 1, 1, sh(skin, 0.88)]);
     }
     if (style === 'long') h.push(['m', -7, -5, -5, 2, 17, 6, hair], ['b', -6, -5, -6, 12, 17, 2, hair], ['m', -6, 9, 3, 2, 3, 2, hair]);
     if (style === 'bowl') h.push(['b', -6, 10, 4, 12, 2, 1, hair], ['m', -7, 4, -4, 1, 8, 6, hair]);
@@ -156,6 +171,10 @@
     if (style === 'widow') h.push(['b', -6, 11, -5, 12, 2, 10, hair], ['b', -4, 10, 4, 8, 1, 1, hair], ['b', -1, 9, 4, 2, 1, 1, hair], ['m', -7, 5, -4, 1, 7, 4, hair]);
     if (style === 'flame') h.push(['b', -6, 12, -5, 12, 2, 10, hair], ['m', -6, 14, -2, 3, 3, 4, '#8fe8ff'], ['b', -2, 14, -3, 4, 6, 5, '#8fe8ff'], ['b', -1, 20, -1, 2, 2, 2, '#eaffff'], ['m', -7, 6, -4, 1, 9, 5, hair]);
     if (style === 'kraken') h.push(['b', -7, 9, -6, 14, 7, 12, skin], ['b', -5, 16, -4, 10, 2, 8, skin], ['m', -6, -5, 3, 2, 7, 3, skin], ['m', -3, -7, 4, 2, 9, 2, s2], ['m', -5, -3, 6, 1, 1, 1, '#e8b0ff'], ['m', -9, -2, -1, 3, 4, 3, skin], ['m', -10, 1, -1, 2, 4, 3, s2], ['m', -5, 12, 6, 2, 2, 1, s2]);
+    if (!glow && q[3] !== 'bones') h.push(['m', -7, 0, -3, 1, 5, 6, skin], ['b', -6, -2, -3, 12, 2, 8, skin], ['b', -5, 0, 5, 10, 1, 1, s2]);      // jowls and a double chin
+    if (belle) h.push(['m', -6, 0, -5, 1, 3, 10, null], ['m', -5, 0, 3, 1, 1, 2, null], ['m', -5, 4, 4, 2, 1, 1, c.set(skin).lerp(new root.THREE.Color('#ff5a7a'), glow > 3 ? 0.55 : 0.3).getHexString().replace(/^/, '#')],
+      ['m', -8, -7, -5, 2, 18, 7, hair], ['b', -7, -9, -7, 14, 21, 3, hair], ['m', -8, -8, 2, 2, 9, 2, hair], ['m', -7, 9, 2, 1, 2, 3, hair], ['b', -6, 11, 4, 9, 1, 2, hair], ['b', -6, 10, 4, 4, 1, 2, hair]);
+    if (glow > 3) h.push(['m', -9, -8, -4, 1, 12, 5, hair], ['m', -9, -9, 1, 2, 4, 3, hair], ['m', -9, 1, 1, 1, 3, 1, BRASS], ['m', -9, 0, 1, 1, 1, 1, 'glow']);
     if (beard === 'mustache') h.push(['b', -4, 3, 5, 8, 2, 1, hair], ['m', -5, 2, 5, 2, 2, 1, hair], ['m', -6, 2, 5, 1, 1, 1, hair]);
     if (beard === 'goatee') h.push(['b', -3, 3, 5, 6, 1, 1, hair], ['b', -2, -2, 4, 4, 2, 2, hair]);
     if (beard === 'beard') h.push(['b', -6, -2, 2, 12, 3, 4, hair], ['m', -6, 0, 0, 1, 6, 5, hair], ['b', -4, 3, 5, 8, 1, 1, hair]);
@@ -164,7 +183,7 @@
     if (beard === 'shades') h.push(['m', -5, 7, 5, 4, 3, 2, '#14121a'], ['b', -6, 9, 5, 12, 1, 2, '#14121a'], ['m', -4, 8, 7, 1, 1, 1, '#7a8ab0']);
     if (beard === 'fangs') h.push(['m', -2, -1, 5, 1, 2, 1, '#fffdf2']);
     if (beard === 'bones') h.push(['b', -1, 5, 5, 2, 3, 1, null], ['b', -1, 5, 4, 2, 2, 1, '#241a20'], ['m', -5, 6, 4, 4, 4, 1, '#241a20'], ['m', -4, 1, 5, 1, 2, 1, '#241a20'], ['m', -2, 1, 5, 1, 2, 1, '#241a20']);
-    return { head: h, hat: headgear(q[0], cloth, trim, sh(cloth, 0.6)), skin: skin, white: q[5] || '#fffaf0', pupil: q[6] || '#20120c', brow: hair || s2, big: style === 'alien' };
+    return { head: h, hat: headgear(q[0], cloth, trim, sh(cloth, 0.6)), skin: skin, white: q[5] || '#fffaf0', pupil: q[6] || '#20120c', brow: hair || s2, big: style === 'alien', belle: belle };
   };
   /* A bottle or glass as one solid model, for the shelf at home and the menus. Half-widths of each row, from the bottom; `neck` rows stay empty. */
   var VESSELS = {

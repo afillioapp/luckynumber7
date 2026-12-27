@@ -176,9 +176,9 @@
     o.eyeWhite = mat('#fffaf0'); o.pupil = dark; o.browMat = mat('#5a3419');
     o.skull = model(h, 'head', PX, m);
     o.hat = model(h, 'hat', PX, m, 0, 11 * PX, 0);
-    o.eyes = [-1, 1].map(function (s) { var e = new T.Group(); e.position.set(s * 0.21, 8 * PX, 0.355); h.add(e); box(e, 0.2, 0.17, 0.03, 0, 0, 0, o.eyeWhite); var p = e.pupil = new T.Group(); e.add(p); box(p, 0.09, 0.115, 0.03, 0, 0, 0.02, dark); box(p, 0.032, 0.032, 0.02, 0.022, 0.03, 0.035, white); return e; });
+    o.eyes = [-1, 1].map(function (s) { var e = new T.Group(); e.position.set(s * 0.21, 8 * PX, 0.355); h.add(e); box(e, 0.2, 0.17, 0.03, 0, 0, 0, o.eyeWhite); var p = e.pupil = new T.Group(); e.add(p); box(p, 0.09, 0.115, 0.03, 0, 0, 0.02, dark); box(p, 0.032, 0.032, 0.02, 0.022, 0.03, 0.035, white); var l = e.lash = new T.Group(); e.add(l); box(l, 0.23, 0.028, 0.05, s * 0.01, 0.09, 0.02, dark); box(l, 0.05, 0.05, 0.05, s * 0.135, 0.11, 0.02, dark); return e; });
     o.brows = [-1, 1].map(function (s) { return box(h, 0.27, 0.07, 0.08, s * 0.21, 0.7, 0.38, o.browMat); });
-    o.mouth = box(h, 0.26, 0.05, 0.05, 0, 0.1, 0.36, mat('#7a2a20'));
+    o.mouth = box(h, 0.26, 0.05, 0.05, 0, 0.1, 0.36, o.lips = mat('#7a2a20'));
     o.teeth = box(h, 0.2, 0.04, 0.05, 0, 0.12, 0.37, white);
   }
   /* brows: height, tilt, extra lift of one side; mouth: size; lean: back (-) or forward (+); eye: how open; hat and arms: how high */
@@ -228,9 +228,9 @@
     for (k in face) face[k] = ease(face[k], m[k], 9, dt);
     st.blink -= dt;
     if (st.blink < -0.12) st.blink = rnd(2, 5);
-    o.eyes.forEach(function (e) { e.scale.y = st.blink < 0 ? 0.12 : face.eye; });
-    o.brows.forEach(function (b, i) { b.position.y = 0.7 + face.up + (i ? face.one : 0); b.rotation.z = (i ? 1 : -1) * face.tilt; });
-    o.mouth.scale.set(face.mw, face.mh, 0.05); o.mouth.position.y = 0.13 - face.mh / 2;
+    o.eyes.forEach(function (e) { e.scale.y = (st.blink < 0 ? 0.12 : face.eye) * (o.belle ? 1.2 : 1); });
+    o.brows.forEach(function (b, i) { b.position.y = 0.7 + face.up + (i ? face.one : 0) + (o.belle ? 0.035 : 0); b.rotation.z = (i ? 1 : -1) * (face.tilt - (o.belle ? 0.16 : 0)); });
+    o.mouth.scale.set(face.mw * (o.belle ? 0.8 : 1), face.mh * (o.belle ? 1.5 : 1), 0.05); o.mouth.position.y = 0.13 - face.mh / 2;
     o.teeth.visible = face.teeth > 0.5; o.teeth.scale.x = face.mw * 0.82; o.teeth.position.y = 0.12 - face.mh * 0.3;
     o.body.rotation.x = face.lean; o.body.position.y = Math.sin(time * 1.1) * 0.012 * idle;
     o.head.rotation.set(gaze.y * 0.12 * idle, (watching ? 0 : Math.sin(time * 0.37) * 0.1) * idle + face.turn * (watching ? 0.3 : 1) + gaze.x * 0.32 * idle, Math.sin(time * 0.53) * 0.02 * idle);
@@ -512,14 +512,24 @@
     return canvasTex(b);
   }
   function dressDealer(look) {
-    var n = look.id.split('-'); o.dealerWorld = +n[0]; var who = V.dealer(+n[0], +n[1], look.cloth, look.trim);
+    var n = look.id.split('-'), glow = st.glow || 0; o.dealerWorld = +n[0]; o.dealerLook = look; var who = V.dealer(+n[0], +n[1], look.cloth, look.trim, glow);
     [[o.torso, 'body'], [o.hat, 'hat'], [o.skull, 'head'], [o.arms[0].children[0], 'arm'], [o.arms[1].children[0], 'arm']].forEach(function (p) {
-      var key = p[1] + look.id;
-      p[0].geometry = geo[key] || (geo[key] = toGeometry(p[1] === 'head' ? who.head : p[1] === 'hat' && who.hat ? who.hat : V.dress(p[1], look.cloth, look.trim, who.skin), { size: PX }));
+      var key = p[1] + look.id + (p[1] === 'hat' ? '' : ':' + glow);
+      p[0].geometry = geo[key] || (geo[key] = toGeometry(p[1] === 'head' ? who.head : p[1] === 'hat' && who.hat ? who.hat : p[1] === 'hat' ? V.dress('hat', look.cloth, look.trim, who.skin, 2) : V.dress(p[1], look.cloth, look.trim, who.skin, glow), { size: PX }));
     });
     o.hat.visible = !who.hat || who.hat.length > 0;
-    o.eyeWhite.color.set(who.white); o.pupil.color.set(who.pupil); o.browMat.color.set(who.brow); o.brows.forEach(function (b) { b.visible = !who.big; });
+    o.eyeWhite.color.set(who.white); o.pupil.color.set(who.pupil); o.browMat.color.set(who.brow); o.brows.forEach(function (b) { b.visible = !who.big; b.scale.y = who.belle ? 0.028 : glow > 1 ? 0.045 : 0.07; b.scale.x = who.belle ? 0.2 : 0.27; });
+    o.belle = who.belle; o.lips.color.set(who.belle ? '#d3183f' : glow > 1 ? '#b5444a' : '#7a2a20'); o.eyes.forEach(function (e) { e.lash.visible = who.belle; });
+    o.arms.forEach(function (a, i) { a.position.x = (i ? 1 : -1) * (who.belle ? 0.68 : glow ? 0.84 : 0.98) - 0.035; a.scale.x = who.belle ? 0.8 : 1; });
+    namePlate(who.belle ? '\u2665 ' + o.dealerName + ' \u2665' : o.dealerName);
   }
+  /* The more you drink, the better the dealer looks (0-4). It wears off as you sober up. */
+  S.setGlow = function (n) {
+    if (n === (st.glow || 0)) return;
+    st.glow = n;
+    if (!theme || !theme.dealer || !o.dealerLook) return;
+    dressDealer(o.dealerLook); st.dealerPulse = 1;
+  };
   /* A brass plate with the dealer's name, on the table in front of them. */
   function namePlate(name) {
     var cv = smallCanvas(512, 88), c = cv.getContext('2d'), px = 50;
@@ -540,9 +550,8 @@
     o.wall.material.color.set(look ? look.wall : '#ffffff'); o.ghost.material.color.copy(o.wall.material.color); o.nook.material.color.copy(o.wall.material.color).lerp(col.set('#ffffff'), 0.35).multiplyScalar(0.5);
     o.halo.visible = !!(info && info.bottleKey);
     if (look) {
-      dressDealer(look);
+      o.dealerName = info.dealer; dressDealer(look);
       o.rail2.color.lerp(col.set(pal.felt), 0.45); o.wood.color.lerp(col.set(pal.felt).multiplyScalar(1.6), 0.25);
-      namePlate(info.dealer);
     }
     o.rows.forEach(function (m, n) { m.geometry = stock(world.id, n); }); o.barGhost.children[1].geometry = o.rows[0].geometry;
     st.dealerShowT = info ? 1 : 0;

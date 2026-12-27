@@ -882,3 +882,9 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 @keyframes lastcall { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { #hands.last .pip { animation: none; } }
 @media (orientation: portrait) and (max-width: 600px) { #goal-label > .display { display: none; } #goal-prize { margin-left: 0.2em; font-size: 1em; } #hands.last .lbl { display: none; } }
+@media (max-width: 700px) { #toasts { width: 94vw; } .toast { white-space: normal; text-align: center; } }      /* long messages wrap on a phone */
+
+/* developer access (?dev) */
+.iconbtn.dev { font-weight: 700; color: #b9f0a0; }
+.devrow { display: grid; grid-template-columns: minmax(7em, 1fr) repeat(7, 2.6em); gap: 0.35em; align-items: center; margin: 0.4em 0; text-align: left; } .devrow .btn { padding: 0.45em 0; min-width: 0; }
+@media (max-width: 600px) { .devrow { grid-template-columns: repeat(7, 1fr); } .devrow b { grid-column: 1 / -1; } }

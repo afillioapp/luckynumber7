@@ -2,7 +2,8 @@
 (function (root) {
   'use strict';
   var M = root.MLC, D = M.Data, E = M.Engine, P = M.Poker, S = M.Scene, UI = M.UI, Au = M.Audio, A = M.Art, Ach = M.Ach;
-  var SAVE_KEY = 'mlc.save.v1';
+  /* index.html?dev = developer access: any bar, endless money. It has a save of its own, so the real one is never touched. */
+  var DEV = /[?&]dev\b/.test(root.location.search), SAVE_KEY = DEV ? 'mlc.dev.v1' : 'mlc.save.v1';
   var profile, run = null, slot = 'run', bar = null, runBackup = null, busy = false, deckWorld = 1;
   var rng = P.makeRng((Date.now() ^ (Math.random() * 4294967296)) >>> 0);
   var sel = { slot: -1, pair: -1 };
@@ -98,9 +99,9 @@
   function wait(s) { return new Promise(function (res) { setTimeout(res, s * 1000 / S.timeScale); }); }
   function drunkVisual() { return run ? Math.min(1, run.drunk / (E.drunkLimit(run) + 4)) : 0; }
   /* Five stages, each with its own look (css: body[data-drunk]) and sound (Au.setDrunk). */
-  var STAGES = ['', '<b>Buzzed.</b> Everything glows and the bass feels great.', '<b>Tipsy.</b> The edges blur and sounds go dull.',
-    '<b>Drunk.</b> Your eyes lose focus and the room echoes.', '<b>Hammered.</b> Your eyelids drop, your ears ring, your heart pounds.'];
-  function senses(level) { document.body.dataset.drunk = level; Au.setDrunk(level); }
+  var STAGES = ['', '<b>Buzzed.</b> Everything glows, the bass feels great, and is the dealer losing weight?', '<b>Tipsy.</b> The edges blur. Has the dealer always had such lovely hair?',
+    '<b>Drunk.</b> Your eyes lose focus. Funny, the dealer is gorgeous.', '<b>Hammered.</b> Your ears ring, your heart pounds. You are in love with the dealer.'];
+  function senses(level) { document.body.dataset.drunk = level; Au.setDrunk(level); if (S.setGlow) S.setGlow(level); }
   /* The strongest drink in you this hand decides how the band plays. */
   function band() { Au.setDrink(bar && bar.hand ? Math.max.apply(null, bar.hand.drinks.map(function (id) { return D.DRINKS[id].tier; }).concat(0)) : 0); }
   function feelDrunk() { band(); S.setDrunk(drunkVisual()); senses(run ? UI.drunkLevel(run.drunk, E.drunkLimit(run)) : 0); }
@@ -176,6 +177,16 @@
     drawPlace();
   }
 
+  /* Developer access: straight to a bar (world 0 = that bar of the endless night), with the Sevens of the worlds before it. */
+  function devGo(w, b) {
+    UI.modal(null); bar = null; runBackup = null; lastOut = null;
+    if (S.setHome) { S.setHome(false); M.Room.focus(false); }
+    slot = w ? 'run' : 'endless';
+    run = profile[slot] = E.newRun(w ? 'campaign' : 'endless');
+    if (w) { run.world = run.reachW = w; run.bar = run.reachB = b; } else run.endlessN = b;
+    D.SEVEN_ORDER.forEach(function (id, i) { if (i + 1 < w && !(profile.sevens[id] && profile.sevens[id].owned)) profile.sevens[id] = { owned: true, xp: 0 }; });
+    run.cash = 999999; refreshDecks(); showStage();
+  }
   function showStage() {
     place = 'menu';
     S.titleCards(false);
@@ -963,6 +974,9 @@
         if (run && !run.over) showStage(); else { run = null; UI.toast('Start a journey first.'); }
         break;
       case 'resume': UI.modal(null); break;
+      case 'dev': if (DEV && !busy) UI.dev(D.WORLDS); break;
+      case 'dev-go': if (DEV && !busy) devGo(+data.w, +data.b); break;
+      case 'dev-win': if (DEV && !busy && bar && bar.hand) { UI.modal(null); bar.chips = bar.info.target; bar.over = 'won'; finishBar(); } break;
       case 'quit':
         if (bar && runBackup) { profile[slot] = JSON.parse(runBackup); }
         bar = null; runBackup = null;
@@ -1201,6 +1215,7 @@
     Au.setEnabled(profile.settings.sound);
     Au.setMusic(profile.settings.music !== false);
     Au.setAmbience(profile.settings.ambience !== false);
+    if (DEV) UI.devMode = true;
     UI.init(act); UI.setFolds(profile.settings.fold);
     window.addEventListener('resize', function () { S.resize(); });
     canvas.addEventListener('pointermove', function (ev) {
@@ -1240,6 +1255,7 @@
       requestAnimationFrame(loop);
       var dt = Math.min(0.1, ((now || last) - last) / 1000);
       last = now || last;
+      if (DEV && purse()) purse().cash = 999999;
       try { S.frame(dt); } catch (e) {
         if (frameErrors++ === 0) {
           console.error(e);

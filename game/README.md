@@ -107,6 +107,14 @@ node tests/sim.js 200 smart 7   # the same on Hangover 7
 
 `index.html?gallery` shows the generated cards and rooms; `index.html?gallery&people` shows every dealer in every mood, the player's five drunk states, Dicky in every mood and every container, the felt logos and the bottles.
 
+## Developer access
+
+Open `index.html?dev` (or add `?dev` to the web address). A DEV button appears beside the menu: go straight to any of the 49 bars or deep into the endless night, with money that never runs out, or win the bar you are in. It keeps a save of its own (`mlc.dev.v1`), so the real one is never touched. Drop `?dev` to play normally.
+
+## The dealers get prettier as you drink
+
+`V.dealer(world, bar, cloth, trim, glow)` and `V.figure` in `js/voxels.js` build each dealer for the five drunk stages (0 = double chin and a big gut, 3 and 4 = a beauty). `S.setGlow` in `js/scene3d.js` swaps them. It is only a look: no rule changes, and it wears off with water. The flat first version does not have it.
+
 ## Redesigned cards (the Wild West so far)
 
 The Wild West plays with these; the other six worlds keep the older pixel cards. A West deck the player has changed keeps its own look, and "Reset to the world's deck" brings the new cards back. The pictures are in `tools/card-art/<world>/`, one file each; put a painted `king.png` (or `king-hearts.png`) beside `king.svg` and it is used instead. Then run `python3 tools/build-cards.py`, which writes `js/card-sprites.js`. Ranks, suits, pips and frames are drawn by `js/card-face.js`.
