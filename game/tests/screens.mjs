@@ -1,0 +1,161 @@
+/* Screen checks: node tests/screens.mjs [label]        (Node 22+, Google Chrome; CHROME=/path/to/chrome if it lives elsewhere)
+   Opens the game in throwaway browser profiles, never the player's own, on three screen sizes. Clicks every object in the room, opens every
+   screen, plays to the flop, visits every bar through developer access, loads saves written by older versions, and opens the flat version. Pictures go to tests/shots/<label>/.
+   Exit code 1 if anything fails. */
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const HERE = import.meta.dirname, OUT = join(HERE, 'shots', (process.argv[2] || 'now').replace(/[^\w-]/g, ''));
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const SIZES = { desk: [1440, 900, 1], phone: [390, 844, 2], land: [844, 390, 2] };
+const SAVES = JSON.parse(readFileSync(join(HERE, 'old-saves.json'), 'utf8'));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let failed = 0;
+mkdirSync(OUT, { recursive: true });
+
+async function open(name, size, query = '') {
+  const dir = mkdtempSync(join(tmpdir(), 'mlc-')), portFile = join(dir, 'DevToolsActivePort');
+  const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+  let page, id = 0;
+  const waiting = {}, g = { name };
+  chrome.on('error', e => { console.error('Cannot start Chrome: ' + e.message); process.exit(1); });
+  for (let i = 0; i < 100 && !page; i++) {
+    await sleep(150);
+    try { page = existsSync(portFile) && (await (await fetch(`http://127.0.0.1:${readFileSync(portFile, 'utf8').split('\n')[0]}/json`)).json()).find(t => t.type === 'page'); } catch { /* still starting */ }
+  }
+  if (!page) { chrome.kill(); throw new Error('Chrome did not answer'); }
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise(r => { ws.onopen = r; });
+  g.fail = what => { failed++; console.log(`FAIL ${name}: ${what}`); };
+  g.check = (ok, what) => { if (!ok) g.fail(what); };
+  ws.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (d.id) waiting[d.id](d.result || {});
+    else if (d.method === 'Runtime.exceptionThrown') g.fail(d.params.exceptionDetails.exception?.description);
+    else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') g.fail('console: ' + d.params.args.map(a => a.value || a.description).join(' '));
+  };
+  const send = (method, params = {}) => new Promise(r => { waiting[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
+  g.run = async js => {
+    const r = await send('Runtime.evaluate', { expression: js, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) g.fail(r.exceptionDetails.exception?.description + '\n  in: ' + js.slice(0, 120));
+    return r.result?.value;
+  };
+  g.shot = async n => writeFileSync(join(OUT, `${name}-${n}.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+  g.click = async (x, y) => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 }); };
+  g.until = async (js, ms = 15000) => { for (let i = 0; i < ms / 100; i++) { if (await g.run(js)) return true; await sleep(100); } g.fail('waited in vain for ' + js); return false; };
+  g.load = async (q = query) => { await send('Page.navigate', { url: new URL('../index.html', import.meta.url).href + q }); await sleep(300); await g.until(q === '?gallery' ? '!!document.querySelector("canvas")' : '!!(window.MLC && MLC.Game && document.querySelector("#screen h1"))'); await sleep(900); };
+  g.close = async () => { await send('Browser.close').catch?.(() => {}); chrome.kill(); await sleep(300); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); };
+  await send('Runtime.enable'); await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: SIZES[size][0], height: SIZES[size][1], deviceScaleFactor: SIZES[size][2], mobile: size !== 'desk' });
+  await g.load();
+  return g;
+}
+
+/* A point where a click really reaches the button, or null when something covers it. */
+const POINT = `(b=>{const r=b.getBoundingClientRect();for(const [x,y] of [[.5,.5],[.25,.3],[.75,.3],[.25,.75],[.75,.75],[.5,.15],[.1,.5],[.9,.5]]){const p=[r.x+r.width*x,r.y+r.height*y],e=document.elementFromPoint(p[0],p[1]);if(e&&e.closest('button')===b)return p}return null})`;
+const NEED = '(MLC.Game.state().busy?"busy":((MLC.Game.state().bar||{}).hand||{}).need)';
+const HEADING = '[...document.querySelectorAll("#modal.show h1,#screen h1")].map(e=>e.textContent)[0]||""';
+
+async function room(g) {
+  // a full room: with a journey under way every object is there
+  await g.run(`(()=>{const o=${JSON.stringify(Object.values(SAVES).pop())},p=MLC.Game.state().profile;Object.assign(p,{run:o.run,bottles:o.bottles,sevens:o.sevens})})()`);
+  const home = async n => { await g.run(`MLC.Game.act('title');MLC.Room.visit(${n})`); await sleep(450); };
+  const places = g.name === 'phone' ? 3 : 5;
+  for (let n = 0; n < places; n++) {
+    await home(n); await g.shot('room' + n);
+    const covered = await g.run(`[...document.querySelectorAll('#spots .spot')].filter(b=>!${POINT}(b)).map(b=>b.innerText)`);
+    // clicking him opens the same closet as his boots, so he may stand in front of them
+    g.check(!covered.filter(c => c !== 'Boots').length, `he stands in place ${n} and covers ${covered}`);
+  }
+  await home(0);
+  const count = await g.run(`document.querySelectorAll('#spots .spot').length`);
+  g.check(count === 16, `16 objects in the room, found ${count}`);
+  for (let i = 0; i < count; i++) {
+    await home(places - 1);
+    const s = await g.run(`(b=>({act:b.dataset.act,p:${POINT}(b)}))(document.querySelectorAll('#spots .spot')[${i}])`);
+    if (!s || !s.p) continue;                                       // reported above
+    const before = await g.run('document.body.innerText');
+    await g.click(...s.p); await sleep(350);
+    g.check(before !== await g.run('document.body.innerText'), `clicking ${s.act} does nothing`);
+    await g.run(`document.querySelector('#modal.show')&&MLC.Game.act('resume');document.querySelector('#mainmenu')||MLC.Game.act('back')`);
+  }
+}
+
+async function screens(g) {
+  const menu = async n => {
+    await sleep(350); await g.shot(n);
+    const m = await g.run(`(()=>{const b=[...document.querySelectorAll('#menubar .iconbtn')].filter(e=>e.getBoundingClientRect().width);return {n:b.length,bad:b.filter(e=>!${POINT}(e)).length}})()`);
+    g.check(m.n && !m.bad, `${n}: menu icons ${m.n}, not clickable ${m.bad}`);
+    const wide = await g.run('document.documentElement.scrollWidth-innerWidth');
+    g.check(wide <= 0, `${n}: page is ${wide}px too wide`);
+  };
+  for (const a of ['settings', 'achievements', 'shelf', 'decks', 'help', 'cursors', 'ladies', 'story']) { await g.run(`MLC.Game.act('title');MLC.Game.act('${a}')`); await menu(a); }
+  await g.run(`MLC.Game.act('title')`); await sleep(200);
+  await g.run(`document.querySelector('.spot[data-act=player]').click()`); await sleep(700); await menu('clothes');
+  await g.run(`MLC.Game.act('back');MLC.Game.jump(1,1,{cash:60})`); await menu('map');
+  await g.run(`document.querySelector('[data-act=enter]').click()`);
+  if (!await g.until(NEED + '==="order"')) return;
+  await menu('table');
+  await g.run(`(r=>{r.value=Math.ceil(r.max/3);r.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('#stake'))`);      // the blind
+  await g.run(`document.getElementById('btn-main').click()`); if (!await g.until(NEED + '==="arrange"')) return;
+  await sleep(800); await g.shot('hand');
+  await g.run(`document.getElementById('btn-main').click()`); if (!await g.until(NEED + '==="discard"')) return;
+  await sleep(800); await g.shot('flop');
+}
+
+async function oldSaves(g) {
+  for (const [from, save] of Object.entries(SAVES)) {
+    await g.load('?gallery');                                       // a page that never saves, so it cannot overwrite what is put in
+    await g.run(`localStorage.setItem('mlc.save.v1',${JSON.stringify(JSON.stringify(save))})`);
+    await g.load();
+    const now = await g.run(`(()=>{const p=MLC.Game.state().profile;return p.run&&{at:[p.run.world,p.run.bar,p.run.reachW,p.run.reachB,p.run.cash,p.run.trinkets.map(t=>t.id)],bottles:Object.keys(p.bottles),sevens:p.sevens,decks:p.decks,music:p.settings.music}})()`);
+    const r = save.run, was = { at: [r.world, r.bar, r.reachW, r.reachB, r.cash, r.trinkets.map(t => t.id)], bottles: Object.keys(save.bottles), sevens: save.sevens, decks: save.decks, music: save.settings.music };
+    if (JSON.stringify(now) !== JSON.stringify(was)) { g.fail(`save from ${from} changed\n  was ${JSON.stringify(was)}\n  now ${JSON.stringify(now)}`); continue; }
+    await g.run(`document.querySelector('.spot[data-act=continue]').click()`); await sleep(400);
+    await g.run(`document.querySelector('[data-act=enter]').click()`);
+    await g.until(NEED + '==="order"');
+  }
+}
+
+async function dev(g) {
+  const go = (w, b) => g.run(`MLC.Game.act('dev');document.querySelector('[data-act=dev-go][data-w="${w}"][data-b="${b}"]').click()`);
+  await g.run(`localStorage.setItem('mlc.save.v1','REAL')`);
+  g.check(await g.run(`(b=>!!b&&!!${POINT}(b))(document.querySelector('#menubar .dev'))`), 'no DEV button');
+  for (let w = 1; w <= 7; w++) for (let b = 1; b <= 7; b++) {
+    await go(w, b); await sleep(60);
+    const at = await g.run(`(r=>r.world+'-'+r.bar+!!document.querySelector('[data-act=enter]'))(MLC.Game.state().run)`);
+    g.check(at === `${w}-${b}true`, `DEV ${w}-${b} went to ${at}`);
+  }
+  for (const [w, b] of [[1, 1], [2, 7], [3, 2], [4, 7], [5, 3], [6, 7], [7, 7], [0, 20]]) {        // a table in every world, and the endless night
+    await go(w, b); await sleep(200);
+    await g.run(`document.querySelector('[data-act=enter]').click()`);
+    if (!await g.until(NEED + '==="order"')) return;
+    await sleep(500); await g.shot(`table${w}-${b}`);
+    await g.run(`MLC.Game.act('dev');document.querySelector('[data-act=dev-win]').click()`);
+    await sleep(2200); await g.shot(`won${w}-${b}`);
+    g.check(await g.run('MLC.Game.state().run.stage!=="bar"&&!!(' + HEADING + ')'), `winning ${w}-${b} leads nowhere`);
+  }
+  g.check(await g.run(`localStorage.getItem('mlc.save.v1')`) === 'REAL', 'developer access touched the real save');
+}
+
+async function flat(g) {
+  g.check(!await g.run('!!MLC.Room'), 'the flat version loaded the voxel room');
+  for (const a of ['settings', 'decks', 'title']) { await g.run(`MLC.Game.act('${a}')`); await sleep(250); g.check(await g.run(HEADING), a + ' has no heading'); }
+  await g.shot('title');
+}
+
+const JOBS = [['dev', 'desk', dev, '?dev'], ['desk', 'desk', room], ['phone', 'phone', room], ['land', 'land', room], ['desk', 'desk', screens], ['phone', 'phone', screens], ['land', 'land', screens], ['saves', 'desk', oldSaves], ['flat', 'desk', flat, '?flat']];
+const next = async () => {
+  for (let job; (job = JOBS.shift());) {
+    const [name, size, fn, query] = job, t = Date.now();
+    let g;
+    try { g = await open(name, size, query); await fn(g); } catch (e) { failed++; console.log(`FAIL ${name}: ${e.stack}`); }
+    if (g) await g.close();
+    console.log(`${name} ${fn.name}: ${Math.round((Date.now() - t) / 1000)}s`);
+  }
+};
+await Promise.all([next(), next(), next()]);                        // three browsers at a time
+console.log(failed ? `screens.mjs: ${failed} FAILED` : 'screens.mjs: all passed', '- pictures in ' + OUT);
+process.exit(failed ? 1 : 0);

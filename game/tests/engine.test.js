@@ -972,4 +972,19 @@ t('every drink has its own burp', () => {
   assert.strictEqual(new Set(lines).size, lines.length);
 });
 
+t('a journey saved by any older version can be played on', () => {
+  Object.entries(require('./old-saves.json')).forEach(([from, p]) => {
+    const run = E.migrateRun(p.run), rng = P.makeRng(5);
+    for (let i = 0; i < 150 && run.reachW < 4; i++) {
+      const bar = new E.Bar(run, p.sevens, P.makeRng(rng.int(1e9)));
+      Bot.playBar(bar, { rng: rng, drinks: 'smart', sevens: 'eager' });
+      bar.finish(p);
+      assert.ok(isFinite(run.cash), from);
+      if (run.stage === 'wish') { E.applyBoon(run, E.wishOptions(run, rng)[0]); E.nextWorld(run); }
+      if (run.stage === 'shop') { Bot.shop(run, rng); run.stage = 'map'; }
+    }
+    assert.ok(run.reachW >= 4, from + ' got stuck at ' + run.reachW + '-' + run.reachB);
+  });
+});
+
 console.log('engine.test.js: ' + n + ' tests passed');

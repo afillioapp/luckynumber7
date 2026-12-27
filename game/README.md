@@ -99,6 +99,7 @@ Needs Node.js. From this folder:
 ```sh
 node tests/poker.test.js     # hand evaluator
 node tests/engine.test.js    # rules, bosses, drinks, Sevens, plus random play through every bar
+node tests/screens.mjs       # opens the game in Chrome on three screen sizes, clicks through it, loads old saves; pictures in tests/shots/
 node tests/sim.js 200        # a bot plays 200 full journeys and reports how hard each bar is
 node tests/sim.js 200 smart 7   # the same on Hangover 7
 ```
