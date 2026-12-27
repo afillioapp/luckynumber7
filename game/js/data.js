@@ -175,8 +175,8 @@
         bar('Klondike Gold-Rush Camp', 'Frostbite Annie', 'cold', 'Klondike Hooch'),
         bar('Chicago Speakeasy', 'Fingers Malone', 'raid', 'Bathtub Gin'),
         bar('Havana Casino', 'Don Rafael', 'smoke', 'Havana Gold Rum', { gimName: 'Cigar smoke' }),
-        bar('Monte Carlo Grand Salon', 'The Baron', 'pricey', 'Monaco Brut'),
-        bar('Las Vegas', 'The Iron-Hand Sheriff', 'sheriff', "The Sheriff's Reserve")
+        bar('Monte Carlo Grand Salon', "Baron Lucien", 'pricey', 'Monaco Brut'),
+        bar('Las Vegas', "Sheriff Cole Iron-Hand", 'sheriff', "The Sheriff's Reserve")
       ]
     },
     {
@@ -190,12 +190,12 @@
       pal: { felt: '#7c1824', felt2: '#3a0a10', rail: '#4a3326', rail2: '#160e0b', leather: '#2a1410', metal: '#e2b04a', accent: '#2fd39a', light: '#ffb060', glow: '#ff7a2f', ui: '#2b1a12', back: '#0f6b4f', back2: '#f2c14e' },
       bars: [
         bar('Tlaxcala Frontier Cantina', 'Old Coyotl', 'none', 'Frontier Pulque Jar'),
-        bar('Cholula, City of the Great Pyramid', 'The Pyramid Keeper', 'stingy', 'Pyramid Honey Wine'),
-        bar('Xochimilco Canal Gardens', 'The Canoe Dealer', 'current', 'Floating Garden Cup'),
-        bar('Texcoco Lakeside Court', "The Poet-King's Steward", 'three', 'Lakeside Cacao Gourd'),
-        bar('Tlatelolco Grand Market', 'The Pochteca Trader', 'pricey', 'Market Chili Brew', { gimName: 'Market prices' }),
-        bar('Teotihuacan, City of the Gods', 'Ghost of the Old City', 'darkturn', 'Vessel of the Old Gods'),
-        bar('Tenochtitlan Great Temple', 'High Priest of the Smoking Mirror', 'priest', "The High Priest's Chalice")
+        bar('Cholula, City of the Great Pyramid', "Ixtli the Pyramid Keeper", 'stingy', 'Pyramid Honey Wine'),
+        bar('Xochimilco Canal Gardens', "Citlali of the Canoes", 'current', 'Floating Garden Cup'),
+        bar('Texcoco Lakeside Court', "Yaotl, the Poet-King's Steward", 'three', 'Lakeside Cacao Gourd'),
+        bar('Tlatelolco Grand Market', "Tochtli the Trader", 'pricey', 'Market Chili Brew', { gimName: 'Market prices' }),
+        bar('Teotihuacan, City of the Gods', "Xoco, Ghost of the Old City", 'darkturn', 'Vessel of the Old Gods'),
+        bar('Tenochtitlan Great Temple', "High Priest Tezcan", 'priest', "The High Priest's Chalice")
       ]
     },
     {
@@ -211,10 +211,10 @@
         bar('Extraterrestrial Highway Motel Bar', 'Trucker Earl', 'none', 'Motel Mini-Bar Whiskey'),
         bar('Checkpoint Canteen', 'Sergeant Briggs', 'thief', 'Mess-Hall Moonshine', { gimName: 'Confiscation' }),
         bar('Hangar 18', 'Dr. Voss', 'smoke', 'Hangar 18 Coolant', { gimName: 'Classified flop' }),
-        bar('The Lab Lounge', 'Lab Tech No. 7', 'stripped', 'Specimen Jar No. 7', { gimName: 'Irradiated deck' }),
-        bar('The Cryo Vault', 'The Thawed Man', 'cold', 'Cryo-Vodka', { gimName: 'Cryo-lock' }),
+        bar('The Lab Lounge', "Nina, Lab Tech No. 7", 'stripped', 'Specimen Jar No. 7', { gimName: 'Irradiated deck' }),
+        bar('The Cryo Vault', "Walt the Thawed Man", 'cold', 'Cryo-Vodka', { gimName: 'Cryo-lock' }),
         bar('The Saucer Deck', 'Co-pilot Zzyx', 'interference', 'Saucer Fuel Flask'),
-        bar('Sub-Level 7', 'The Visitor', 'visitor', "The Visitor's Vial")
+        bar('Sub-Level 7', "Oolu the Visitor", 'visitor', "The Visitor's Vial")
       ]
     },
     {
@@ -228,11 +228,11 @@
       pal: { felt: '#55122a', felt2: '#240610', rail: '#3a2219', rail2: '#0e0807', leather: '#1a0a0e', metal: '#b89a62', accent: '#e0354b', light: '#c9d4ff', glow: '#ffb070', ui: '#1a0c12', back: '#2a0a14', back2: '#c0283c' },
       bars: [
         bar('The Village Inn', 'Innkeeper Bogdan', 'none', 'Village Plum Brandy'),
-        bar('Mountain-Pass Tavern', 'The Coachman', 'short', "Coachman's Flask"),
-        bar('The Castle Gatehouse', 'The Gatekeeper', 'darkturn', 'Gatehouse Red'),
-        bar("The Servants' Hall", 'The Butler', 'watered', 'Cellar Port'),
-        bar("The Brides' Parlor", 'The Three Brides', 'jealousy', 'Bridal Vintage'),
-        bar('The Crypt', 'The Gravedigger', 'stingy', 'Crypt-Aged Brandy'),
+        bar('Mountain-Pass Tavern', "Costin the Coachman", 'short', "Coachman's Flask"),
+        bar('The Castle Gatehouse', "Grigore the Gatekeeper", 'darkturn', 'Gatehouse Red'),
+        bar("The Servants' Hall", "Anton the Butler", 'watered', 'Cellar Port'),
+        bar("The Brides' Parlor", "Ilona, Vera and Mirela", 'jealousy', 'Bridal Vintage'),
+        bar('The Crypt', "Radu the Gravedigger", 'stingy', 'Crypt-Aged Brandy'),
         bar("The Count's Great Hall", 'Count Dracula', 'dracula', "The Count's Private Stock")
       ]
     },
@@ -247,11 +247,11 @@
       pal: { felt: '#0f4b5d', felt2: '#06242f', rail: '#b0614c', rail2: '#4a2219', leather: '#0b1f27', metal: '#dfe9ea', accent: '#5fe3d0', light: '#a0f0ff', glow: '#4fd8ff', ui: '#07232e', back: '#0b3c66', back2: '#5fe3d0' },
       bars: [
         bar('Harbor Reef Shanty', 'Old Barnacle', 'none', 'Reef Shanty Rum'),
-        bar('Kelp-Forest Tavern', 'The Kelp Witch', 'smoke', 'Kelp Liqueur', { gimName: 'Murky water' }),
-        bar('The Pearl Market', 'The Pearl Merchant', 'pricey', 'Pearl Wine', { gimName: 'Pearl prices' }),
-        bar('The Shipwreck Den', 'The Drowned Captain', 'undertow', 'Shipwreck Brandy'),
-        bar('The Trench Bar', 'The Anglerfish', 'darkturn', 'Trench Black Ale', { gimName: 'Lights out' }),
-        bar('The Palace Antechamber', 'The Triton Guard', 'decree', 'Palace Amphora'),
+        bar('Kelp-Forest Tavern', "Morwen the Kelp Witch", 'smoke', 'Kelp Liqueur', { gimName: 'Murky water' }),
+        bar('The Pearl Market', "Nerio the Pearl Merchant", 'pricey', 'Pearl Wine', { gimName: 'Pearl prices' }),
+        bar('The Shipwreck Den', "Drowned Captain Marlow", 'undertow', 'Shipwreck Brandy'),
+        bar('The Trench Bar', "Lumen the Anglerfish", 'darkturn', 'Trench Black Ale', { gimName: 'Lights out' }),
+        bar('The Palace Antechamber', "Thalos the Triton Guard", 'decree', 'Palace Amphora'),
         bar('The Throne Dome', 'The Kraken', 'kraken', "The Kraken's Ink")
       ]
     },
@@ -265,12 +265,12 @@
       wish: 'Feeling immortal, you make the biggest wish of your life: “I want to drink with the gods themselves.” Lightning. Marble. A very long table. Dicky floats beside you in an orb of water on a little cloud.',
       pal: { felt: '#22203a', felt2: '#0b0a16', rail: '#2a2230', rail2: '#0a080d', leather: '#140d12', metal: '#a2703e', accent: '#54d6ff', light: '#9fd0ff', glow: '#3fd0ff', ui: '#0c0c16', back: '#16162a', back2: '#54d6ff' },
       bars: [
-        bar('The Styx Shore', 'A Nameless Shade', 'none', 'Shoreline Ash Wine'),
+        bar('The Styx Shore', "Elpenor the Shade", 'none', 'Shoreline Ash Wine'),
         bar("Charon's Ferry", 'Charon', 'ferry', "Ferryman's Flask"),
-        bar('The Gates', 'The Keeper of Cerberus', 'cerberus', 'Three-Headed Stout'),
-        bar('Asphodel Fields Flophouse', 'The Forgotten Gambler', 'stingy', 'Asphodel Mead'),
-        bar('The Elysium Lounge', 'The Dead Legends', 'stripped', 'Elysian Reserve', { gimName: "Legends' deck" }),
-        bar('The Tartarus Pit', 'The Pit Boss', 'thief', 'Tartarus Firewater', { gimName: 'The pit takes its cut' }),
+        bar('The Gates', "Menoetes, Keeper of Cerberus", 'cerberus', 'Three-Headed Stout'),
+        bar('Asphodel Fields Flophouse', "Lethon the Forgotten", 'stingy', 'Asphodel Mead'),
+        bar('The Elysium Lounge', "Lucky Lou, Dead Legend", 'stripped', 'Elysian Reserve', { gimName: "Legends' deck" }),
+        bar('The Tartarus Pit', "Vex the Pit Boss", 'thief', 'Tartarus Firewater', { gimName: 'The pit takes its cut' }),
         bar("Hades' Obsidian Den", 'Hades', 'hades', 'The Urn of Hades')
       ]
     },
@@ -385,7 +385,7 @@
     A('rich', '\ud83e\udd11', 'Fat Stacks', 'Hold $100 at once.', 'Bars'),
     A('packrat', '\ud83e\udde5', 'Packrat', 'Fill every trinket pocket.', 'Bars'),
     A('w1', '\u2b50', 'There Goes the Sheriff', 'Beat the Iron-Hand Sheriff.', 'The road'),
-    A('w2', '\u2600\ufe0f', 'Not Today, Priest', 'Beat the High Priest of the Smoking Mirror.', 'The road'),
+    A('w2', '\u2600\ufe0f', 'Not Today, Priest', 'Beat High Priest Tezcan.', 'The road'),
     A('w3', '\ud83d\udef8', 'Take Me to Your Dealer', 'Beat the Visitor.', 'The road'),
     A('w4', '\ud83e\udd87', 'Stake Through the House', 'Beat Count Dracula.', 'The road'),
     A('w5', '\ud83d\udd31', 'Calamari', 'Beat the Kraken.', 'The road'),
@@ -416,14 +416,90 @@
     beaten: ['Take the bottle and go.', 'The bar is yours. Tonight.', 'Well played, drunk.'],
     out: ['Last call. Out you go.', 'Come back when you can pay.', 'Somebody carry him out.']
   };
+  /* Dicky, financial advisor. He talks after every lost hand and every lost bar: sarcasm first, then a push. {bet} is the chips just lost.
+     He only talks about what everybody has already seen: never a hint about hidden cards. */
+  var DICKY = {
+    /* his answer to what the dealer just said (one for each line in QUIPS.win) */
+    back: {
+      'Read \u2019em and weep.': 'Weep? I live in water. Try harder, card boy.',
+      'House wins.': 'So does mould, eventually. Deal.',
+      'Better luck next hand.': 'Keep your luck. We brought stubbornness.',
+      'That one is mine.': 'Enjoy it. We are only lending it to you.',
+      'Too slow, friend.': 'Slow? We were letting you feel special.',
+      'The house thanks you.': 'The house can send flowers. We are not dead yet.'
+    },
+    bet: [
+      '{bet} chips. As your financial advisor, I would like to resign.', 'You bet {bet} on THAT? I have seen better plans from bread crumbs.',
+      '{bet} chips, gone. I call it tuition. Now show me you learned something.', 'Bold bet. Wrong, but bold. Keep the bold part.'
+    ],
+    high: ['High card. That is not a hand, that is an apology.', 'You brought a high card to a poker game. Adorable. Do better.', 'Nothing. You held nothing, with confidence. Teach me that.'],
+    close: ['Same hand, better kicker. You lost by a whisker, and I do not even have whiskers.', 'That close. Stop sulking, that was nearly good.'],
+    strong: ['That was a good hand. The universe is rude. Play it the same way again.', 'You played that right and lost anyway. Welcome to banking. Next.'],
+    drunk: ['I breathe liquid and even I think you have had enough.', 'You are seeing two of me. Neither of us is impressed.', 'The drink said you were winning. The drink lied. Sit up straight.'],
+    last: ['One hand left. No pressure. I only live here.', 'Last hand. Be the genius you keep telling bartenders you are.'],
+    any: [
+      'I have a three-second memory and even I will remember that.', 'I have seen better decisions made by a castle ornament.', 'Your chips and I had a meeting. They want a new owner.',
+      'Beautiful. Now do the opposite.', 'I would facepalm, but: fins.', 'Chin up. You have lost worse, and to uglier.',
+      'You are better than that hand. Barely. Prove it.', 'Shake it off. I am not swimming home alone.', 'My portfolio is one plastic plant, and it is still beating yours.',
+      'That hurt to watch, and I cannot even blink.'
+    ],
+    out: [
+      'Thrown out again. Collect your dignity, it is by the door. Then we go back in.', 'We are not broke. We are pre-rich. Get up.', 'As your advisor: less losing. As your friend: again.',
+      'They swept us out with the peanuts. Remember that feeling, and make them pay for it.', 'You quit now, I tell everyone a fish had more backbone.'
+    ],
+    passout: ['You had ONE job, and it was staying vertical.', 'I watched you hug the floor for an hour. Water next time. Trust the expert.', 'Out cold. I guarded the wallet. From a bowl. You are welcome.']
+  };
+  /* Your toast, every time you drink: glass against Dicky's bowl, then down it goes. */
+  var TOASTS = {
+    any: [
+      'To Dicky: the only one at this table who drinks more than I do.', 'To my financial advisor. May he never learn to count.', 'To good friends, bad cards and worse ideas!',
+      'To my liver. You were a good soldier.', 'To the last sensible decision I made. Whenever that was.', 'To Dicky, who has never once asked for his money back.',
+      'To luck! She has my address, she just never visits.', 'To poker: cheaper than therapy. So far.', 'To us, Dicky. One of us is pickled, the other lives in a bowl.',
+      'To my ex-wallet. Gone, but not forgotten.', 'May our glasses be full and our dealers be blind!', 'To Plan A. There was never a Plan B.',
+      'To the fish who believed in me. He had no choice, but still.', 'To tomorrow\u2019s headache. Let us earn it.', 'Here is to swimming with sharks. No offence, Dicky.',
+      'To seven bottles, seven worlds and zero regrets. Fine, nine regrets.', 'Bottoms up, Dicky! Not you. You stay the right way up.', 'To honest dealers! Ha. Good one. Drink.'
+    ],
+    water: ['To Dicky\u2019s home cooking.', 'Water. So this is what you see in it, Dicky.', 'To responsibility! Never again.'],
+    beer: ['To beer: bread for people in a hurry.', 'To suits! I will miss being able to see them.'],
+    bourbon: ['To bourbon. It has read more books than I have.', 'To numbers! Who needs them?'],
+    tequila: ['It is on fire, Dicky. That is how you know it is fresh.', 'To my eyebrows. It has been an honour.'],
+    snakeoil: ['To medicine! Do not read the label.', 'If I turn green, Dicky, you are driving.']
+  };
+  var said = [];
+  function pickFresh(list, rnd) {
+    var l = list.filter(function (x) { return said.indexOf(x) < 0; }), t;
+    if (!l.length) l = list;
+    t = l[Math.floor((rnd || Math.random)() * l.length)];
+    said.push(t); if (said.length > 12) said.shift();
+    return t;
+  }
+  function toastLine(drink, rnd) { return pickFresh(TOASTS[drink] && (rnd || Math.random)() < 0.4 ? TOASTS[drink] : TOASTS.any, rnd); }
+  /* s: { over: 'hands'|'passout' } for a lost bar, or { dealer, bet, high, close, strong, drunk, last } for a lost hand. */
+  function dickyLine(s, rnd) {
+    rnd = rnd || Math.random;
+    var pool, t;
+    if (s.over) pool = s.over === 'passout' ? DICKY.passout : DICKY.out;
+    else {
+      pool = s.bet > 0 ? DICKY.bet.slice() : [];
+      ['high', 'close', 'strong', 'drunk', 'last'].forEach(function (k) { if (s[k]) pool = pool.concat(DICKY[k]); });
+      t = DICKY.back[s.dealer];
+      if (t && rnd() < 0.4) pool = [t];
+      else if (!pool.length || rnd() < 0.3) pool = DICKY.any;
+    }
+    return pickFresh(pool, rnd).replace('{bet}', s.bet);
+  }
 
   var STORY = {
+    /* One page at a time. art: a picture key for UI.url. */
     intro: [
-      'You are broke, thirsty, and the best bad gambler west of anywhere.',
-      'You have one friend in the world: DICKY, a goldfish in a plastic bag. Wherever you go, he goes.',
-      'Somewhere out there is THE BOTTLE: the legendary drink of the gods.',
-      'Every bar you beat is one step closer. Every drink you take is a bet.',
-      'Push open the doors.'
+      { lines: ['This is a story.', 'No. A legend.'] },
+      { lines: ['It is about love.', 'A divine love.'] },
+      { lines: ['They say luck only ever loves you once.', 'If the cards adore you, your heart will always lose.'] },
+      { lines: ['The cards adored our hero.', 'You can guess the rest.'] },
+      { art: 'hero', lines: ['Broke. Thirsty. The best bad gambler west of anywhere.', 'This is you.'] },
+      { art: 'dicky', lines: ['And this is DICKY: goldfish, financial advisor, only friend.', 'Wherever you go, he goes. He has opinions about it.'] },
+      { art: 'bottle:7:7:1:1:0', lines: ['Somewhere out there is THE BOTTLE, the drink of the gods.', 'They say whoever opens it may ask heaven for anything. Even love.'] },
+      { lines: ['Every bar you beat is one step closer. Every drink you take is a bet.', 'So. Are you feeling lucky?'] }
     ],
     finalWishes: [
       { id: 'again', title: '“One more drink.”', text: 'Of course it is. Zeus laughs so hard the clouds shake. The Bottle refills itself. So does the night.', then: 'endless' },
@@ -432,12 +508,33 @@
     ]
   };
 
+  /* Every saloon's own colours, in bar order: table cloth, background light, the dealer's clothes, their trim. */
+  var LOOKS = [
+    ['1e6a44 ffd9a0 3d2417 b3202a', '1b5a72 b8e4ff 23406e f0d9a0', '3d5a78 cfe6ff 7a4a2a e8eef4', '5a1f2e ffb0a0 2a2a33 c9a24a', '0f7068 ffe28a d8cba4 e2543a', '4a1f5c f0c8ff 1c1c26 d9b45a', '8a1f2b ff9ad0 4a1f7a ffd23f'],
+    ['7c3a18 ffc080 2f6b4a f2c14e', '7c1824 ffb060 1f5f7a ff9a3c', '1f6b52 b8ffc8 a8481f f4e04d', '1d4f7a a8d8ff 6a2a6a 2fd39a', '8a5a14 ffe08a 9c2430 2fd3c0', '43305e c8b0ff 4d5a66 9fe8ff', '5c0f14 ff7a5a 1a1a20 e2b04a'],
+    ['6a3f1c ffc890 2f4f8a e0503a', '4a5220 e6f0a0 4a5a2a d8c890', '2f4350 c8dcf0 dfe6ea 3f9fd8', '1c5a3a a0ffb8 e6f2ee ff7ab0', '1f5a7a a8ecff 7a90a8 eaffff', '3a2270 d0a0ff 8a94a8 6dff8a', '0f3f2a 7dff9a 1f2a2a b6ff3a'],
+    ['5a3a1a ffcf90 5a6a2a e8d6a8', '2a4a3a b8d8c0 2a2f4a c98a3a', '3a3f4a c0c8e0 5a2020 a8b0b8', '26304f d8d8ff 16161c f2f2f2', '7a1f4a ffb0d0 d8d0e0 e0354b', '2f3a26 b8d890 4a3a2a 8fa86a', '55122a ff9aa0 121018 c0142c'],
+    ['8a5a30 ffe0b0 2a5a7a f0e0b0', '1a5a34 a0ffb0 2a4a1f b06ad0', '6a4a7a ffd8f4 e6dce8 ffb7d5', '2a3f3f 98d0c8 1f2f4f c9a24a', '10183a 6a9aff 2f1f3a ffe45a', '0f4b5d a0f0ff b8863a 5fe3d0', '5a1430 ff9ab8 7a1f3f 5fd0ff'],
+    ['2a3a42 a8c8d8 5a626a 9fd0ff', '1a2f4a 80b8ff 2a2018 7fe0c0', '5a1a10 ff9060 3a3a40 ff7a2f', '4a4a2f e8e4b0 7a7460 b8b8a0', '1f5a50 b8ffe8 e8e0c8 ffd76a', '6a1c08 ff7040 1f1414 ffa02f', '22203a b090ff 16121f 54d6ff'],
+    ['1f5a8a c8ecff f0ead8 5ab0ff', '4a1a5a e8b0ff 6a1f7a 8fd06a', '8a2f55 ffc8dc ffd8e4 ff6fa0', '6a1414 ffa080 7a2018 e8c060', '8a6210 fff0a0 fff0c0 ff9a2f', '3a4a30 e8f0d0 e6e6da 8a9a4a', '1d2f70 fff1c2 f4f0ff ffd76a']
+  ];
+  function dim(hex, k) { return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round(Math.min(255, parseInt(hex.substr(i, 2), 16) * k)).toString(16)).slice(-2); }).join(''); }
+  /* The world as this saloon colours it (info = null: the world's own colours). */
+  function saloonWorld(world, info) {
+    var n = info ? world.bars.findIndex(function (b) { return b.name === info.name; }) : -1;
+    if (n < 0) return world;
+    var c = LOOKS[world.id - 1][n].split(' ').map(function (h) { return '#' + h; });
+    var look = { id: world.id + '-' + (n + 1), wall: c[1], cloth: c[2], trim: c[3] };
+    return Object.assign({}, world, { look: look, pal: Object.assign({}, world.pal, { felt: c[0], felt2: dim(c[0], 0.5), light: c[1] }) });
+  }
+
   var api = {
+    saloonWorld: saloonWorld, LOOKS: LOOKS,
     HANDS: HANDS, GIMMICKS: GIMMICKS, ZEUS_BORROWS: ZEUS_BORROWS, DRINKS: DRINKS, DRINK_BASE_COST: DRINK_BASE_COST,
     SNAKE_OIL_TABLE: SNAKE_OIL_TABLE, TRINKETS: TRINKETS, POCKETS: POCKETS, BOONS: BOONS, SEVENS: SEVENS,
     SEVEN_ORDER: SEVEN_ORDER, SEVEN_XP: SEVEN_XP, WORLDS: WORLDS, STORY: STORY,
     barTarget: barTarget, endlessTarget: endlessTarget, barReward: barReward, drinkCost: drinkCost, tabCost: tabCost,
-    arrangeSeconds: arrangeSeconds, BIG_BET: BIG_BET, HANGOVERS: HANGOVERS, ACHIEVEMENTS: ACHIEVEMENTS, QUIPS: QUIPS
+    arrangeSeconds: arrangeSeconds, BIG_BET: BIG_BET, HANGOVERS: HANGOVERS, ACHIEVEMENTS: ACHIEVEMENTS, QUIPS: QUIPS, DICKY: DICKY, dickyLine: dickyLine, TOASTS: TOASTS, toastLine: toastLine
   };
   root.MLC = root.MLC || {};
   root.MLC.Data = api;

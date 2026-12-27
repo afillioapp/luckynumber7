@@ -451,6 +451,8 @@
     }
     return (picCache[ck] = c);
   }
+  A.worldDeck = function (w) { return WORLD_DECKS[w]; };
+  A.deckPic = function (w, rank, dk) { var rk = RANK_KEYS[rank]; return rk ? picSource(dk[rk], w, dk, rk) : null; };
   /* A court card or ace drawn as a framed picture, with the suit on a badge at the bottom. */
   function picturePanel(ctx, src, color, paperColor, pip) {
     var fx = BX + BW * 0.21, fy = BY + BH * 0.14, fw = BW * 0.58, fh = BH * 0.70; // same frame as the classic court cards, clear of the corner index

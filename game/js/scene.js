@@ -40,8 +40,7 @@
     fbo = {};
     buildGL();
     if (theme) {
-      if (!backdropTex[theme.key]) backdropTex[theme.key] = G.tex(A.backdropCanvas(theme.key), { mip: false });
-      theme.backdrop = backdropTex[theme.key];
+      theme.backdrop = backdropFor(theme.world);
       if (!decalTex[theme.worldId]) decalTex[theme.worldId] = G.tex(A.feltDecalCanvas(theme.worldId));
       theme.decal = decalTex[theme.worldId];
       if (theme.kind) theme.dealer = dealerFor(theme.kind, theme.mood || 'neutral', theme.boss);
@@ -128,7 +127,10 @@
     return { x: (p[0] * 0.5 + 0.5) * cssW, y: (1 - (p[1] * 0.5 + 0.5)) * cssH };
   };
   S.pairAnchor = function (p) { return S.project((p - 1) * 2.7, 0, PLAYER_Z + 0.86); };
+  S.prizeSpot = function () { var p = S.project(-2.3, 1.5, -3.2); return { x: p.x, y: p.y, size: p.y - S.project(-2.3, 2.7, -3.2).y }; };
+  S.pairBox = function (p) { var x = (p - 1) * 2.7, a = S.project(x, 0, PLAYER_Z - CARD_H / 2), b = S.project(x, 0, PLAYER_Z + CARD_H / 2); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, size: b.y - a.y }; };
   S.anchor = function (name) {
+    if (name === 'dicky') return S.project(DICKY.x, 1.2, DICKY.z);
     if (name === 'muck') return S.project(-4.55, 0, 0.82);
     if (name === 'deck') return S.project(DECK.x, 0, DECK.z + 0.9);
     if (name === 'dealer') return S.project(0, 0, DEALER_Z - 0.95);
@@ -141,9 +143,8 @@
   var backdropTex = {}, dealerTex = {};
   S.setTheme = function (world, info) {
     var key = world.key, pal = world.pal;
-    if (!backdropTex[key]) backdropTex[key] = G.tex(A.backdropCanvas(key), { mip: false });
     theme = {
-      world: world, worldId: world.id, key: key, pal: pal, fx: A.BACKDROP_FX[key], backdrop: backdropTex[key],
+      world: world, worldId: world.id, key: key, pal: pal, fx: A.BACKDROP_FX[key], backdrop: backdropFor(world),
       felt: A.rgb(pal.felt), felt2: A.rgb(pal.felt2), rail: A.rgb(pal.rail), rail2: A.rgb(pal.rail2),
       accent: A.rgb(pal.accent), light: A.rgb(pal.light), glow: A.rgb(pal.glow), dealer: null,
       leather: A.rgb(pal.leather || pal.rail2), metal: A.rgb(pal.metal || pal.accent)
@@ -159,9 +160,23 @@
     } else st.dealerShowT = 0;
   };
   var decalTex = {};
+  /* Lays a saloon's colour over a painting: fully below `from`, not at all above `to` (0 = top, 1 = bottom). */
+  function tinted(src, color, amount, from, to) {
+    var cv = document.createElement('canvas'), c = cv.getContext('2d'), w = cv.width = src.width, h = cv.height = src.height, g = c.createLinearGradient(0, h * to, 0, h * from), rgb = A.rgb(color).map(function (v) { return Math.round(v * 255); }).join(',');
+    g.addColorStop(0, 'rgba(' + rgb + ',0)'); g.addColorStop(1, 'rgba(' + rgb + ',' + amount + ')');
+    c.drawImage(src, 0, 0); c.globalCompositeOperation = 'color'; c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.globalCompositeOperation = 'destination-in'; c.drawImage(src, 0, 0);
+    return cv;
+  }
+  function backdropFor(world) {
+    var look = world.look, key = look ? 'saloon' : world.key, src;
+    if (look && backdropTex.saloonId !== look.id) { if (backdropTex.saloon) gl.deleteTexture(backdropTex.saloon); backdropTex.saloon = null; backdropTex.saloonId = look.id; }
+    if (!backdropTex[key]) { src = A.backdropCanvas(world.key); backdropTex[key] = G.tex(look ? tinted(src, look.wall, 0.42, 0.01, 0) : src, { mip: false }); }
+    return backdropTex[key];
+  }
   function dealerFor(kind, mood, boss) {
-    var dk = kind + '@' + mood + (boss ? '!' : '');
-    if (!dealerTex[dk]) dealerTex[dk] = G.tex(A.personCanvas(kind, mood, { boss: boss }));
+    var look = theme.world.look, dk = kind + '@' + mood + (boss ? '!' : '') + (look ? look.id : '');
+    if (!dealerTex[dk]) { var who = A.personCanvas(kind, mood, { boss: boss }); dealerTex[dk] = G.tex(look ? tinted(who, look.cloth, 0.85, 0.86, 0.72) : who); }
     return dealerTex[dk];
   }
   /* neutral | smug (he won) | mad (you won) | shock (a big hit) */
@@ -337,7 +352,7 @@
     var stacks = Math.max(0, Math.min(5, Math.ceil(ratio * 5)));
     for (var i = 0; i < stacks; i++) {
       var full = Math.min(1, ratio * 5 - i);
-      extras.push(stackExtra('mine', -3.75 + (i % 3) * 0.5, 0.55 + Math.floor(i / 3) * 0.42 - (i % 2) * 0.06, Math.max(2, Math.round(3 + full * 7)), CHIP_COLORS[i]));
+      extras.push(stackExtra('mine', 3.4 + (i % 3) * 0.5, -0.4 + Math.floor(i / 3) * 0.42 - (i % 2) * 0.06, Math.max(2, Math.round(3 + full * 7)), CHIP_COLORS[i]));
     }
     [[2.55, -2.45, 9, 3], [3.05, -2.4, 6, 0], [2.8, -2.05, 4, 4]].forEach(function (b) { extras.push(stackExtra('bank', b[0], b[1], b[2], CHIP_COLORS[b[3]])); });
     extras.forEach(function (e) { if (e.kind === 'mine' || e.kind === 'bank') e.s = 1; });
@@ -351,7 +366,7 @@
   S.potTo = function (who) {
     extras.forEach(function (e) {
       if (e.kind !== 'pot') return;
-      if (who === 'player') { e.tx = -3.4 + Math.random() * 0.6; e.tz = 0.7 + Math.random() * 0.2; }
+      if (who === 'player') { e.tx = 3.5 + Math.random() * 0.6; e.tz = -0.2 + Math.random() * 0.2; }
       else if (who === 'dealer') { e.tx = 2.8 + Math.random() * 0.4; e.tz = -2.3; }
       e.dying = true;
     });
@@ -372,6 +387,8 @@
     return fishTexs[mood];
   }
   /* win | big | lose | shock | happy */
+  /* His lasting mood: 'happy' = you are winning, 'sad' = losing, 'neutral'; tipsy = how drunk you are, 0-4. */
+  S.setDickyMood = function (mood, tipsy) { fish.base = mood; fish.tipsy = tipsy; };
   S.dickyReact = function (kind) {
     if (kind === 'win') { fish.mood = 'happy'; fish.moodT = 2.6; fish.jump = 1; fish.next = null; }
     else if (kind === 'big') { fish.mood = 'shock'; fish.moodT = 0.9; fish.jump = 1; fish.next = 'happy'; }
@@ -427,7 +444,8 @@
     var fw = h.fish * w, fh = fw * 0.75;
     var lx = (u - 0.5) * w, ly = hh * (1 - v);
     var tilt = Math.max(-0.35, Math.min(0.35, -(fish.tv - fish.v) * 2.2)) + (fish.jump > 0 ? Math.cos(fish.jump * Math.PI) * -0.5 : 0);
-    var mood = fish.moodT > 0 ? fish.mood : (st.drunk > 0.6 ? 'worried' : 'neutral');
+    var mood = fish.moodT > 0 ? fish.mood : (fish.tipsy >= 2 ? 'drunk' : fish.base || 'neutral');
+    if (fish.tipsy >= 2) tilt += Math.sin(time * 1.7) * 0.22 * (fish.tipsy - 1);
     base(); M.translate(mm, lx, ly, 0.002); M.rotZ(mm, tilt * (face < 0 ? -1 : 1));
     M.scale(mm, fw * Math.max(0.12, Math.abs(face)) * (1 + Math.sin(time * 9) * 0.025), fh, 1);
     drawSprite(fishTex(mood), mm, { lit: false, mirror: face < 0 });

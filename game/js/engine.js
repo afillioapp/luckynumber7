@@ -324,7 +324,7 @@
     var h = this.hand = {
       no: this.handNo + 1, street: 'order', need: 'order', drinks: [], alcohol: false, mults: [], fx: {},
       frozen: false, forget: false, broke: false, player: [], alive: [true, true, true],
-      dealer: { groups: [[]], any: true }, board: [], muck: [], deck: [], borrow: null, raise: 0, allIn: false,
+      dealer: { groups: [[]], any: true }, board: [], muck: [], deck: [], borrow: null, raise: 0, allIn: false, bet: 0,
       lockedPair: -1, mustLock: false, noSwap: false, summons: 0, redraws: 0, telepathy: false,
       nightVision: null, revealAll: false, result: null
     };
@@ -389,6 +389,14 @@
     if (this.hand) this.hand.need = 'done';
     evs.push(this.ev('barLost', { reason: reason }));
     return { ok: true, events: evs };
+  };
+
+  /* Stake chips you have won in this bar on the next hand: won = doubled, lost = gone, push = returned. */
+  Bar.prototype.placeBet = function (n) {
+    var h = this.hand;
+    if (!h || h.need !== 'order') return this.fail('Bet before the deal.');
+    h.bet = Math.max(0, Math.min(this.chips, Math.floor(+n || 0)));
+    return { ok: true, events: [] };
   };
 
   Bar.prototype.orderDrink = function (id) {
@@ -1072,7 +1080,8 @@
     var gained = outcome === 'win' ? sc.total : (outcome === 'tie' ? tiePay : 0);
     var lostChips = 0, cashDelta = 0, notes = [];
     if (outcome === 'tie' && has(run, 'star')) notes.push('Tin Star: the push pays in full.');
-    this.chips += gained;
+    var betWon = outcome === 'win' ? h.bet : outcome === 'lose' ? -h.bet : 0;
+    this.chips += gained + betWon;
     if (outcome === 'lose' && (h.allIn || h.bigBet)) {
       lostChips = Math.floor(this.chips / 2);
       this.chips -= lostChips;
@@ -1122,7 +1131,7 @@
     h.result = {
       outcome: outcome, player: pe, dealer: db.e, dealerUsed: db.cards.map(function (c) { return c.uid; }),
       playerBest: pe.best.map(function (c) { return c.uid; }), dealerBestUids: db.e.best.map(function (c) { return c.uid; }),
-      score: sc, gained: gained, lostChips: lostChips, cashDelta: cashDelta, notes: notes, handCost: cost,
+      score: sc, gained: gained, betWon: betWon, lostChips: lostChips, cashDelta: cashDelta, notes: notes, handCost: cost,
       snake: h.mults.filter(function (m) { return m.hidden; }).map(function (m) { return m.m; })
     };
     evs.push(this.ev('showdown', { result: h.result }));
@@ -1238,12 +1247,7 @@
         out.cashLost = run.cash - Math.max(8, Math.floor(run.cash / 2));
         run.cash = Math.max(8, Math.floor(run.cash / 2));
         run.drunk = 0;
-        if (frontier) {
-          run.reachB = Math.max(1, run.reachB - 1);
-          run.bar = run.reachB;
-          out.backTo = run.bar;
-        }
-        run.stage = 'map';
+        run.stage = 'map';                                       // the same bar again: losing never costs you progress
       }
     }
     run.shop = null;

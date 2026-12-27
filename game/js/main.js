@@ -11,7 +11,7 @@
 
   /* ---------------- save ---------------- */
   function freshProfile() {
-    return { v: 1, settings: { sound: true, music: true }, bottles: {}, sevens: {}, theBottle: 0, campaignWon: false, endlessBest: 0, run: null, endless: null, ach: {}, tried: {}, decks: {} };
+    return { v: 1, settings: { sound: true, music: true, ambience: true }, bottles: {}, sevens: {}, theBottle: 0, campaignWon: false, endlessBest: 0, run: null, endless: null, ach: {}, tried: {}, decks: {}, cursors: {}, wardrobe: {}, wears: {} };
   }
   function load() {
     try {
@@ -45,6 +45,20 @@
     } catch (e) { profile[slot] = live; return false; /* storage may be unavailable or full; the game still plays */ }
   }
 
+  /* ---------------- the player's clothes ---------------- */
+  function dress() {
+    if (!M.Room) return;
+    var on = M.Wardrobe.look(profile), j = M.Wardrobe.ITEMS.jacket[on.jacket];
+    UI.setLook(on); S.setSleeve(j.sleeve || j.cloth); M.Room.show(profile);
+  }
+  function purse() { return run && !run.over ? run : profile.run && !profile.run.over ? profile.run : null; }
+  function closet(slotName) {
+    if (slotName) closetSlot = slotName;
+    S.setHome(true); M.Room.focus(true);
+    UI.player(profile, closetSlot, bar ? 'You can change here, but the shop is closed until you leave the bar.' : purse() ? purse().cash : 'Start a journey to earn cash for new clothes.', 'back');
+  }
+  var closetSlot = 'hat';
+
   /* ---------------- achievements, dealer talk, the pairing clock ---------------- */
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
   var GENERIC_START = ['Sit down, stranger.', 'Ante up, drunk.', 'Feeling lucky?', 'Cards don\u2019t lie. I do.', 'Another thirsty one.'];
@@ -59,7 +73,7 @@
     }
     save();
   }
-  var timer = null;
+  var timer = null, hoverPair = -1, cursorShown = 1, cursorWorld = 1;
   function tickTimer(dt) {
     if (!timer || !bar || !bar.hand || bar.hand.need !== 'arrange') return;
     if (busy || UI.modalOpen() || document.getElementById('screen').classList.contains('show')) return;
@@ -82,23 +96,66 @@
   /* ---------------- small helpers ---------------- */
   function wait(s) { return new Promise(function (res) { setTimeout(res, s * 1000 / S.timeScale); }); }
   function drunkVisual() { return run ? Math.min(1, run.drunk / (E.drunkLimit(run) + 4)) : 0; }
+  /* Five stages, each with its own look (css: body[data-drunk]) and sound (Au.setDrunk). */
+  var STAGES = ['', '<b>Buzzed.</b> Everything glows and the bass feels great.', '<b>Tipsy.</b> The edges blur and sounds go dull.',
+    '<b>Drunk.</b> Your eyes lose focus and the room echoes.', '<b>Hammered.</b> Your eyelids drop, your ears ring, your heart pounds.'];
+  function senses(level) { document.body.dataset.drunk = level; Au.setDrunk(level); }
+  function feelDrunk() { S.setDrunk(drunkVisual()); senses(run ? UI.drunkLevel(run.drunk, E.drunkLimit(run)) : 0); }
+
+  /* An ordered drink stands on the table, unpaid and without effect, until you click it. */
+  var poured = null;
+  function pour(id) {
+    var chk = bar.canOrder(id);
+    if (!chk.ok) { UI.toast(chk.why, 'bad'); Au.sfx('deny'); return; }
+    poured = id;
+    UI.drinksToggle(false);
+    S.setDrinks(bar.hand.drinks.concat(id), bar.hand.drinks.length);
+    Au.sfx('glass');
+    refresh();
+  }
+  async function drinkIt() {
+    if (busy || !poured) return;
+    var id = poured, b = bar;
+    poured = null; busy = true;
+    UI.drinkMenu(null); UI.mainBtn('', false); UI.altBtn(null);
+    UI.dickySay(null); UI.youSay(D.toastLine(id));
+    setTimeout(function () { Au.sfx('glass'); S.dickyReact('happy'); }, 1050);      // the clink against Dicky's bowl
+    if (S.drinkUp) {
+      setTimeout(function () { Au.sfx('glass'); }, 550);
+      [2850, 3200, 3550].forEach(function (ms) { setTimeout(function () { Au.sfx('drink'); }, ms); });
+      await S.drinkUp();
+    } else { await wait(2.6); Au.sfx('drink'); }
+    UI.youSay(null);
+    busy = false;
+    if (b === bar && bar.hand) await play(bar.orderDrink(id));
+  }
+  function overDrink(ev) {
+    if (!poured || busy || !bar || UI.modalOpen()) return false;
+    if (S.overDrink) return S.overDrink(ev.clientX, ev.clientY);
+    var d = S.drinkPos(bar.hand.drinks.length), p = S.project(d.x, 0.3, d.z);
+    return Math.hypot(p.x - ev.clientX, p.y - ev.clientY) < 45;
+  }
   async function setWorld(world, info) {
     var key = world.key + (info ? '|' + info.dealer : '');
     var changed = themeKey !== null && themeKey.split('|')[0] !== world.key;
     if (changed) await S.fadeTo(1, 0.25);
-    S.setTheme(world, info || null);
+    S.setTheme(D.saloonWorld(world, info), info || null);
     UI.setTheme(world);
+    showCursor(world.id);
     Au.music(world.key);
+    Au.ambience(world.id, info ? world.bars.findIndex(function (b) { return b.name === info.name; }) + 1 : 1);
     themeKey = key;
     S.fadeTo(0, 0.5);
+    dress();
   }
+  function showCursor(w) { cursorShown = w; M.Cursors.apply(M.Cursors.config(profile.cursors, w)); }
   function shopName(info) { return info.mode === 'endless' ? 'The Back Room' : info.world.shop; }
 
   /* ---------------- screens ---------------- */
   function goTitle() {
     bar = null; run = null; target = null; runBackup = null;
     UI.showHud(false); UI.modal(null);
-    S.setMode('title'); S.setDrunk(0); S.setHighlight(null); S.setDrinks([]);
+    S.setMode('title'); S.setDrunk(0); senses(0); poured = null; S.setHighlight(null); S.setDrinks([]);
     var w = D.WORLDS[(profile.run && !profile.run.over ? profile.run.world : 1) - 1];
     setWorld(w, null);
     if (S.hasCards()) S.clearTable();
@@ -110,7 +167,7 @@
     S.titleCards(false);
     UI.showHud(false);
     S.setMode('table');
-    S.setDrunk(drunkVisual());
+    feelDrunk();
     var info = E.barInfo(run);
     if (run.stage === 'dead' || run.over) { profile[slot] = null; save(); goTitle(); return; }
     if (run.stage === 'wish') {
@@ -169,13 +226,43 @@
     await play(bar.startHand());
   }
 
+  function showGuide(h) {
+    UI.guide({ bet: h.bet, chips: bar.chips, open: h.need === 'order', cat: h.need === 'done' && h.result ? h.result.player.cat : -1,
+      points: D.HANDS.map(function (x, i) { return x.base + x.inc * ((run.levels[i] || 1) - 1); }) });
+  }
+  var lastClink = 0;
+  function stake(n, live) {
+    if (busy || !bar || !bar.placeBet(n).ok) return;
+    var h = bar.hand;
+    if (S.setStake) { S.setStake(h.bet / bar.chips); if (!(live && performance.now() - lastClink < 90)) { lastClink = performance.now(); Au.sfx('chip'); } if (!live) showGuide(h); return; }
+    if (h.bet) S.potShow(1 + 3 * h.bet / bar.chips); else S.potTo('player');
+    if (!live) { Au.sfx('chip'); showGuide(h); }
+  }
+  /* Dicky feels how the bar is going: are your chips ahead of, or behind, the hands you have used? */
+  function dickyMood(hud) {
+    var got = hud.chips / hud.target, used = 1 - hud.handsLeft / hud.handsTotal;
+    if (bar.over) return bar.over === 'won' ? 'happy' : 'sad';
+    return got > 0 && got >= used ? 'happy' : got < used * 0.7 ? 'sad' : 'neutral';
+  }
+  async function takePrize() {
+    if (busy || !bar || bar.over !== 'won') return;
+    if (bar.info.bottleKey) {
+      busy = true;
+      UI.prize(bar.info, 'taken'); UI.mainBtn('', false);
+      Au.sfx('bottle');
+      await S.wait(0.8);
+      busy = false;
+    }
+    finishBar();
+  }
+
   async function finishBar() {
     if (busy) return;
     busy = true;
     var out = bar.finish(profile);
     lastOut = out;
     if (out.newSeven) refreshDecks(); // beating a world's boss unlocks its deck
-    timer = null; UI.timer(null); UI.betBtn(null); UI.say(null);
+    timer = null; UI.timer(null); UI.betBtn(null); UI.say(null); UI.dickySay(null);
     S.setChips(-1);
     announce(Ach.onBarEnd(profile, out));
     bar = null; runBackup = null;
@@ -184,7 +271,7 @@
     UI.banner(null); UI.tally(null);
     S.setHighlight(null); S.setDrinks([]);
     await S.clearTable();
-    S.setDrunk(drunkVisual());
+    feelDrunk();
     busy = false;
     if (out.won) {
       Au.sfx('bottle');
@@ -193,7 +280,7 @@
       else UI.win(out);
     } else {
       Au.sfx('passout');
-      UI.lose(out, run, out.info.mode === 'endless' ? '' : E.barInfo(run).name);
+      UI.lose(out, run);
     }
   }
 
@@ -218,7 +305,8 @@
     lastSnap = st;
     switch (e.t) {
       case 'handStart':
-        S.setDrinks([]);
+        UI.dickySay(null);
+        S.setDrinks([]); poured = null;
         UI.setBar(bar.info, e.borrow);
         if (e.borrow) UI.toast('Zeus borrows <b>' + D.GIMMICKS[e.borrow].name + '</b>', 'boss');
         break;
@@ -226,8 +314,10 @@
         var d = D.DRINKS[e.id];
         S.setDrinks(h.drinks);
         S.burst('fizz', S.drinkPos(h.drinks.length - 1), { color: A.rgb(d.icon.color) });
-        Au.sfx('glass'); Au.sfx('drink', 0.15);
-        S.setDrunk(drunkVisual());
+        Au.sfx('glass');
+        var before = +document.body.dataset.drunk || 0;
+        feelDrunk();
+        if (+document.body.dataset.drunk > before) UI.toast(STAGES[document.body.dataset.drunk], 'bad');
         announce(Ach.onDrink(profile, e.id, e.risk, !(bar && bar.over === 'lost')));
         if (e.risk > 0) { S.dickyReact('shock'); UI.toast(d.name + ': you wobble (' + Math.round(e.risk * 100) + '% risk). Dicky looks worried…', 'bad'); }
         else if (d.tier > 0) UI.toast(d.name + (d.fx && d.fx.randomMult ? ': ×? until the showdown' : ''), 'good');
@@ -398,10 +488,14 @@
           if (big) S.shake(0.5);
         } else if (r.outcome === 'tie') Au.sfx('tie');
         else { Au.sfx('lose'); S.shake(0.45); S.dealerPulse(); }
-        S.setDrunk(drunkVisual());
+        feelDrunk();
         S.potShow(1 + r.score.potSum / 90);
         if (r.outcome === 'win') { S.setDealerMood(big ? 'shock' : 'mad'); S.dickyReact(big ? 'big' : 'win'); UI.say(pick(D.QUIPS.lose), 2.6); }
-        else if (r.outcome === 'lose') { S.setDealerMood('smug'); S.dickyReact('lose'); UI.say(pick(D.QUIPS.win), 2.6); }
+        else if (r.outcome === 'lose') { S.setDealerMood('smug'); S.dickyReact('lose');
+          var gloat = pick(D.QUIPS.win), cat = r.player.cat;
+          UI.say(gloat, 2.6);
+          UI.dickySay(D.dickyLine({ dealer: gloat, bet: h.bet, high: cat === 0, close: cat > 0 && cat === r.dealer.cat, strong: cat >= 3 && cat !== r.dealer.cat, drunk: UI.drunkLevel(bar.hud().drunk, bar.hud().limit) >= 2, last: bar.handsLeft === 1 }), 1.3);
+        }
         else UI.say(pick(D.QUIPS.tie), 2.2);
         (function (b, who) {
           setTimeout(function () { S.potTo(who); }, 700 / S.timeScale);
@@ -419,9 +513,9 @@
         break;
       case 'barLost':
         S.setDealerMood('smug');
-        UI.say(pick(D.QUIPS.out), 3);
+        UI.say(pick(D.QUIPS.out), 3); UI.dickySay(null);
         S.dickyReact(e.reason === 'passout' ? 'shock' : 'lose');
-        if (e.reason === 'passout') { S.setDrunk(1); S.shake(1); UI.toast('<b>Everything goes dark…</b>', 'bad'); await wait(1.2); }
+        if (e.reason === 'passout') { S.setDrunk(1); senses(4); S.shake(1); UI.toast('<b>Everything goes dark…</b>', 'bad'); await wait(1.2); }
         break;
       default:
         S.sync(st);
@@ -453,14 +547,14 @@
   /* ---------------- controls for the current moment ---------------- */
   function hintFor(h) {
     if (target) return target.hint;
-    if (h.need === 'order') return 'Order a drink for a multiplier, or play it sober. Then deal.';
+    if (h.need === 'order') return poured ? 'Click the glass to drink it. You only pay, and it only counts, once you drink.' : 'Order a drink for a multiplier, or play it sober. Then deal.';
     if (h.need === 'arrange') {
       if (h.noSwap) return 'Your cards are shuffled blind. Nothing to arrange: see the flop.' + (timer ? ' The clock is running.' : '');
       if (h.mustLock && h.lockedPair < 0) return 'Hubris: click the label under the pair you will take to the showdown.';
       return 'Click two cards to swap them. Build the three pairs you want, then see the flop.' + (timer ? ' <b>The clock is running.</b>' : '');
     }
     if (h.need === 'discard') return (h.street === 'flop' ? 'The flop. ' : 'The turn. ') + 'Click the pair you will throw away. Its cards join your muck.';
-    if (h.need === 'showdown') return 'The river. Your last pair plays the dealer.';
+    if (h.need === 'showdown') return S.setStake ? 'The river. Click your green cards to show them to the dealer.' : 'The river. Your last pair plays the dealer.';
     if (h.need === 'tax') return h.tax.slots.length > 1 ? 'Pay $3, or click the named card you will give up.' : 'Pay $3 to keep the glowing card, or give it up.';
     return '';
   }
@@ -479,7 +573,8 @@
         it.click = h.lockedPair !== p;
         if (h.lockedPair === p) { it.cls = 'lock'; it.text = 'Announced: ' + hi.text; }
         else if (sel.pair === p) { it.cls = 'sel'; it.text = 'Throw away · ' + hi.text; }
-      } else if (h.lockedPair === p) { it.cls = 'lock'; }
+      } else if (h.need === 'showdown' && S.setStake) { it.click = true; it.cls = 'ready'; it.text = 'Show \u00b7 ' + hi.text; }
+      else if (h.lockedPair === p) { it.cls = 'lock'; }
       out.push(it);
     }
     return out;
@@ -488,12 +583,15 @@
   function refresh() {
     if (!bar || !bar.hand) return;
     var h = bar.hand, hud = bar.hud(), snap = bar.snap();
+    UI.prize(bar.info, bar.over === 'won' ? 'won' : 'stand');
     lastSnap = snap;
+    S.setDickyMood(dickyMood(hud), UI.drunkLevel(hud.drunk, hud.limit));
     UI.hud(hud, { keepScore: h.need === 'done' });
     UI.sevens(D.SEVEN_ORDER.map(function (id) { return bar.sevenState(id); }));
     UI.trinkets(run);
-    S.setDrunk(drunkVisual());
+    feelDrunk();
     UI.hint(hintFor(h));
+    showGuide(h);
     UI.pairLabels(labels(snap, h));
     UI.floatLabel('muck-label', hud.muck ? 'Muck +' + hud.muck : '');
     if (h.need === 'arrange' && bar.info.seconds && (!timer || timer.hand !== h.no)) timer = { hand: h.no, left: bar.info.seconds, total: bar.info.seconds, tick: 99 };
@@ -512,8 +610,8 @@
       var cost = 0;
       if (bar.pressure('tab')) cost = D.tabCost(bar.info.barNo);
       if (bar.pressure('toll')) cost = Math.pow(2, bar.handNo);
-      UI.mainBtn(cost ? 'Deal · $' + cost : 'Deal', true);
-      UI.altBtn(null);
+      UI.mainBtn((poured ? 'Leave it and deal' : 'Deal') + (cost ? ' · $' + cost : ''), true);
+      UI.altBtn(poured ? 'Drink it' : null, true);
       S.setInteract({ mode: 'none', selSlot: -1, selPair: -1 });
     } else if (h.need === 'arrange') {
       UI.drinkMenu(null);
@@ -521,13 +619,13 @@
       UI.altBtn(h.summons > 0 ? 'Sacrifice a card' : null);
       S.setInteract({ mode: h.noSwap ? 'none' : 'swap', selSlot: sel.slot, selPair: -1, locked: h.lockedPair });
     } else if (h.need === 'discard') {
-      UI.mainBtn('Throw this pair away', sel.pair >= 0);
+      UI.mainBtn(sel.pair >= 0 ? 'Throw this pair away' : 'Pick a pair to throw away', sel.pair >= 0);
       UI.altBtn(h.redraws > 0 && bar.canRedrawFlop() ? 'Redraw the flop' : null);
       S.setInteract({ mode: 'pair', selPair: sel.pair, selSlot: -1, pairColor: [1, 0.25, 0.2], locked: h.lockedPair });
     } else if (h.need === 'showdown') {
-      UI.mainBtn('Showdown', true);
+      UI.mainBtn(S.setStake ? '' : 'Showdown', true);          // the voxel view: your green cards are the button
       UI.altBtn(bar.canAllIn() ? 'All in ×2' : null, true, true);
-      S.setInteract({ mode: 'none', selPair: -1, selSlot: -1, locked: -1 });
+      S.setInteract({ mode: S.setStake ? 'ready' : 'none', selPair: -1, selSlot: -1, locked: -1 });
     } else if (h.need === 'tax') {
       UI.mainBtn('Pay $' + h.tax.cost, run.cash >= h.tax.cost);
       UI.altBtn(h.tax.slots.length > 1 ? null : 'Give it up', true);
@@ -547,7 +645,10 @@
     if (busy || !bar || !bar.hand || target) return;
     var h = bar.hand;
     Au.sfx('click');
-    if (h.need === 'order') await play(bar.deal());
+    if (h.need === 'order') {
+      if (poured) { poured = null; S.setDrinks(h.drinks); }
+      await play(bar.deal());
+    }
     else if (h.need === 'arrange') { sel.slot = -1; await play(bar.flop()); }
     else if (h.need === 'discard') {
       if (sel.pair < 0) return;
@@ -556,6 +657,7 @@
     } else if (h.need === 'showdown') await play(bar.showdown());
     else if (h.need === 'tax') await play(bar.payTax());
     else if (h.need === 'done') {
+      if (bar.over === 'won') { takePrize(); return; }
       if (bar.over) { finishBar(); return; }
       busy = true;
       UI.banner(null); UI.tally(null);
@@ -568,12 +670,14 @@
     if (busy || !bar || !bar.hand) return;
     var h = bar.hand;
     if (target) { cancelTarget(); return; }
-    if (h.need === 'arrange' && h.summons > 0) startTarget('summon');
+    if (h.need === 'order') drinkIt();
+    else if (h.need === 'arrange' && h.summons > 0) startTarget('summon');
     else if (h.need === 'discard' && h.redraws > 0) play(bar.redrawFlop());
     else if (h.need === 'showdown') play(bar.allIn());
     else if (h.need === 'tax') play(bar.giveTax());
   }
-  function pickPair(p) {
+  /* now: throw it away at once (mouse, touch). Keys 1-3 only select, and the main button confirms. */
+  function pickPair(p, now) {
     var h = bar.hand;
     if (busy) return;
     if (target && target.kind === 'bigbet') {
@@ -586,13 +690,44 @@
     }
     if (target) return;
     if (h.need === 'arrange' && h.mustLock) { play(bar.lockPair(p)); return; }
+    if (h.need === 'showdown' && now && S.setStake) { mainAction(); return; }
     if (h.need !== 'discard' || !h.alive[p]) return;
     if (h.lockedPair === p) { UI.toast('You announced that pair. It stays.', 'bad'); Au.sfx('deny'); return; }
-    if (sel.pair === p) { mainAction(); return; }
+    if (now || sel.pair === p) { sel.pair = p; mainAction(); return; }
     sel.pair = p;
     Au.sfx('click');
     refresh();
   }
+  function markFolds() {
+    var h = bar && bar.hand, on = h && h.need === 'discard' && !busy && !target;
+    S.setInteract({ foldPair: on && hoverPair >= 0 && h.alive[hoverPair] && h.lockedPair !== hoverPair ? hoverPair : -1 });
+    UI.foldMarks(on ? [0, 1, 2].map(function (p) { return h.alive[p] && h.lockedPair !== p; }) : null, hoverPair);
+  }
+  /* Click your chips: each click plays the next trick you know. */
+  var trickNo = 0;
+  function overChips(ev) { return !!(S.overChips && bar && !target && !UI.modalOpen() && S.overChips(ev.clientX, ev.clientY)); }
+  function chipTrick() {
+    var known = UI.tricks(profile), t = known[trickNo % known.length];
+    if (!S.chipTrick(t.key)) return;
+    trickNo++;
+    if (known.length > 1) UI.toast('<b>' + t.name + '</b>', 'good');
+    for (var i = 0; i < 8; i++) setTimeout(function () { Au.sfx('chip'); }, 250 + i * 110);
+  }
+
+  /* Click the deck before the deal: the dealer shuffles it, and the cards you get will be different ones. */
+  async function shuffle() {
+    if (busy || !bar || !bar.hand) return;
+    if (bar.hand.need !== 'order') { UI.say('Not in the middle of a hand, friend.', 2); Au.sfx('deny'); return; }
+    var b = bar; busy = true;
+    rng.shuffle(P.fullDeckIds(2));
+    UI.say(pick(['A fresh shuffle. As you wish.', 'Don\u2019t trust me? Fine.', 'Watch my hands.', 'Seven times makes it fair.']), 2.2);
+    for (var i = 0; i < 9; i++) setTimeout(function () { Au.sfx('flip'); }, 400 + i * 130);
+    await S.shuffleDeck();
+    busy = false;
+    if (b === bar) refresh();
+  }
+  function overDeck(ev) { return !!(S.overDeck && bar && !target && !UI.modalOpen() && S.overDeck(ev.clientX, ev.clientY)); }
+
   function onPick(hit) {
     if (busy || !bar || !bar.hand || UI.modalOpen()) return;
     var h = bar.hand;
@@ -606,7 +741,7 @@
       if (sel.slot < 0) { sel.slot = hit.idx; Au.sfx('click'); refresh(); }
       else if (sel.slot === hit.idx) { sel.slot = -1; refresh(); }
       else { var a = sel.slot; sel.slot = -1; play(bar.swap(a, hit.idx)); }
-    } else if (h.need === 'discard') pickPair(hit.idx >> 1);
+    } else if (h.need === 'discard' || h.need === 'showdown') pickPair(hit.idx >> 1, true);
     else if (h.need === 'tax' && hit.zone === 'player' && h.tax.slots.indexOf(hit.idx) >= 0) play(bar.giveTax(hit.idx));
   }
 
@@ -721,8 +856,12 @@
         else { backFn = run ? showStage : goTitle; S.titleCards(false); }
         UI.achievements(profile, 'back');
         break;
-      case 'pair': if (bar && bar.hand) pickPair(+data.pair); break;
-      case 'drink': if (!busy && bar && bar.hand) play(bar.orderDrink(data.id)); break;
+      case 'take': takePrize(); break;
+      case 'drinks': Au.sfx('click'); UI.drinksToggle(); break;
+      case 'guide': UI.guideToggle(data.k); break;
+      case 'stake': stake(+data.n, data.live); break;
+      case 'pair': if (bar && bar.hand) pickPair(+data.pair, true); break;
+      case 'drink': if (!busy && bar && bar.hand) pour(data.id); break;
       case 'seven': useSeven(data.id); break;
       case 'rank': rankChosen(+data.r); break;
       case 'cancel-target': cancelTarget(); break;
@@ -745,6 +884,12 @@
         save();
         if (UI.modalOpen()) UI.pause(profile); else UI.title(profile);
         break;
+      case 'ambience':
+        profile.settings.ambience = profile.settings.ambience === false;
+        Au.setAmbience(profile.settings.ambience);
+        save();
+        if (UI.modalOpen()) UI.pause(profile); else UI.title(profile);
+        break;
       case 'continue': slot = 'run'; run = profile.run; Au.sfx('click'); showStage(); break;
       case 'new':
         if (profile.hangover) { Au.sfx('click'); S.titleCards(false); UI.hangovers(profile); break; }
@@ -755,8 +900,9 @@
         run = profile.run;
         save();
         S.titleCards(false);
-        UI.story(D.STORY.intro, 'intro-done', 'Push open the doors');
+        UI.intro(0);
         break;
+      case 'intro': Au.sfx('click'); UI.intro(+data.i); break;
       case 'intro-done':
         Au.sfx('click');
         if (!profile.seenHelp) { profile.seenHelp = true; save(); backFn = showStage; UI.help('back'); }
@@ -790,6 +936,41 @@
         if (!save()) UI.toast('Could not save: the browser storage is full. Try a smaller picture.', 'bad');
         Au.sfx('flip');
         UI.decks(profile, deckWorld);
+        break;
+      }
+      case 'cursors':
+        cursorWorld = cursorShown;
+        backFn = (function (w) { return function () { showCursor(w); if (bar) UI.screen(null); else if (run) showStage(); else goTitle(); }; })(cursorShown);
+        if (bar) UI.modal(null); else S.titleCards(false);
+        M.Cursors.apply(M.Cursors.config(profile.cursors, cursorWorld));
+        UI.cursors(profile, cursorWorld);
+        break;
+      case 'cursor-world': case 'cursor-set': case 'cursor-reset':
+        if (name === 'cursor-world') cursorWorld = Math.max(1, Math.min(7, +data.w || 1));
+        else if (name === 'cursor-reset') delete profile.cursors[cursorWorld];
+        else if (M.Cursors.valid(data.field, data.value)) (profile.cursors[cursorWorld] = profile.cursors[cursorWorld] || {})[data.field] = data.value;
+        if (name !== 'cursor-world') save();
+        Au.sfx('click');
+        M.Cursors.apply(M.Cursors.config(profile.cursors, cursorWorld));   // try it on right here
+        UI.cursors(profile, cursorWorld);
+        break;
+      case 'ladies':
+        backFn = run ? showStage : goTitle;
+        UI.ladies(profile, 'back');
+        break;
+      case 'dicky': M.Room.hop(); Au.sfx('drink'); UI.toast('Dicky does a flip. He is glad you are home.', 'good'); break;
+      case 'player':
+        Au.sfx('click'); UI.modal(null);
+        backFn = function () { S.setHome(false); M.Room.focus(false); if (bar) UI.screen(null); else if (run) showStage(); else goTitle(); };
+        closet(data.slot);
+        break;
+      case 'wear': case 'buy-wear': {
+        if (name === 'buy-wear') {
+          var bought = bar ? { ok: false, why: 'The shop is closed until you leave the bar.' } : M.Wardrobe.buy(profile, purse(), data.slot, data.id);
+          if (!bought.ok) { UI.toast(bought.why, 'bad'); Au.sfx('deny'); break; }
+        } else if (!M.Wardrobe.wear(profile, data.slot, data.id)) break;
+        Au.sfx(name === 'wear' ? 'whoosh' : 'coin');
+        save(); dress(); closet(data.slot);
         break;
       }
       case 'shelf':
@@ -842,7 +1023,7 @@
   function shopDo(res) {
     if (!res.ok) { if (res.why) UI.toast(res.why, 'bad'); Au.sfx('deny'); return; }
     Au.sfx('coin');
-    S.setDrunk(drunkVisual());
+    feelDrunk();
     save();
     UI.shop(run, shopName(E.barInfo(run)));
   }
@@ -896,17 +1077,27 @@
     refreshDecks();
     Au.setEnabled(profile.settings.sound);
     Au.setMusic(profile.settings.music !== false);
+    Au.setAmbience(profile.settings.ambience !== false);
     UI.init(act);
     window.addEventListener('resize', function () { S.resize(); });
     canvas.addEventListener('pointermove', function (ev) {
       var hit = S.pick(ev.clientX, ev.clientY);
       S.setInteract({ hoverUid: hit ? hit.uid : null });
-      var hot = hit && bar && bar.hand && !busy && ((hit.zone === 'player' && (bar.hand.need === 'arrange' || bar.hand.need === 'discard')) || !!target);
-      canvas.style.cursor = hot ? 'pointer' : 'default';
+      var hot = hit && bar && bar.hand && !busy && ((hit.zone === 'player' && (bar.hand.need === 'arrange' || bar.hand.need === 'discard' || (bar.hand.need === 'showdown' && S.setStake))) || !!target);
+      canvas.style.cursor = hot || overDrink(ev) || (!hit && (overChips(ev) || overDeck(ev))) ? 'var(--cur-hand, pointer)' : '';
+      hoverPair = hit && hit.zone === 'player' ? hit.idx >> 1 : -1;
+    });
+    window.addEventListener('pointermove', function (ev) {
+      if (ev.target === canvas) return;
+      var lb = ev.target.closest && ev.target.closest('.pair-label');
+      hoverPair = lb ? +lb.dataset.pair : -1;
     });
     canvas.addEventListener('pointerdown', function (ev) {
       Au.unlock();
-      onPick(S.pick(ev.clientX, ev.clientY));
+      var hit = S.pick(ev.clientX, ev.clientY);
+      if (overDrink(ev)) drinkIt();
+      else if (!hit && overChips(ev)) chipTrick();
+      else if (!hit && overDeck(ev)) shuffle(); else onPick(hit);
     });
     window.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
@@ -931,7 +1122,7 @@
           UI.toast('Graphics error: ' + String((e && e.message) || e).replace(/[<>&]/g, '') + '. Try reloading the page.', 'bad');
         }
       }
-      try { tickTimer(dt); UI.frame(); } catch (e) { console.error(e); }
+      try { tickTimer(dt); markFolds(); UI.frame(); } catch (e) { console.error(e); }
     })(last);
     goTitle();
   }

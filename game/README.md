@@ -8,8 +8,40 @@ Built from the design documents in the parent folder.
 Double-click `index.html`. It runs in any current browser (Chrome, Edge, Safari, Firefox) with
 no install and no internet connection. Progress saves automatically in the browser.
 
-Controls: mouse or touch. `Space`/`Enter` presses the main button, `1` `2` `3` pick a pair,
+Controls: mouse or touch. To throw a pair away, click it once: the pair that will go turns red.
+Every saloon has its own colours (`LOOKS` in `js/data.js`: table, background light, the dealer's clothes and their trim) and a named dealer.
+
+You can bet chips on the next hand (won: that many more, lost: gone). The poker hands, from best to worst, are on the right edge.
+
+The bar's prize bottle stands on the top shelf behind the dealer. Win the bar and click the bottle to take it.
+
+Order a drink, then click the glass to drink it: until then it costs nothing and has no effect. There are five stages (sober, buzzed, tipsy, drunk, hammered), and each changes what you see and hear.
+
+Click your chips to shuffle them. Each world's boss teaches you one more chip trick, and every click plays the next trick you know.
+
+Every world has its own mouse cursor, which you can change under "Mouse cursors" (title screen, map or pause menu).
+`Space`/`Enter` presses the main button, `1` `2` `3` pick a pair,
 `Esc` opens the menu.
+
+## The voxel world
+
+The whole game is voxel art with pixel-art cards and its own pixel lettering (`css/pixel-font.css`, built by `tools/build-font.py`).
+The first version's drawn table is still there: add `?flat` to the address. Both use the same save. If the frame rate stays low,
+the game switches to a lighter mode by itself.
+
+**The main menu is your room** (`js/room.js`). Your bottles stand in the cabinet, the seven ladies' portraits hang on the wall, the
+world map starts or continues the journey, the decks, rule book and mouse are on the desk beside Dicky's bowl, your clothes are on the
+hanger with your boots under it, trophies mark 1, 10, 25 and 47 achievements, and the door leads to the endless night.
+
+**Clothes** (`js/wardrobe.js`): hats, jackets, face and boots. Some are yours from the start, each world's boss gives a hat and a
+jacket, and the rest are bought with the journey's cash and kept forever. They are looks only and never change a rule.
+
+**At the table:** click the menu card to read and order drinks. Pull the slider beside Deal to bet: chips move from your pile to the
+middle. Click the deck before the deal and the dealer shuffles it. A pair you are about to throw away turns red. At the river your last
+pair turns green: click it to show it.
+
+Every world has its own dealers (`CAST` in `js/voxels.js`, one for each of the 49 bars) and its own cards. Beating a world's boss lets you
+change its deck's colours and pictures; the pixel cards keep their own lettering.
 
 ## Features added in the second round
 
@@ -23,7 +55,7 @@ Controls: mouse or touch. `Space`/`Enter` presses the main button, `1` `2` `3` p
 - **Hangovers.** A 7-step difficulty ladder. Bringing THE BOTTLE home unlocks the next hangover, and each one stacks a new rule: tougher bosses, less starting cash, pricier drinks, fewer hands, pricier shops, a weaker stomach, and finally tougher bars everywhere.
 - **World decks.** Every world has its own dedicated deck, unlocked by completing that world (beating its boss). It has the world's lettering and colours and its own characters on the Jack, Queen, King and Ace: the Cowboy, the Cowgirl Seven and the Sheriff in the West, Dracula and the Countess in the castle, Zeus and the Muse on Olympus, and so on. Until then the world plays with the classic deck. An unlocked deck can be customized under "Card decks" (title screen, map or pause menu): font, colours, which of that world's pictures goes on each card, or your own uploaded picture. Uploaded pictures are shrunk to card size and stay in this browser's save.
 - **The theme song.** One short catchy hook (4 bars) that every world re-arranges in its own style: a swung fiddle and banjo hoedown in the West, flute and log drums in the Aztec Empire, a theremin in Area 51, harpsichord and organ in Dracula's castle, marimba and bubbles in Atlantis, bells and a low choir in the Underworld, brass, harp and timpani on Olympus. Second time round a harmony joins in.
-- **Dicky.** Your goldfish sits on the table beside your hand, in a different container in every world (a plastic bag in the West, a painted vase in the Aztec Empire, and so on), and reacts to your wins, losses and drinking.
+- **Dicky.** Your goldfish sits on the table beside your hand, in a different container in every world (a plastic bag in the West, a painted vase in the Aztec Empire, and so on), and shows how it is going: he dances when you are ahead, cries when you are behind, and gets as drunk as you do. He calls himself your financial advisor: he sits by your chips, and after every lost hand or lost bar he has a sarcastic comeback (`DICKY` in `js/data.js`). Every time you drink you toast him (`TOASTS`) and clink your glass on his bowl.
 
 For every rule, drink, Seven, dealer, trinket and number in the game, see [GAME_REFERENCE.md](GAME_REFERENCE.md).
 
@@ -35,11 +67,15 @@ For every rule, drink, Seven, dealer, trinket and number in the game, see [GAME_
 | `js/poker.js` | Cards and the poker hand evaluator |
 | `js/data.js` | All content: worlds, bars, dealers, drinks, trinkets, wishes, Sevens, targets |
 | `js/engine.js` | The rules of a hand, a bar, the shop and the journey (no graphics) |
-| `js/gl.js`, `js/scene.js` | The WebGL renderer: table, cards, lighting, particles, drunk effects |
+| `js/gl.js`, `js/scene.js` | The first version's renderer (`?flat`): table, cards, lighting, particles, drunk effects |
+| `js/scene3d.js`, `js/voxels.js`, `js/art-pixel.js` | The voxel table: its renderer, which has the same functions as `scene.js`; its voxel models; its pixel-art cards |
+| `js/vendor/three.js` | Three.js 0.188.0 (MIT licence), used by the voxel world. Generated: run `node tools/build-three.js` (needs npm and a connection) to change it |
 | `js/art-cards.js`, `js/art-world.js`, `js/art-people.js`, `js/art-dicky.js` | All artwork, drawn in code (there are no image files): cards, rooms, bottles, the cartoon dealers, the player, and Dicky the goldfish in his seven containers |
 | `js/deck-art.js` | The seven world decks (card backs and 2–10 faces) from `../Decks/lucky_number_seven_deck_asset_pack`, embedded as SVG strings. Generated: run `node tools/build-decks.js` after changing the pack. Court cards are still drawn in code, on the pack's frame |
+| `js/room.js`, `js/wardrobe.js` | The main menu's room, and the player's clothes |
+| `js/cursors.js` | The mouse cursors, one per world, and their options |
 | `js/achievements.js` | Which achievements a hand, drink or bar earns |
-| `js/audio.js` | Sound effects and music, synthesized in code (there are no audio files) |
+| `js/audio.js` | Sound effects, music and each bar's own background noise, synthesized in code (there are no audio files) |
 | `js/ui.js`, `js/main.js` | Screens and the game flow |
 | `tests/` | Automated tests and the balance simulation |
 

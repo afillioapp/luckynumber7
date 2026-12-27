@@ -77,10 +77,13 @@
     ctx.beginPath(); ctx.moveTo(150, 112); ctx.bezierCurveTo(140, 132, 158, 140, 168, 122); ctx.closePath();
     paint(ctx, '#ffb04a', 4);
     // cheek
-    ctx.save(); ctx.globalAlpha = mood === 'sad' ? 0.15 : 0.45; ctx.fillStyle = '#ff5a6a'; ell(ctx, 196, 112, 12, 7); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha = mood === 'sad' ? 0.15 : mood === 'drunk' ? 0.9 : 0.45; ctx.fillStyle = '#ff5a6a'; ell(ctx, 196, 112, 12, 7); ctx.fill(); ctx.restore();
     // eye
     var ex = 186, ey = 82;
-    if (mood === 'happy') {
+    if (mood === 'drunk') {                                     // a dizzy spiral
+      ell(ctx, ex, ey, 22, 22); paint(ctx, '#ffffff', 5);
+      ctx.beginPath(); for (var q = 0; q < 40; q++) ctx.lineTo(ex + Math.cos(q * 0.36) * q * 0.45, ey + Math.sin(q * 0.36) * q * 0.45); ink(ctx, 4);
+    } else if (mood === 'happy') {
       ctx.beginPath(); ctx.arc(ex, ey + 6, 15, Math.PI * 1.1, Math.PI * 1.9); ink(ctx, 6);
     } else {
       var er = mood === 'shock' ? 24 : 21;
@@ -104,7 +107,7 @@
     if (mood === 'happy') { ctx.arc(mx - 6, my - 4, 12, 0.2, 1.7); ink(ctx, 5); }
     else if (mood === 'sad') { ctx.arc(mx - 6, my + 12, 10, 3.6, 5.6); ink(ctx, 5); }
     else if (mood === 'shock') { ell(ctx, mx, my, 8, 10); paint(ctx, '#7a1e1e', 4); }
-    else if (mood === 'worried') { ctx.moveTo(mx - 14, my); ctx.quadraticCurveTo(mx - 7, my - 5, mx, my); ctx.quadraticCurveTo(mx + 5, my + 4, mx + 8, my - 1); ink(ctx, 4.5); }
+    else if (mood === 'worried' || mood === 'drunk') { ctx.moveTo(mx - 14, my); ctx.quadraticCurveTo(mx - 7, my - 5, mx, my); ctx.quadraticCurveTo(mx + 5, my + 4, mx + 8, my - 1); ink(ctx, 4.5); }
     else { ell(ctx, mx + 2, my, 6, 5); paint(ctx, '#b33a1e', 4); }
     // shine
     shine(ctx, 120, 70, 22, 9, 0.5);

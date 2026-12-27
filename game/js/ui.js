@@ -10,14 +10,35 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function mult(m) { return '×' + (Math.round(m * 100) / 100); }
   function money(n) { return '$' + n; }
+  var look = null;                                             // what the player wears (the voxel view only)
+  UI.setLook = function (l) { look = l; delete $('player-face').dataset.lv; };
+  function faceKey(lv) { return 'player:' + lv + (look ? ':' + look.hat + ':' + look.face : ''); }
+  function ico(text) { return M.Pixel ? img('icon:' + text, 'pix') : text; }
+  /* The same pictures for the voxel view: models for things, pixels for drawings. */
+  function voxelUrl(p, key) {
+    var X = M.Pixel, V = M.Voxels, sh, c;
+    if (p[0] === 'icon') c = X.icon(key.slice(5));
+    else if (p[0] === 'drink') { sh = D.DRINKS[p[1]].icon; c = V.picture(V.vessel(sh.shape, sh.color, 0.85).concat(sh.flame ? [['b', -2, 5, -2, 4, 2, 4, '#ff7a1e'], ['b', -1, 7, -1, 2, 2, 2, '#ffd23e'], ['b', 0, 9, 0, 1, 1, 1, '#fff0a8']] : []), 6); }
+    else if (p[0] === 'bottle') { sh = A.SHELF[+p[1]]; c = V.picture(V.vessel(sh.shapes[p[2] - 1], sh.colors[p[2] - 1], p[4] === undefined ? 1 : +p[4], p[5] === '1'), 8, p[3] === '1' ? '' : '#2a1a18'); }
+    else if (p[0] === 'player') c = V.picture(M.Wardrobe.headOps(look || M.Wardrobe.look({}), +p[1]), 6);
+    else if (p[0] === 'dicky') c = V.picture(V.MODELS.fish.concat(V.MODELS.tail.map(function (q) { q = q.slice(); q[1] -= 5; return q; }), [['b', 2, 0, 3, 3, 3, 1, '#ffffff'], ['b', 3, 0, 4, 2, 2, 1, '#140a08']]), 8);
+    else if (p[0] === 'me') c = V.picture(M.Wardrobe.figure(look, +p[1]), 5);
+    else if (p[0] === 'wear') { sh = M.Wardrobe.ITEMS[p[1]][p[2]]; c = V.picture(p[1] === 'hat' ? sh.ops : p[1] === 'jacket' ? M.Wardrobe.jacketOps(p[2]) : p[1] === 'boots' ? M.Wardrobe.bootOps(p[2]) : M.Wardrobe.headOps({ hat: 'none', face: p[2] }, 0), 6); }
+    else if (p[0] === 'medal') c = X.pixelate(A.medallionCanvas(+p[1], p[2] === '1'), 26, 26);
+    else if (p[0] === 'backdrop') c = X.pixelate(A.backdropCanvas(p[1]), 240, 96);
+    else if (p[0] === 'seven') c = M.Room.seven(p[1], { owned: p[3] !== '1' });
+    return c;
+  }
 
   /* Art as <img> tags (cached data URLs). */
   UI.url = function (key) {
     if (urlCache[key]) return urlCache[key];
-    var p = key.split(':'), c;
+    var p = key.split(':'), c = M.Voxels && voxelUrl(p, key);
+    if (c) return (urlCache[key] = c.toDataURL());
     if (p[0] === 'drink') c = A.drinkCanvas(D.DRINKS[p[1]].icon, 2);
     else if (p[0] === 'bottle') c = A.bottleCanvas(+p[1], +p[2], p[3] === '1', p[4] === undefined ? undefined : +p[4], p[5] === '1');
     else if (p[0] === 'player') c = A.playerCanvas(+p[1]);
+    else if (p[0] === 'dicky') c = A.dickyPortraitCanvas(1, 'neutral');
     else if (p[0] === 'person') c = A.personCanvas(p[1], p[2]);
     else if (p[0] === 'medal') c = A.medallionCanvas(+p[1], p[2] === '1');
     else if (p[0] === 'backdrop') { c = A.backdropCanvas(p[1]); return (urlCache[key] = c.toDataURL('image/jpeg', 0.82)); }
@@ -51,6 +72,16 @@
       handler(el.dataset.act, el.dataset, el);
     });
     var tip = $('tip');
+    $('betbar').addEventListener('input', function (ev) {
+      onAct('stake', { n: +ev.target.value, live: true });
+      ev.target.style.setProperty('--p', ev.target.value / ev.target.max * 100 + '%');
+      this.querySelector('label').innerHTML = betText(+ev.target.value, ev.target.max);
+    });
+    $('guide').addEventListener('input', function (ev) {          // while dragging: only the numbers change, so the slider keeps its grip
+      var n = +ev.target.value;
+      onAct('stake', { n: n, live: true });
+      this.querySelector('.g-amt b').textContent = n; this.querySelector('.g-note').textContent = 'Win +' + n + ' · Lose \u2212' + n;
+    });
     document.addEventListener('mousemove', function (ev) {
       var el = ev.target.closest ? ev.target.closest('[data-tip]') : null;
       if (!el) { tip.style.display = 'none'; return; }
@@ -107,7 +138,7 @@
     $('drunk-limit').style.left = (100 * h.limit / span) + '%';
     $('drunk-label').textContent = drunkWord(h.drunk, h.limit) + ' ' + h.drunk + '/' + h.limit;
     var lv = drunkLevel(h.drunk, h.limit), dk = $('player-face');
-    if (dk.dataset.lv !== String(lv)) { dk.dataset.lv = lv; dk.src = UI.url('player:' + lv); dk.classList.remove('bump'); void dk.offsetWidth; dk.classList.add('bump'); }
+    if (dk.dataset.lv !== String(lv)) { dk.dataset.lv = lv; dk.src = UI.url(faceKey(lv)); dk.classList.remove('bump'); void dk.offsetWidth; dk.classList.add('bump'); }
     if (!opts.keepScore) {
       $('pot').textContent = '?';
       $('proof').textContent = h.multUnknown ? '?' : mult(h.mult * (h.allIn ? 2 : 1) * (h.broke ? 0.5 : 1));
@@ -141,7 +172,7 @@
       var d = D.TRINKETS[t.id], extra = '';
       if (t.id === 'ledger') extra = '<br><i>Now +' + (Math.round((t.n || 0) * 10) / 100) + ' Proof</i>';
       if (t.id === 'still') extra = '<br><i>Now +' + 4 * (t.n || 0) + ' Pot</i>';
-      h += '<div class="pocket" data-tip="<b>' + esc(d.name) + '</b><br>' + esc(d.text) + extra + '"><span class="emoji">' + d.icon + '</span></div>';
+      h += '<div class="pocket" data-tip="<b>' + esc(d.name) + '</b><br>' + esc(d.text) + extra + '"><span class="emoji">' + ico(d.icon) + '</span></div>';
     }
     $('trinkets').innerHTML = h;
   };
@@ -158,9 +189,13 @@
     $('sevens').innerHTML = h;
   };
 
-  UI.drinkMenu = function (menu, note) {
+  /* The menu card on the table: click it to read the drinks and their prices. */
+  var drinks = null, drinksOpen = false;
+  UI.drinkMenu = function (menu) {
     var el = $('drink-menu');
-    if (!menu) { el.classList.remove('show'); el.innerHTML = ''; return; }
+    if (!menu) { el.classList.remove('show'); el.innerHTML = ''; drinks = null; return; }
+    if (!drinks) drinksOpen = false;                           // a new hand starts with the menu closed
+    drinks = menu;
     var h = '';
     menu.forEach(function (m) {
       var d = m.drink;
@@ -173,9 +208,10 @@
         '<div class="row"><span class="price">' + (m.price === 0 ? 'FREE' : money(m.price)) + '</span>' +
         (m.risk > 0 ? '<span class="risk">' + Math.round(m.risk * 100) + '% pass-out</span>' : '<span class="dr">' + (m.gain > 0 ? '+' + m.gain : m.gain) + ' drunk</span>') + '</div></div>';
     });
-    el.innerHTML = h;
-    el.classList.add('show');
+    el.innerHTML = '<button class="menucard" data-act="drinks" aria-expanded="' + drinksOpen + '">' + img('drink:' + menu[0].id) + '<b>Drinks</b><small>' + (drinksOpen ? 'Close' : 'Menu') + '</small></button>' + (drinksOpen ? '<div class="menulist">' + h + '</div>' : '');
+    el.classList.add('show'); el.classList.toggle('open', drinksOpen);
   };
+  UI.drinksToggle = function (on) { if (!drinks) return; drinksOpen = on === undefined ? !drinksOpen : on; UI.drinkMenu(drinks); };
 
   UI.mainBtn = function (label, enabled) {
     var b = $('btn-main');
@@ -192,6 +228,41 @@
     b.classList.toggle('danger', !!danger);
     b.classList.toggle('ghost', !danger);
   };
+  /* Right edge: the bet for this hand, and the poker hands from best to worst. Each folds away to a tab. */
+  var EXAMPLES = ['A♠ J♦ 8♣ 6♥ 3♠', '9♠ 9♥ K♦ 7♣ 4♠', 'Q♠ Q♦ 5♥ 5♣ 9♠', '8♠ 8♥ 8♦ K♣ 4♠', '5♠ 6♦ 7♣ 8♥ 9♠', '2♥ 6♥ 9♥ J♥ K♥', 'K♠ K♥ K♦ 4♣ 4♠', '7♠ 7♥ 7♦ 7♣ J♠', '5♣ 6♣ 7♣ 8♣ 9♣', '10♠ J♠ Q♠ K♠ A♠'];
+  var guide = null, guideOpen = null;
+  UI.guide = function (g) { guide = g; drawGuide(); };
+  UI.guideToggle = function (k) { guideOpen[k] = !guideOpen[k]; drawGuide(); };
+  /* The voxel view bets on a slider beside the Deal button; the chips themselves move on the table. */
+  function betText(n, chips) { return n ? 'Bet <b>' + n + '</b> of ' + chips + ' chips' : 'Slide to bet your chips'; }
+  function drawBet(g) {
+    var el = $('betbar'), on = g.open && g.chips > 0;
+    el.classList.toggle('hidden', !on);
+    if (!on) return;
+    var r = el.querySelector('input');
+    if (!r) { el.innerHTML = '<label for="stake"></label><input type="range" id="stake" min="0">'; r = el.querySelector('input'); }
+    r.max = g.chips; r.value = g.bet; r.style.setProperty('--p', g.bet / g.chips * 100 + '%');
+    el.querySelector('label').innerHTML = betText(g.bet, g.chips);
+  }
+  function drawGuide() {
+    var el = $('guide'), g = guide;
+    if (S.setStake) drawBet(g);
+    if (!guideOpen) { var wide = root.innerWidth >= 1000 && root.innerHeight >= 600; guideOpen = { bet: wide, hands: wide }; }
+    function part(k, title, body) {
+      return '<section class="g-' + k + (guideOpen[k] ? ' open' : '') + '"><button class="g-tab" data-act="guide" data-k="' + k + '" aria-expanded="' + guideOpen[k] + '">' + title + '</button>' + (guideOpen[k] ? '<div class="g-body">' + body + '</div>' : '') + '</section>';
+    }
+    var can = g.open && g.chips > 0, b = '<div class="g-amt"><b>' + g.bet + '</b> chips</div>';
+    if (can) b += '<input type="range" id="bet-range" aria-label="Chips to bet" min="0" max="' + g.chips + '" value="' + g.bet + '"><div class="g-quick">' +
+      [['None', 0], ['¼', 0.25], ['½', 0.5], ['All', 1]].map(function (q) { return '<button data-act="stake" data-n="' + Math.floor(g.chips * q[1]) + '">' + q[0] + '</button>'; }).join('') + '</div>';
+    b += '<div class="g-note">' + (can ? (g.bet ? 'Win +' + g.bet + ' · Lose \u2212' + g.bet : 'Bet chips on the next hand.') : g.open ? 'Win a hand first, then bet the chips you won.' : g.bet ? 'Riding on this hand.' : 'No bet on this hand.') + '</div>';
+    var rows = '';
+    for (var i = 9; i >= 0; i--) {
+      rows += '<div class="g-hand' + (g.cat === i ? ' now' : '') + '"><span>' + P.CAT_NAMES[i] + '</span><span class="pts">' + g.points[i] + '</span><div>' +
+        EXAMPLES[i].split(' ').map(function (c) { return '<i' + (/[♥♦]/.test(c) ? ' class="r"' : '') + '>' + c + '</i>'; }).join('') + '</div></div>';
+    }
+    el.innerHTML = (S.setStake ? '' : part('bet', 'Bet' + (g.bet && !guideOpen.bet ? ' ' + g.bet : ''), b)) + part('hands', 'Poker hands', rows);
+  }
+
   UI.betBtn = function (label) {
     var b = $('btn-bet');
     b.classList.toggle('hidden', !label);
@@ -215,6 +286,19 @@
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     bubbleTimer = setTimeout(function () { el.classList.remove('show'); }, (secs || 2.6) * 1000);
   };
+  UI.youSay = function (text) { var el = $('you-say'); if (text) el.textContent = text; el.classList.toggle('show', !!text); };
+  /* Dicky answers a moment after the dealer. */
+  var dickyTimer = null;
+  UI.dickySay = function (text, delay) {
+    var el = $('dicky-says');
+    clearTimeout(dickyTimer);
+    el.classList.remove('show');
+    if (!text) return;
+    dickyTimer = setTimeout(function () {
+      el.textContent = text; el.classList.add('show');
+      dickyTimer = setTimeout(function () { el.classList.remove('show'); }, 6000);
+    }, (delay || 0) * 1000);
+  };
   var achQueue = [], achBusy = false;
   UI.achToast = function (a) {
     achQueue.push(a);
@@ -226,7 +310,7 @@
     achBusy = true;
     var el = document.createElement('div');
     el.className = 'ach-toast' + (a.special ? ' special' : '');
-    el.innerHTML = '<span class="ico">' + a.icon + '</span><span><span class="k">' + (a.special ? 'New ability' : 'Achievement unlocked') + '</span><b>' + esc(a.name) + '</b><small>' + esc(a.text) + '</small></span>';
+    el.innerHTML = '<span class="ico">' + ico(a.icon) + '</span><span><span class="k">' + (a.special ? 'New ability' : 'Achievement unlocked') + '</span><b>' + esc(a.name) + '</b><small>' + esc(a.text) + '</small></span>';
     $('achtoasts').appendChild(el);
     setTimeout(function () { el.classList.add('out'); }, 3200);
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); nextAch(); }, 3700);
@@ -249,16 +333,42 @@
     el.textContent = text || '';
     el.classList.toggle('show', !!text);
   };
+  /* The flat table's red overlay: which pairs a click would throw away, and which one the mouse is over. The voxel view tints the cards themselves. */
+  var foldState = null;
+  UI.foldMarks = function (pairs, hover) {
+    foldState = pairs ? { pairs: pairs, hover: hover } : null;
+  };
+  /* The bar's prize bottle. state: 'stand' while you play, 'won' = click it, 'taken' = it flies to you. */
+  UI.prize = function (info, state) {
+    var b = $('prize'), show = !!(info && info.bottleKey);
+    b.className = show ? state : 'hidden'; b.disabled = state !== 'won';
+    if (!show) return;
+    var src = UI.url('bottle:' + info.bottleKey.replace('-', ':') + ':1:1:0');
+    if (b.firstChild.src !== src) b.firstChild.src = src;
+    b.setAttribute('aria-label', (state === 'won' ? 'Take the bottle: ' : 'The prize: ') + info.bottleName);
+    b.dataset.name = info.bottleName;
+  };
+
   UI.frame = function () {
+    if (M.Room) placeSpots();
     if ($('hud').classList.contains('hidden')) return;
+    var pz = $('prize');
+    if (pz.className === 'stand') { var at = S.prizeSpot(); pz.style.left = at.x + 'px'; pz.style.top = at.y + 'px'; pz.style.height = at.size + 'px'; }
     var els = document.querySelectorAll('.pair-label');
     for (var i = 0; i < 3; i++) {
       if (!labelState || !labelState[i]) continue;
       var p = S.pairAnchor(i);
       els[i].style.left = p.x + 'px'; els[i].style.top = p.y + 'px';
     }
+    document.querySelectorAll('.fold-x').forEach(function (x, i) {
+      var can = !!(foldState && foldState.pairs[i]), hot = can && foldState.hover === i, b;
+      x.classList.toggle('can', can); x.classList.toggle('hot', hot); els[i].classList.toggle('fold', hot);
+      if (can) { b = S.pairBox(i); x.style.left = b.x + 'px'; x.style.top = b.y + 'px'; x.style.width = b.size * 1.45 + 'px'; x.style.height = b.size + 'px'; }
+    });
     var bub = $('bubble'), dr = S.dealerRect && S.dealerRect();
     if (dr && bub.classList.contains('show')) { bub.style.left = (dr.x + dr.w * 0.27) + 'px'; bub.style.top = (dr.top + dr.h * 0.16) + 'px'; }
+    var ds = $('dicky-says');
+    if (ds.classList.contains('show')) { var dp = S.anchor('dicky'); ds.style.right = Math.max(8, root.innerWidth - dp.x - 40) + 'px'; ds.style.top = dp.y + 'px'; }
     var m = $('muck-label');
     if (m.classList.contains('show')) { var a = S.anchor('muck'); m.style.left = a.x + 'px'; m.style.top = a.y + 'px'; }
   };
@@ -281,6 +391,7 @@
     if (r.outcome === 'win') h += '<div class="ln tot"><span>' + sc.potSum + ' ' + mult(sc.proof) + '</span><span>+' + r.gained + '</span></div>';
     else if (r.outcome === 'tie') h += '<div class="ln tot"><span>Split pot</span><span>+' + r.gained + '</span></div>';
     else h += '<div class="ln tot muted"><span>Would have paid ' + sc.total + '</span><span>0</span></div>';
+    if (r.betWon) h += '<div class="ln tot"><span>Your bet</span><span>' + (r.betWon > 0 ? '+' : '\u2212') + Math.abs(r.betWon) + '</span></div>';
     r.notes.forEach(function (n) { h += '<div class="note">' + esc(n) + '</div>'; });
     el.innerHTML = h;
     el.classList.add('show');
@@ -320,7 +431,32 @@
   function countBottles(profile) { return Object.keys(profile.bottles || {}).length; }
   function countSevens(profile) { var n = 0; D.SEVEN_ORDER.forEach(function (id) { if (profile.sevens && profile.sevens[id] && profile.sevens[id].owned) n++; }); return n; }
 
+  /* The voxel view's main menu is a room: a button lies over each object, and the main ones are repeated below it. */
+  var spotSig = '';
+  function toggles(profile) {
+    return [['sound', 'Sound', profile.settings.sound], ['music', 'Music', profile.settings.music !== false], ['ambience', 'Bar noise', profile.settings.ambience !== false]].map(function (t) { return '<button data-act="' + t[0] + '" aria-pressed="' + !!t[2] + '">' + t[1] + ' ' + (t[2] ? 'on' : 'off') + '</button>'; }).join('');
+  }
+  function roomMenu(profile) {
+    var run = profile.run && !profile.run.over ? profile.run : null;
+    spotSig = '';
+    UI.screen('<div id="home"><h1 class="unseen">My Lucky Card</h1><div id="spots"></div><div class="homebar"><div class="homemain">' +
+      (run ? '<button class="btn big" data-act="continue">Continue <small>' + esc(D.WORLDS[run.world - 1].name) + ' · bar ' + run.bar + '</small></button><button class="btn ghost" data-act="new">New journey</button>' : '<button class="btn big" data-act="new">Start the journey</button>') +
+      '</div><nav class="tlinks">' + toggles(profile) + '</nav></div></div>');
+  }
+  function placeSpots() {
+    var el = $('spots'); if (!el) return;
+    var list = M.Room.spots(), sig = list.map(function (s) { return s.act + s.label; }).join();
+    if (sig !== spotSig) {
+      spotSig = sig;
+      el.innerHTML = list.map(function (s, i) { return '<button class="spot" data-act="' + s.act + '"' + (s.data ? ' data-slot="' + s.data + '"' : '') + ' data-i="' + i + '"><span>' + s.label + '</span></button>'; }).join('');
+      el.onpointerover = el.onfocusin = function (ev) { var b = ev.target.closest('.spot'); if (b) M.Room.hot(+b.dataset.i); };
+      el.onpointerout = el.onfocusout = function () { M.Room.hot(null); };
+      Array.prototype.forEach.call(el.children, function (b) { b.addEventListener('focus', function () { M.Room.hot(+b.dataset.i); }); });
+    }
+    list.forEach(function (s, i) { var b = el.children[i]; if (b) b.style.cssText = 'left:' + s.x.toFixed(1) + 'px;top:' + s.y.toFixed(1) + 'px;width:' + s.w.toFixed(1) + 'px;height:' + s.h.toFixed(1) + 'px'; });
+  }
   UI.title = function (profile) {
+    if (M.Room) { M.Room.show(profile); roomMenu(profile); return; }
     var run = profile.run;
     var h = '<div id="title"><header class="title-head"><h1 class="logo" data-text="My Lucky Card">My Lucky Card</h1>' +
       '<div class="logo-rule" aria-hidden="true"><span></span><i>&#9829;</i><b>VII</b><i>&#9829;</i><span></span></div>' +
@@ -332,9 +468,10 @@
     } else h += '<button class="btn big" data-act="new">Start the journey</button><div class="pair">';
     var en = profile.endless && !profile.endless.over;
     h += '<button class="btn ghost" data-act="endless">' + (en ? 'Endless night · bar ' + profile.endless.endlessN : 'Endless night') + (profile.endlessBest ? ' · best ' + profile.endlessBest : '') + '</button></div>';
-    h += '<nav class="tlinks"><button data-act="shelf">Bottle shelf</button><button data-act="decks">Card decks</button><button data-act="achievements">Achievements ' + M.Ach.count(profile) + '/' + D.ACHIEVEMENTS.length + '</button><button data-act="help">How to play</button>' +
+    h += '<nav class="tlinks"><button data-act="shelf">Bottle shelf</button><button data-act="decks">Card decks</button><button data-act="cursors">Mouse cursors</button><button data-act="achievements">Achievements ' + M.Ach.count(profile) + '/' + D.ACHIEVEMENTS.length + '</button><button data-act="help">How to play</button>' +
       '<button data-act="sound">Sound ' + (profile.settings.sound ? 'on' : 'off') + '</button>' +
-      '<button data-act="music">Music ' + (profile.settings.music !== false ? 'on' : 'off') + '</button></nav>';
+      '<button data-act="music">Music ' + (profile.settings.music !== false ? 'on' : 'off') + '</button>' +
+      '<button data-act="ambience">Bar noise ' + (profile.settings.ambience !== false ? 'on' : 'off') + '</button></nav>';
     h += '<div class="foot">' + countBottles(profile) + ' of 49 bottles · ' + countSevens(profile) + ' of 7 Sevens of Hearts' + (profile.campaignWon ? ' · THE BOTTLE is yours' : '') + (profile.hangover ? ' · Hangover ' + profile.hangover + ' unlocked' : '') + '</div></div></div>';
     UI.screen(h);
   };
@@ -347,23 +484,27 @@
     D.HANGOVERS.forEach(function (hg, k) {
       var open = k <= top;
       h += '<div class="boon' + (open ? '' : ' locked') + '"' + (open ? ' data-act="new-h" data-h="' + k + '"' : ' aria-disabled="true"') + '>' +
-        '<div class="emoji">' + (k ? '🤕' + k : '💧') + '</div><div class="nm">' + (open ? esc(hg.name) : '? ? ?') + '</div>' +
+        '<div class="emoji">' + (k ? ico('🤕') + k : ico('💧')) + '</div><div class="nm">' + (open ? esc(hg.name) : '? ? ?') + '</div>' +
         '<div class="tx">' + (open ? esc(hg.text) : 'Beat the journey on Hangover ' + (k - 1) + ' to unlock.') + '</div></div>';
     });
     h += '</div><div class="rowbtns" style="justify-content:center;margin-top:1em"><button class="btn ghost" data-act="title">Back</button></div></div></div>';
     UI.screen(h);
   };
 
-  UI.story = function (lines, act, label) {
-    var h = '<div class="center veil"><div class="story">';
-    lines.forEach(function (l, i) { h += '<p style="animation-delay:' + (0.3 + i * 1.1) + 's">' + esc(l) + '</p>'; });
-    h += '<p style="animation-delay:' + (0.5 + lines.length * 1.1) + 's"><button class="btn big" data-act="' + act + '">' + esc(label) + '</button></p></div></div>';
+  /* The opening, page i. A click anywhere turns the page. */
+  UI.intro = function (i) {
+    var pages = D.STORY.intro, p = pages[i], last = i === pages.length - 1, next = last ? 'data-act="intro-done"' : 'data-act="intro" data-i="' + (i + 1) + '"', at = 0.2;
+    var h = '<div class="center intro" ' + next + '><div class="story">';
+    if (p.art) { h += '<div class="art">' + img(p.art === 'hero' ? (M.Voxels ? 'me:0' : 'player:0') : p.art) + '</div>'; at = 0.7; }
+    p.lines.forEach(function (l, n) { h += '<p style="animation-delay:' + (at + n * 1.3) + 's">' + esc(l) + '</p>'; });
+    h += '</div><div class="rowbtns"><button class="btn big" ' + next + '>' + (last ? 'Push open the doors' : 'Next') + '</button>' + (last ? '' : '<button class="btn ghost" data-act="intro-done">Skip</button>') + '</div></div>';
     UI.screen(h);
+    document.querySelector('.intro .btn.big').focus();
   };
 
   function statline(run) {
     var h = '<span class="cash">' + money(run.cash) + '</span><span>' + drunkWord(run.drunk, E.drunkLimit(run)) + ' ' + run.drunk + '/' + E.drunkLimit(run) + '</span><span>';
-    run.trinkets.forEach(function (t) { h += '<span data-tip="<b>' + esc(D.TRINKETS[t.id].name) + '</b><br>' + esc(D.TRINKETS[t.id].text) + '" style="font-size:1.4em">' + D.TRINKETS[t.id].icon + '</span> '; });
+    run.trinkets.forEach(function (t) { h += '<span data-tip="<b>' + esc(D.TRINKETS[t.id].name) + '</b><br>' + esc(D.TRINKETS[t.id].text) + '" style="font-size:1.4em">' + ico(D.TRINKETS[t.id].icon) + '</span> '; });
     return h + '</span>';
   }
 
@@ -407,15 +548,15 @@
         var cls = 'stop2' + (done ? ' done' : '') + (front ? ' front' : '') + (here ? ' here' : '') + (boss ? ' boss' : '') + (playable ? '' : ' locked');
         h += '<button class="' + cls + '" style="left:' + STOPS[k][0] + '%;top:' + STOPS[k][1] + '%"' + (playable ? ' data-act="map-stop" data-b="' + b + '"' : ' disabled') +
           ' data-tip="<b>' + esc(bar.name) + '</b><br>' + esc(bar.dealer) + (playable ? '' : '<br><i>Not yet</i>') + '">' +
-          (front ? '<img class="token" src="' + UI.url('player:' + lv) + '" alt="">' : '') +
-          '<span class="medal">' + (playable ? w.icons[k] : '🔒') + '<span class="no">' + b + '</span></span>' +
+          (front ? '<img class="token" src="' + UI.url(M.Voxels ? 'me:' + lv + ':' + JSON.stringify(look) : 'player:' + lv) + '" alt="">' : '') +
+          '<span class="medal">' + ico(playable ? w.icons[k] : '🔒') + '<span class="no">' + b + '</span></span>' +
           '<span class="lbl">' + esc(bar.name) + '</span>' +
           (done ? '<img class="mini" src="' + UI.url(bottleKey(profile, w.id, b)) + '" alt="">' : '') + '</button>';
       });
       h += '</div>' + stopCard(run, info, profile);
     }
     h += '<div class="rowbtns"><div class="statline grow">' + statline(run) + '</div>' +
-      '<button class="btn ghost small" data-act="shelf">Shelf</button><button class="btn ghost small" data-act="decks">Decks</button><button class="btn ghost small" data-act="achievements">Achievements</button><button class="btn ghost small" data-act="help">Rules</button><button class="btn ghost small" data-act="title">Menu</button>' +
+      '' + (M.Room ? '<button class="btn ghost small" data-act="player">Clothes</button><button class="btn ghost small" data-act="ladies">Sevens</button>' : '') + '<button class="btn ghost small" data-act="shelf">Shelf</button><button class="btn ghost small" data-act="decks">Decks</button><button class="btn ghost small" data-act="cursors">Cursors</button><button class="btn ghost small" data-act="achievements">Achievements</button><button class="btn ghost small" data-act="help">Rules</button><button class="btn ghost small" data-act="title">Menu</button>' +
       '<button class="btn big" data-act="enter">' + (info.firstClear === false ? 'Play it again' : 'Walk in') + '</button></div></div></div>';
     UI.screen(h);
   };
@@ -426,24 +567,24 @@
     h += '<h2>Trinkets · pockets ' + run.trinkets.length + '/' + E.pockets(run) + '</h2><div class="shopgrid">';
     sh.trinkets.forEach(function (t, i) {
       var d = D.TRINKETS[t.id];
-      h += '<div class="item' + (t.sold ? ' sold' : '') + '"><div class="top"><span class="ico">' + d.icon + '</span><span class="nm">' + esc(d.name) + '</span></div><div class="tx">' + esc(d.text) + '</div>' +
+      h += '<div class="item' + (t.sold ? ' sold' : '') + '"><div class="top"><span class="ico">' + ico(d.icon) + '</span><span class="nm">' + esc(d.name) + '</span></div><div class="tx">' + esc(d.text) + '</div>' +
         '<div class="buy"><span class="cost">' + money(t.cost) + '</span><button class="btn small" data-act="buy-trinket" data-i="' + i + '"' + (t.sold || run.cash < t.cost ? ' disabled' : '') + '>' + (t.sold ? 'Sold' : 'Buy') + '</button></div></div>';
     });
     h += '</div><h2>A regular’s tip · level up a hand</h2><div class="shopgrid">';
     sh.tips.forEach(function (t, i) {
       var hd = D.HANDS[t.cat], lv = run.levels[t.cat];
-      h += '<div class="item' + (t.sold ? ' sold' : '') + '"><div class="top"><span class="ico">💡</span><span class="nm">' + esc(hd.name) + ' <span class="lv">Lv.' + lv + ' → ' + (lv + 1) + '</span></span></div>' +
+      h += '<div class="item' + (t.sold ? ' sold' : '') + '"><div class="top"><span class="ico">' + ico('💡') + '</span><span class="nm">' + esc(hd.name) + ' <span class="lv">Lv.' + lv + ' → ' + (lv + 1) + '</span></span></div>' +
         '<div class="tx">Pays ' + (hd.base + hd.inc * (lv - 1)) + ' → <b>' + (hd.base + hd.inc * lv) + '</b> pot.</div>' +
         '<div class="buy"><span class="cost">' + money(t.cost) + '</span><button class="btn small" data-act="buy-tip" data-i="' + i + '"' + (t.sold || run.cash < t.cost ? ' disabled' : '') + '>' + (t.sold ? 'Learned' : 'Learn') + '</button></div></div>';
     });
     var cf = sh.coffee;
-    h += '<div class="item' + (cf.sold ? ' sold' : '') + '"><div class="top"><span class="ico">☕</span><span class="nm">Black Coffee</span></div><div class="tx">Sober up completely. You are at ' + run.drunk + '/' + E.drunkLimit(run) + '.</div>' +
+    h += '<div class="item' + (cf.sold ? ' sold' : '') + '"><div class="top"><span class="ico">' + ico('☕') + '</span><span class="nm">Black Coffee</span></div><div class="tx">Sober up completely. You are at ' + run.drunk + '/' + E.drunkLimit(run) + '.</div>' +
       '<div class="buy"><span class="cost">' + money(cf.cost) + '</span><button class="btn small" data-act="buy-coffee"' + (cf.sold || run.cash < cf.cost || run.drunk <= 0 ? ' disabled' : '') + '>' + (cf.sold ? 'Drunk' : 'Drink') + '</button></div></div>';
     h += '</div><h2>Your pockets</h2><div class="pockets">';
     if (!run.trinkets.length) h += '<span class="sub">Empty. Buy a trinket above.</span>';
     run.trinkets.forEach(function (t, i) {
       var d = D.TRINKETS[t.id];
-      h += '<div class="own" data-tip="<b>' + esc(d.name) + '</b><br>' + esc(d.text) + '"><span class="emoji">' + d.icon + '</span>' + esc(d.name) + '<button class="btn ghost small" data-act="sell" data-i="' + i + '">Sell ' + money(E.sellValue(t)) + '</button></div>';
+      h += '<div class="own" data-tip="<b>' + esc(d.name) + '</b><br>' + esc(d.text) + '"><span class="emoji">' + ico(d.icon) + '</span>' + esc(d.name) + '<button class="btn ghost small" data-act="sell" data-i="' + i + '">Sell ' + money(E.sellValue(t)) + '</button></div>';
     });
     h += '</div><h2>Hand levels</h2><div class="levels">';
     D.HANDS.forEach(function (hd, c) { h += '<div>' + esc(hd.name) + ' <b>Lv.' + run.levels[c] + '</b> · ' + (hd.base + hd.inc * (run.levels[c] - 1)) + '</div>'; });
@@ -467,17 +608,26 @@
         '<p class="sub">' + (out.newBottle ? 'A new bottle for the shelf.' : (out.fill > out.bestBefore ? 'A fuller bottle than the one on your shelf!' : 'Your shelf already holds one this full.')) +
         (out.ltd ? ' Cleared in a single hand.' : ' Faster clears and bigger wins pour fuller bottles; one hand pours a limited edition.') + '</p>';
     }
+    if (S.chipTrick && out.newBottle && /-7$/.test(out.bottleKey)) h += '<p><b>New chip trick: ' + TRICKS[parseInt(out.bottleKey, 10)].name + '</b><br>' + esc(out.info.dealer) + ' taught you this one. Click your chips to show it off.</p>';
     h += rewardLines(out.rewards) + '<div class="rowbtns" style="justify-content:center"><button class="btn big" data-act="after-win">Continue</button></div></div></div>';
     UI.screen(h);
   };
 
-  UI.lose = function (out, run, prevName) {
+  /* Chip tricks: you know the shuffle; each world's boss teaches one more. Knowing one = owning that boss's bottle. */
+  var TRICKS = [
+    { key: 'shuffle', name: 'The Shuffle' }, { key: 'waterfall', name: 'The Waterfall' }, { key: 'steps', name: 'Temple Steps' }, { key: 'hover', name: 'Zero Gravity' },
+    { key: 'bats', name: 'Bat Swarm' }, { key: 'wave', name: 'The Tide' }, { key: 'coins', name: 'Coins for the Ferryman' }, { key: 'halo', name: 'Halo of Olympus' }
+  ];
+  UI.tricks = function (profile) { return TRICKS.filter(function (t, w) { return !w || (profile.bottles && profile.bottles[w + '-7']); }); };
+
+  UI.lose = function (out, run) {
     var info = out.info, pass = out.reason === 'passout';
     var h = '<div class="center veil"><div class="sheet narrow result"><div class="panel-kicker">' + esc(info.name) + '</div><h1>' + (pass ? 'Passed out' : 'Last call') + '</h1>' +
       '<p class="sub">' + (pass ? 'One drink too many. ' : 'Out of hands, short of the mark. The house throws you out. ') + esc(info.world.passout) + '</p>';
     if (info.mode === 'endless') h += '<p>The endless night ends at <b>bar ' + info.endlessN + '</b>.</p>';
-    else h += '<p>You wake up at <b>' + esc(prevName) + '</b> with <b>' + money(run.cash) + '</b> in your pocket and a clear head. Win your way back.</p>';
-    h += '<div class="rowbtns" style="justify-content:center"><button class="btn big" data-act="after-lose">' + (info.mode === 'endless' ? 'Back to the menu' : 'Get up') + '</button></div></div></div>';
+    else h += '<p>You sober up outside with <b>' + money(run.cash) + '</b> in your pocket. The doors of <b>' + esc(info.name) + '</b> are still open.</p>';
+    h += '<p class="dicky-quote"><b>Dicky:</b> \u201c' + esc(D.dickyLine({ over: out.reason || 'hands' })) + '\u201d</p>';
+    h += '<div class="rowbtns" style="justify-content:center">' + (info.mode === 'endless' ? '<button class="btn big" data-act="after-lose">Back to the menu</button>' : '<button class="btn ghost" data-act="after-lose">To the map</button><button class="btn big" data-act="enter">Try again</button>') + '</div></div></div>';
     UI.screen(h);
   };
 
@@ -486,12 +636,12 @@
     var h = '<div class="center veil"><div class="sheet result"><div class="panel-kicker">' + esc(info.dealer) + ' is beaten</div><h1>Your wish</h1>' +
       '<div style="display:flex;gap:2em;align-items:center;justify-content:center;flex-wrap:wrap">' + img('seven:' + sid + ':1:0', 'newseven') +
       '<div style="text-align:left;max-width:26em"><p><b>' + esc(sv.name) + '</b> ' + (out.newSeven ? 'is yours.' : 'smiles at you again.') + '</p><p><b>' + esc(sv.power) + ':</b> ' + esc(sv.text) + ' <span class="sub">Play her from the right edge of the table.</span></p>' +
-      (out.newSeven ? '<p>\ud83c\udccf <b>' + esc(info.world.name) + ' deck</b> is unlocked. <span class="sub">This world\u2019s cards now carry its own faces. Change them under Card decks.</span></p>' : '') +
+      (out.newSeven ? '<p>\ud83c\udccf <b>' + esc(info.world.name) + ' deck</b> is unlocked. <span class="sub">' + (M.Pixel ? 'You can now change its colours and pictures' : 'This world\u2019s cards now carry its own faces. Change them') + ' under Card decks.</span></p>' : '') +
       '<p>' + img('bottle:' + k[0] + ':' + k[1] + ':1:' + (out.fill || 1).toFixed(2) + ':' + (out.ltd ? 1 : 0), '') .replace('<img ', '<img style="height:3.4em;vertical-align:middle" ') + ' <b>' + esc(out.bottleName) + '</b> joins the shelf.</p>' +
       rewardLines(out.rewards) + '</div></div><p class="sub" style="max-width:44em;margin:0.8em auto">' + esc(info.world.wish) + '</p><h2>Choose what the wish leaves behind</h2><div class="boons">';
     boons.forEach(function (id) {
       var b = D.BOONS[id];
-      h += '<div class="boon" data-act="boon" data-id="' + id + '"><div class="emoji">' + b.icon + '</div><div class="nm">' + esc(b.name) + '</div><div class="tx">' + esc(b.text) + '</div></div>';
+      h += '<div class="boon" data-act="boon" data-id="' + id + '"><div class="emoji">' + ico(b.icon) + '</div><div class="nm">' + esc(b.name) + '</div><div class="tx">' + esc(b.text) + '</div></div>';
     });
     h += '</div></div></div>';
     UI.screen(h);
@@ -522,8 +672,8 @@
   UI.shelf = function (profile, backAct) {
     var ltdN = Object.keys(profile.bottles || {}).filter(function (k) { return profile.bottles[k] && profile.bottles[k].ltd; }).length;
     var h = '<div class="center veil"><div class="sheet"><div class="statline" style="justify-content:space-between"><div><div class="panel-kicker">' + countBottles(profile) + ' of 49 bottles · ' + ltdN + ' limited editions</div><h1>The bottle shelf</h1></div>' +
-      '<button class="btn ghost" data-act="' + backAct + '">Back</button></div><h2>The Sevens of Hearts</h2><div class="sevensrow">';
-    D.SEVEN_ORDER.forEach(function (id) {
+      '<button class="btn ghost" data-act="' + backAct + '">Back</button></div>' + (M.Room ? '' : '<h2>The Sevens of Hearts</h2>') + '<div class="sevensrow">';
+    if (!M.Room) D.SEVEN_ORDER.forEach(function (id) {
       var s = (profile.sevens && profile.sevens[id]) || { owned: false, xp: 0 }, d = D.SEVENS[id], lv = E.sevenLevel(s.xp || 0);
       h += '<div class="sv"' + (s.owned ? ' data-tip="<b>' + esc(d.power) + '</b><br>' + esc(d.text) + '<br><i>Played ' + (s.xp || 0) + ' times</i>"' : '') + '>' + img('seven:' + id + ':' + lv + ':' + (s.owned ? 0 : 1)) +
         (s.owned ? '<b>' + esc(d.name.replace('The ', '').replace(' Seven', '')) + '</b>Level ' + lv : 'World ' + d.world + ' boss') + '</div>';
@@ -544,18 +694,45 @@
     UI.screen(h);
   };
 
+  /* The ladies' portraits, each with what she can do. */
+  UI.ladies = function (profile, backAct) {
+    var h = '<div class="center veil"><div class="sheet"><div class="statline" style="justify-content:space-between"><div><div class="panel-kicker">' + countSevens(profile) + ' of 7 won</div><h1>The Sevens of Hearts</h1></div><button class="btn ghost" data-act="' + backAct + '">Back</button></div><div class="ladies">';
+    D.SEVEN_ORDER.forEach(function (id) {
+      var s = (profile.sevens && profile.sevens[id]) || {}, d = D.SEVENS[id];
+      h += '<div class="lady' + (s.owned ? ' got' : '') + '">' + img('seven:' + id + ':1:' + (s.owned ? 0 : 1)) + '<div>' + (s.owned ? '<b>' + esc(d.name) + '</b><span class="lv">Level ' + E.sevenLevel(s.xp || 0) + ' · played ' + (s.xp || 0) + ' times</span><p><b>' + esc(d.power) + '.</b> ' + esc(d.text) + '</p>' :
+        '<b>? ? ?</b><p>Beat ' + esc(D.WORLDS[d.world - 1].bars[6].dealer) + ', the boss of ' + esc(D.WORLDS[d.world - 1].name) + ', to win this portrait and its power.</p>') + '</div></div>';
+    });
+    UI.screen(h + '</div></div></div>');
+  };
+
+  /* Try on, buy and wear. `cash` = what the journey can spend, or a text saying why nothing can be bought now. */
+  UI.player = function (profile, slot, cash, backAct) {
+    var Wd = M.Wardrobe, on = Wd.look(profile), run = profile.run && !profile.run.over ? profile.run : null, h = '<div class="closet"><div class="sheet"><div class="statline" style="justify-content:space-between"><div><div class="panel-kicker">The player</div><h1>Your clothes</h1></div><button class="btn" data-act="' + backAct + '">Done</button></div>' +
+      '<p class="sub">' + (typeof cash === 'number' ? 'Your journey has <b class="cost">' + money(cash) + '</b> to spend. ' : esc(cash) + ' ') + 'Clothes are for looks: they never change the rules.</p><div class="slots">';
+    Wd.SLOTS.forEach(function (s) { h += '<button class="btn small' + (s[0] === slot ? '' : ' ghost') + '" data-act="player" data-slot="' + s[0] + '" aria-pressed="' + (s[0] === slot) + '">' + s[1] + '</button>'; });
+    h += '</div><div class="wears">';
+    Object.keys(Wd.ITEMS[slot]).forEach(function (id) {
+      var it = Wd.ITEMS[slot][id], has = Wd.has(profile, slot, id), worn = on[slot] === id, can = has ? !worn : !!it.cost && typeof cash === 'number' && cash >= it.cost;
+      h += '<button class="wear' + (worn ? ' on' : '') + (has ? '' : ' no') + '" data-act="' + (has ? 'wear' : 'buy-wear') + '" data-slot="' + slot + '" data-id="' + id + '"' + (can ? '' : ' disabled') + '>' + (id === 'none' && slot === 'hat' ? '<span class="nopic">–</span>' : img('wear:' + slot + ':' + id)) +
+        '<b>' + esc(it.name) + '</b><small>' + (worn ? 'Wearing' : has ? 'Put on' : it.world ? 'Beat ' + esc(D.WORLDS[it.world - 1].bars[6].dealer) : 'Buy ' + money(it.cost)) + '</small></button>';
+    });
+    h += '</div>';
+    if (run) h += '<h2>In your pockets this journey</h2><div class="pockets">' + (run.trinkets.map(function (t) { var d = D.TRINKETS[t.id]; return '<div class="own" data-tip="<b>' + esc(d.name) + '</b><br>' + esc(d.text) + '"><span class="emoji">' + ico(d.icon) + '</span>' + esc(d.name) + '</div>'; }).join('') || '<span class="sub">Empty. Trinkets with powers are sold between bars.</span>') + '</div>';
+    UI.screen(h + '</div></div>');
+  };
+
   UI.achievements = function (profile, backAct) {
     var Ach = M.Ach, n = Ach.count(profile), need = D.BIG_BET.unlockAt, groups = {}, order = [];
     D.ACHIEVEMENTS.forEach(function (a) { if (!groups[a.group]) { groups[a.group] = []; order.push(a.group); } groups[a.group].push(a); });
     var h = '<div class="center veil"><div class="sheet"><div class="statline" style="justify-content:space-between"><div><div class="panel-kicker">' + n + ' of ' + D.ACHIEVEMENTS.length + ' earned</div><h1>Achievements</h1></div>' +
       '<button class="btn ghost" data-act="' + backAct + '">Back</button></div>' +
-      '<div class="ability' + (n >= need ? ' on' : '') + '"><span class="ico">🎲</span><div><b>The Big Bet</b> ' + (n >= need ? '<span class="ltd">UNLOCKED</span>' : '<span class="sub">unlocks at ' + need + ' achievements (' + n + '/' + need + ')</span>') +
+      '<div class="ability' + (n >= need ? ' on' : '') + '"><span class="ico">' + ico('🎲') + '</span><div><b>The Big Bet</b> ' + (n >= need ? '<span class="ltd">UNLOCKED</span>' : '<span class="sub">unlocks at ' + need + ' achievements (' + n + '/' + need + ')</span>') +
       '<br><small>Before the flop, keep one pair and throw the other four cards away. Your proof triples, but a loss costs half your chips. Once per bar.</small></div></div>';
     order.forEach(function (g) {
       h += '<h2>' + esc(g) + '</h2><div class="achgrid">';
       groups[g].forEach(function (a) {
         var got = !!(profile.ach && profile.ach[a.id]);
-        h += '<div class="ach' + (got ? ' got' : '') + '"><span class="ico">' + (got ? a.icon : '🔒') + '</span><span><b>' + esc(a.name) + '</b><small>' + esc(a.text) + '</small></span></div>';
+        h += '<div class="ach' + (got ? ' got' : '') + '"><span class="ico">' + ico(got ? a.icon : '🔒') + '</span><span><b>' + esc(a.name) + '</b><small>' + esc(a.text) + '</small></span></div>';
       });
       h += '</div>';
     });
@@ -566,23 +743,23 @@
   UI.help = function (backAct) {
     var h = '<div class="center veil"><div class="sheet help"><div class="statline" style="justify-content:space-between"><h1>How to play</h1><button class="btn" data-act="' + backAct + '">Got it</button></div>' +
       '<div class="cols"><div><h2>One hand</h2><ol>' +
-      '<li><b>Order</b> a drink if you dare, then deal.</li>' +
+      '<li><b>Order</b> a drink from the menu if you dare, then deal.</li>' +
       '<li>You get <b>6 cards in 3 pairs</b>. Click two cards to swap them until you like your pairs.</li>' +
       '<li><b>Flop</b> (3 cards on the table): throw one pair away.</li>' +
       '<li><b>Turn</b> (4th card): throw a second pair away.</li>' +
-      '<li><b>River</b> (5th card): your last pair plus the table plays the dealer’s hand. Best five-card poker hand wins.</li></ol>' +
+      '<li><b>River</b> (5th card): your last pair plus the table plays the dealer’s hand' + (S.setStake ? ': click your green cards' : '') + '. Best five-card poker hand wins.</li></ol>' +
       '<h2>Scoring</h2><p>Win and you score <b>Pot × Proof</b>.</p><ul>' +
       '<li><b>Pot</b> = your hand type + your two cards + your <b>muck</b> (every card you threw away adds its value, so painful discards pay).</li>' +
       '<li><b>Proof</b> starts at 1. Drinks multiply it; trinkets add to it.</li>' +
       '<li>Reach the bar’s chip target before you run out of hands.</li></ul>' +
-      '<h2>Drinks</h2><p>Every drink multiplies your score and takes something from your eyes: suits, ranks, whole cards. Each one also makes you drunker. Past the mark on the meter, the next drink might put you on the floor. Playing a hand sober brings the meter down.</p>' +
-      '<h2>Dicky</h2><p>Your goldfish and only friend. You carry him to every world, and he sits on the table beside your hand in whatever that world gives him to swim in. He cheers your wins, sulks at your losses and worries when you drink too much.</p></div>' +
+      '<h2>Betting</h2><p>Before the deal you can bet chips you have already won in this bar: ' + (S.setStake ? 'pull the slider next to Deal and they move to the middle of the table.' : 'use the bet tab on the right.') + ' Win the hand and you gain that many more; lose and they are gone; on a push you keep them.</p>' + (S.shuffleDeck ? '<h2>The deck</h2><p>Click the deck before the deal and the dealer shuffles it for you.</p>' : '') + '<h2>Drinks</h2><p>Order a drink, then click the glass to drink it. You pay, and it counts, only once you drink. Every drink multiplies your score and takes something from your eyes: suits, ranks, whole cards. Each one also makes you drunker. Past the mark on the meter, the next drink might put you on the floor. Playing a hand sober brings the meter down.</p>' +
+      '<h2>Dicky</h2><p>Your goldfish and only friend. You carry him to every world, and he sits on the table beside your hand in whatever that world gives him to swim in. He calls himself your financial advisor, so he sits by your chips. He cheers your wins, worries when you drink too much, and has something to say about every loss.</p></div>' +
       '<div><h2>Hand values (level 1)</h2><div class="ranks">';
     for (var c = 9; c >= 0; c--) h += '<span>' + D.HANDS[c].name + '</span><span>' + D.HANDS[c].base + '</span>';
     h += '</div><h2>The road</h2><ul><li>7 worlds, 7 bars each. Every bar you beat gives you its <b>bottle</b> and cash.</li>' +
       '<li>Each world has its own <b>pressure</b> that punishes slow, safe play, and each dealer has a trick.</li>' +
       '<li>Beat a world’s boss to win its <b>Seven of Hearts</b> (a power you play from the right edge) and make a <b>wish</b>.</li>' +
-      '<li>Lose a bar and you wake up one bar back with half your cash. Your discards lie <b>face-down</b>: remember what you threw away.</li>' +
+      '<li>Lose a bar and you can try it again at once, with half your cash. Your discards lie <b>face-down</b>: remember what you threw away.</li>' +
       '<li>At the river you may go <b>All in</b> once per bar: double proof, but a loss costs half your chips.</li>' +
       '<li>From world 2 on, a <b>clock</b> limits how long you may take to pair your cards. It gets shorter every world.</li>' +
       '<li>Earn ' + D.BIG_BET.unlockAt + ' <b>achievements</b> to unlock <b>The Big Bet</b>: one pair, four cards mucked before the flop, triple proof.</li>' +
@@ -597,8 +774,11 @@
       '<button class="btn ghost" data-act="help">How to play</button>' +
       '<button class="btn ghost" data-act="achievements">Achievements</button>' +
       '<button class="btn ghost" data-act="decks">Card decks</button>' +
+      '<button class="btn ghost" data-act="cursors">Mouse cursors</button>' +
+      (M.Room ? '<button class="btn ghost" data-act="player">Your clothes</button>' : '') +
       '<button class="btn ghost" data-act="sound">Sound: ' + (profile.settings.sound ? 'on' : 'off') + '</button>' +
       '<button class="btn ghost" data-act="music">Music: ' + (profile.settings.music !== false ? 'on' : 'off') + '</button>' +
+      '<button class="btn ghost" data-act="ambience">Bar noise: ' + (profile.settings.ambience !== false ? 'on' : 'off') + '</button>' +
       '<button class="btn ghost" data-act="quit">Leave the bar</button>' +
       '<p class="sub" style="max-width:26em">Leaving takes you back to the menu. This bar starts over when you return.</p></div></div>');
   };
@@ -612,17 +792,17 @@
     for (i = 1; i <= 7; i++) h += '<button class="wtab' + (i === w ? ' on' : '') + (A.deckUnlocked(i) ? '' : ' locked') + '" data-act="deck-world" data-w="' + i + '" aria-label="' + esc(D.WORLDS[i - 1].name) + (A.deckUnlocked(i) ? '' : ' (locked)') + '" data-tip="<b>' + esc(D.WORLDS[i - 1].name) + '</b>' + (A.deckUnlocked(i) ? '' : '<br>Complete this world to unlock its deck') + '">' + img('medal:' + i + ':0') + '<span>' + esc(D.WORLDS[i - 1].name) + '</span></button>';
     h += '</div><div class="deckrow"><div class="deckprev" aria-label="Preview">';
     ['F:14:0', 'F:13:1', 'F:12:2', 'F:11:3', 'F:7:1', 'B'].forEach(function (k) {
-      h += '<img src="' + A.cardCanvas(k, w).toDataURL() + '" alt="" draggable="false">';
+      h += '<img src="' + (M.Pixel || A).cardCanvas(k, w).toDataURL() + '" alt="" draggable="false">';
     });
     if (!open) {
       h += '</div><div class="deckform"><p class="deck-locked">\ud83d\udd12 <b>Locked.</b> Beat ' + esc(D.WORLDS[w - 1].bars[6].dealer) + ' to complete ' + esc(D.WORLDS[w - 1].name) +
-        ' and unlock its own deck: its characters on the Jack, Queen, King and Ace, its colours and its lettering. Until then this world plays with the classic deck.</p>' +
+        (M.Pixel ? '. Then you can change this deck\u2019s colours and pictures, or use your own.</p>' : ' and unlock its own deck: its characters on the Jack, Queen, King and Ace, its colours and its lettering. Until then this world plays with the classic deck.</p>') +
         '<div class="rowbtns"><button type="button" class="btn" data-act="back">Done</button></div></div></div></div></div>';
       UI.screen(h);
       return;
     }
     h += '</div><form class="deckform" id="deck-form" onsubmit="return false">';
-    h += '<label class="drow"><span>Font</span><select data-field="font">' + A.DECK_FONTS.map(function (f) {
+    if (!M.Pixel) h += '<label class="drow"><span>Font</span><select data-field="font">' + A.DECK_FONTS.map(function (f) {
       return '<option value="' + f.id + '"' + (f.id === dk.font ? ' selected' : '') + ' style="font-family:' + esc(f.stack) + '">' + esc(f.name) + '</option>';
     }).join('') + '</select></label>';
     h += '<fieldset><legend>Colours</legend>';
@@ -666,6 +846,24 @@
     form.querySelectorAll('[data-act="deck-upload"]').forEach(function (b) {
       b.addEventListener('click', function (ev) { ev.stopPropagation(); file.dataset.rank = b.dataset.rank; file.value = ''; file.click(); });
     });
+  };
+
+  /* ---------------- the mouse cursor editor: one cursor per world ---------------- */
+  UI.cursors = function (profile, w) {
+    var C = M.Cursors, cf = C.config(profile.cursors, w), i, world = D.WORLDS[w - 1];
+    function pic(c) { return C.canvas(c, 3).toDataURL(); }
+    var h = '<div class="center veil"><div class="sheet deckedit"><div class="panel-kicker">Mouse cursors</div><h1>' + esc(world.name) + '</h1><div class="wtabs">';
+    for (i = 1; i <= 7; i++) h += '<button class="wtab' + (i === w ? ' on' : '') + '" data-act="cursor-world" data-w="' + i + '">' + img('medal:' + i + ':0') + '<span>' + esc(D.WORLDS[i - 1].name) + '</span></button>';
+    h += '</div><div class="deckrow"><div class="curprev">' + (C.SHAPES[cf.shape].art ? '<img src="' + pic(cf) + '" alt="">' : '') + '<span>' + esc(C.SHAPES[cf.shape].name) + '</span></div><form class="deckform" id="cursor-form" onsubmit="return false"><fieldset><legend>Shape</legend><div class="curshapes">';
+    Object.keys(C.SHAPES).forEach(function (id) {
+      h += '<button type="button" class="curshape' + (id === cf.shape ? ' on' : '') + '" aria-pressed="' + (id === cf.shape) + '" data-act="cursor-set" data-field="shape" data-value="' + id + '">' +
+        (C.SHAPES[id].art ? '<img src="' + pic({ shape: id, color: cf.color }) + '" alt="">' : '<span class="none">\u2197</span>') + esc(C.SHAPES[id].name) + '</button>';
+    });
+    h += '</div></fieldset><label class="drow"><span>Colour</span><input type="color" data-field="color" value="' + cf.color + '"></label>' +
+      '<label class="drow"><span>Size</span><select data-field="size">' + Object.keys(C.SIZES).map(function (s) { return '<option value="' + s + '"' + (s === cf.size ? ' selected' : '') + '>' + (s === 'large' ? 'Large' : 'Normal') + '</option>'; }).join('') + '</select></label>' +
+      '<div class="rowbtns"><button type="button" class="btn ghost" data-act="cursor-reset">Reset to the world\u2019s cursor</button><button type="button" class="btn" data-act="back">Done</button></div></form></div></div></div>';
+    UI.screen(h);
+    $('cursor-form').addEventListener('change', function (ev) { var f = ev.target.dataset.field; if (f) onAct('cursor-set', { field: f, value: ev.target.value }); });
   };
 
   UI.rankPicker = function (title) {

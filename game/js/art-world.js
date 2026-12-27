@@ -740,6 +740,7 @@
   ];
   /* The collectible for bar (worldId, barNo). got=false draws a dark silhouette. fill = THE BOTTLE's level. */
   /* fill (0..1) is how full you brought it home; ltd marks a limited edition (cleared in one hand). */
+  A.SHELF = SHELF;
   A.bottleCanvas = function (worldId, barNo, got, fill, ltd) {
     var W = 96, H = 128, c = canvas(W, H), ctx = c.getContext('2d');
     var s = SHELF[worldId], shape = s.shapes[barNo - 1], color = s.colors[barNo - 1];

@@ -50,7 +50,7 @@ Discarded pairs go to the **muck**. They lie **face-down**, so you have to remem
 
 | Mode | Consequence |
 | --- | --- |
-| Campaign | Cash is halved (you keep at least $8) and you sober up fully. If the bar was your furthest point, you are pushed back one bar on the map. |
+| Campaign | Cash is halved (you keep at least $8) and you sober up fully. You stay at the same bar and can try it again at once. |
 | Endless | The run is over. |
 
 ---
@@ -372,20 +372,20 @@ Some bars show the gimmick under a themed name, given in brackets.
 | 3 Klondike Gold-Rush Camp | Frostbite Annie | Frostbite | Klondike Hooch |
 | 4 Chicago Speakeasy | Fingers Malone | Raid risk | Bathtub Gin |
 | 5 Havana Casino | Don Rafael | Smoke screen ("Cigar smoke") | Havana Gold Rum |
-| 6 Monte Carlo Grand Salon | The Baron | Dress code | Monaco Brut |
-| 7 **BOSS** Las Vegas | The Iron-Hand Sheriff | **Iron Hand:** every pair you discard costs you $3. | The Sheriff's Reserve |
+| 6 Monte Carlo Grand Salon | Baron Lucien | Dress code | Monaco Brut |
+| 7 **BOSS** Las Vegas | Sheriff Cole Iron-Hand | **Iron Hand:** every pair you discard costs you $3. | The Sheriff's Reserve |
 
 **World 2: The Aztec Empire** (Tenochtitlan at dusk)
 
 | Bar | Dealer | Gimmick | Bottle won |
 | --- | --- | --- | --- |
 | 1 Tlaxcala Frontier Cantina | Old Coyotl | A straight game | Frontier Pulque Jar |
-| 2 Cholula, City of the Great Pyramid | The Pyramid Keeper | Stingy house | Pyramid Honey Wine |
-| 3 Xochimilco Canal Gardens | The Canoe Dealer | Crosscurrent | Floating Garden Cup |
-| 4 Texcoco Lakeside Court | The Poet-King's Steward | Marked deck | Lakeside Cacao Gourd |
-| 5 Tlatelolco Grand Market | The Pochteca Trader | Dress code ("Market prices") | Market Chili Brew |
-| 6 Teotihuacan, City of the Gods | Ghost of the Old City | Dark turn | Vessel of the Old Gods |
-| 7 **BOSS** Tenochtitlan Great Temple | High Priest of the Smoking Mirror | **Divine Tax:** at the flop he demands your highest card. Pay $3 to keep it, or give it up. | The High Priest's Chalice |
+| 2 Cholula, City of the Great Pyramid | Ixtli the Pyramid Keeper | Stingy house | Pyramid Honey Wine |
+| 3 Xochimilco Canal Gardens | Citlali of the Canoes | Crosscurrent | Floating Garden Cup |
+| 4 Texcoco Lakeside Court | Yaotl, the Poet-King's Steward | Marked deck | Lakeside Cacao Gourd |
+| 5 Tlatelolco Grand Market | Tochtli the Trader | Dress code ("Market prices") | Market Chili Brew |
+| 6 Teotihuacan, City of the Gods | Xoco, Ghost of the Old City | Dark turn | Vessel of the Old Gods |
+| 7 **BOSS** Tenochtitlan Great Temple | High Priest Tezcan | **Divine Tax:** at the flop he demands your highest card. Pay $3 to keep it, or give it up. | The High Priest's Chalice |
 
 **World 3: Area 51** (beneath the Nevada desert)
 
@@ -394,21 +394,21 @@ Some bars show the gimmick under a themed name, given in brackets.
 | 1 Extraterrestrial Highway Motel Bar | Trucker Earl | A straight game | Motel Mini-Bar Whiskey |
 | 2 Checkpoint Canteen | Sergeant Briggs | Sticky fingers ("Confiscation") | Mess-Hall Moonshine |
 | 3 Hangar 18 | Dr. Voss | Smoke screen ("Classified flop") | Hangar 18 Coolant |
-| 4 The Lab Lounge | Lab Tech No. 7 | Short deck ("Irradiated deck") | Specimen Jar No. 7 |
-| 5 The Cryo Vault | The Thawed Man | Frostbite ("Cryo-lock") | Cryo-Vodka |
+| 4 The Lab Lounge | Nina, Lab Tech No. 7 | Short deck ("Irradiated deck") | Specimen Jar No. 7 |
+| 5 The Cryo Vault | Walt the Thawed Man | Frostbite ("Cryo-lock") | Cryo-Vodka |
 | 6 The Saucer Deck | Co-pilot Zzyx | Alien Interference | Saucer Fuel Flask |
-| 7 **BOSS** Sub-Level 7 | The Visitor | **Telepathy:** while you are sober, he reads your mind and redraws his worst card when he is losing. Drinking scrambles him. | The Visitor's Vial |
+| 7 **BOSS** Sub-Level 7 | Oolu the Visitor | **Telepathy:** while you are sober, he reads your mind and redraws his worst card when he is losing. Drinking scrambles him. | Oolu the Visitor's Vial |
 
 **World 4: The Count's Castle** (Transylvania, midnight)
 
 | Bar | Dealer | Gimmick | Bottle won |
 | --- | --- | --- | --- |
 | 1 The Village Inn | Innkeeper Bogdan | A straight game | Village Plum Brandy |
-| 2 Mountain-Pass Tavern | The Coachman | Early closing | Coachman's Flask |
-| 3 The Castle Gatehouse | The Gatekeeper | Dark turn | Gatehouse Red |
-| 4 The Servants' Hall | The Butler | Watered-down drinks | Cellar Port |
-| 5 The Brides' Parlor | The Three Brides | Jealousy | Bridal Vintage |
-| 6 The Crypt | The Gravedigger | Stingy house | Crypt-Aged Brandy |
+| 2 Mountain-Pass Tavern | Costin the Coachman | Early closing | Coachman's Flask |
+| 3 The Castle Gatehouse | Grigore the Gatekeeper | Dark turn | Gatehouse Red |
+| 4 The Servants' Hall | Anton the Butler | Watered-down drinks | Cellar Port |
+| 5 The Brides' Parlor | Ilona, Vera and Mirela | Jealousy | Bridal Vintage |
+| 6 The Crypt | Radu the Gravedigger | Stingy house | Crypt-Aged Brandy |
 | 7 **BOSS** The Count's Great Hall | Count Dracula | **The Drain:** at the flop and the turn he takes your highest card and gives you his lowest. | The Count's Private Stock |
 
 **World 5: Atlantis** (seven fathoms down)
@@ -416,23 +416,23 @@ Some bars show the gimmick under a themed name, given in brackets.
 | Bar | Dealer | Gimmick | Bottle won |
 | --- | --- | --- | --- |
 | 1 Harbor Reef Shanty | Old Barnacle | A straight game | Reef Shanty Rum |
-| 2 Kelp-Forest Tavern | The Kelp Witch | Smoke screen ("Murky water") | Kelp Liqueur |
-| 3 The Pearl Market | The Pearl Merchant | Dress code ("Pearl prices") | Pearl Wine |
-| 4 The Shipwreck Den | The Drowned Captain | Undertow | Shipwreck Brandy |
-| 5 The Trench Bar | The Anglerfish | Dark turn ("Lights out") | Trench Black Ale |
-| 6 The Palace Antechamber | The Triton Guard | Royal Decree | Palace Amphora |
+| 2 Kelp-Forest Tavern | Morwen the Kelp Witch | Smoke screen ("Murky water") | Kelp Liqueur |
+| 3 The Pearl Market | Nerio the Pearl Merchant | Dress code ("Pearl prices") | Pearl Wine |
+| 4 The Shipwreck Den | Drowned Captain Marlow | Undertow | Shipwreck Brandy |
+| 5 The Trench Bar | Lumen the Anglerfish | Dark turn ("Lights out") | Trench Black Ale |
+| 6 The Palace Antechamber | Thalos the Triton Guard | Royal Decree | Palace Amphora |
 | 7 **BOSS** The Throne Dome | The Kraken | **Eight Arms:** holds 4 separate pairs and plays the best one. | The Kraken's Ink |
 
 **World 6: The Underworld** (the far bank of the Styx)
 
 | Bar | Dealer | Gimmick | Bottle won |
 | --- | --- | --- | --- |
-| 1 The Styx Shore | A Nameless Shade | A straight game | Shoreline Ash Wine |
+| 1 The Styx Shore | Elpenor the Shade | A straight game | Shoreline Ash Wine |
 | 2 Charon's Ferry | Charon | The Ferryman's Cut | Ferryman's Flask |
-| 3 The Gates | The Keeper of Cerberus | Three Heads | Three-Headed Stout |
-| 4 Asphodel Fields Flophouse | The Forgotten Gambler | Stingy house | Asphodel Mead |
-| 5 The Elysium Lounge | The Dead Legends | Short deck ("Legends' deck") | Elysian Reserve |
-| 6 The Tartarus Pit | The Pit Boss | Sticky fingers ("The pit takes its cut") | Tartarus Firewater |
+| 3 The Gates | Menoetes, Keeper of Cerberus | Three Heads | Three-Headed Stout |
+| 4 Asphodel Fields Flophouse | Lethon the Forgotten | Stingy house | Asphodel Mead |
+| 5 The Elysium Lounge | Lucky Lou, Dead Legend | Short deck ("Legends' deck") | Elysian Reserve |
+| 6 The Tartarus Pit | Vex the Pit Boss | Sticky fingers ("The pit takes its cut") | Tartarus Firewater |
 | 7 **BOSS** Hades' Obsidian Den | Hades | **Dead Man's Hand:** at the showdown your remaining pair is swapped for the FIRST pair you discarded. | The Urn of Hades |
 
 **World 7: The House of Gods** (Olympus). Every table here is a boss.
@@ -474,7 +474,7 @@ Notes:
 - Each world is drawn as a road with 7 stops (bars), with tabs to switch between the worlds you have reached.
 - You can **walk into the next unbeaten bar**, or **replay any bar you've beaten**.
 - A replay pays half cash and doesn't move you forward, but it can earn a fuller bottle.
-- If you lose your furthest bar, you are pushed back one stop.
+- Losing never moves you back: you stay at the bar you lost.
 
 ---
 
@@ -521,7 +521,9 @@ Reaching **10 achievements unlocks the Big Bet**.
 
 ## 17. Dicky, your goldfish
 
-Dicky is your pet goldfish and your only friend. You carry him to every world, and he sits on the table beside your hand. Each world gives him a new container:
+Dicky is your pet goldfish and your only friend. You carry him to every world, and he sits on the table beside your hand. He sits beside your chips, because he considers himself your financial advisor. After every lost hand and every lost bar he answers with sarcasm and tough love, often straight back at the dealer's gloat. He never hints at hidden cards. Every time you drink, you raise a funny toast and clink your glass on his container first.
+
+Each world gives him a new container:
 
 | World | Dicky's container |
 | --- | --- |
@@ -544,7 +546,7 @@ He has no effect on the rules yet; he is a companion.
 
 ## 18. Story beats
 
-- **Intro:** You are broke, thirsty, and the best bad gambler west of anywhere. You have one friend in the world: Dicky, a goldfish in a plastic bag. Wherever you go, he goes. Somewhere out there is THE BOTTLE.
+- **Intro:** (eight short pages, one at a time, can be skipped) A legend, about a divine love. They say that if the cards adore you, your heart will always lose; the cards adored our hero. You are broke, thirsty, and the best bad gambler west of anywhere. You have one friend in the world: Dicky, a goldfish in a plastic bag. Wherever you go, he goes. Somewhere out there is THE BOTTLE.
 - **Moving between worlds:** after each boss, a drunken wish carries you (and Dicky) to the next world:
   - Wild West → Aztec Empire: "a drink no living man has ever tasted"
   - → Area 51: "something truly out of this world"

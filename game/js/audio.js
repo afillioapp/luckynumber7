@@ -10,7 +10,7 @@
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     try { ctx = new AC(); } catch (e) { return false; }
-    graph();
+    graph(); ears();
     return true;
   }
   /* The mixer: master <- sfx, master <- music (+ a dark echo send). Built on whatever ctx is current. */
@@ -35,7 +35,37 @@
   Au.setEnabled = function (on) {
     enabled = !!on;
     if (master) master.gain.setTargetAtTime(enabled ? 1 : 0, ctx.currentTime, 0.05);
+    hear();
   };
+  /* ---------------- what drink does to your ears ----------------
+     Everything you hear passes through here. One row per level (sober, buzzed, tipsy, drunk, hammered):
+     [bass boost dB, highest pitch let through, pitch wobble, echo, ringing] */
+  var EARS = [[0, 20000, 0, 0, 0], [7, 14000, 0, 0, 0], [5, 2400, 0.0008, 0.12, 0], [5, 1050, 0.0035, 0.38, 0], [7, 520, 0.007, 0.5, 0.014]];
+  var ear = null, earLevel = 0;
+  function ears() {
+    var bend = ctx.createDelay(0.2), lfo = ctx.createOscillator(), echo = ctx.createDelay(1), ring = ctx.createOscillator();
+    ear = { bass: ctx.createBiquadFilter(), low: ctx.createBiquadFilter(), wob: ctx.createGain(), echo: ctx.createGain(), ring: ctx.createGain(), heart: ctx.createGain() };
+    ear.bass.type = 'lowshelf'; ear.bass.frequency.value = 180; ear.low.type = 'lowpass'; ear.low.frequency.value = 20000;
+    bend.delayTime.value = 0.02; echo.delayTime.value = 0.27; lfo.frequency.value = 0.7; ring.frequency.value = 5100;
+    ear.wob.gain.value = ear.echo.gain.value = ear.ring.gain.value = 0; ear.bass.gain.value = 0;
+    master.disconnect(); master.connect(ear.bass); ear.bass.connect(ear.low); ear.low.connect(bend); bend.connect(ctx.destination);
+    lfo.connect(ear.wob); ear.wob.connect(bend.delayTime); lfo.start();
+    bend.connect(echo); echo.connect(ear.echo); ear.echo.connect(echo); ear.echo.connect(ctx.destination);
+    ring.connect(ear.ring); ear.ring.connect(ctx.destination); ring.start();
+    ear.heart.gain.value = 0.5; ear.heart.connect(ctx.destination);
+    setInterval(function () {                                    // your own heartbeat, only when hammered
+      if (earLevel < 4 || !enabled || document.hidden || ctx.state !== 'running') return;
+      tone(62, ctx.currentTime, 0.16, 'sine', 0.5, ear.heart, 40); tone(54, ctx.currentTime + 0.24, 0.2, 'sine', 0.35, ear.heart, 36);
+    }, 1050);
+    hear();
+  }
+  function hear() {
+    if (!ear) return;
+    var e = EARS[earLevel], t = ctx.currentTime;
+    ear.bass.gain.setTargetAtTime(e[0], t, 0.6); ear.low.frequency.setTargetAtTime(e[1], t, 0.6); ear.wob.gain.setTargetAtTime(e[2], t, 0.6);
+    ear.echo.gain.setTargetAtTime(e[3], t, 0.6); ear.ring.gain.setTargetAtTime(enabled ? e[4] : 0, t, 0.6);
+  }
+  Au.setDrunk = function (level) { if (level !== earLevel) { earLevel = level; hear(); } };
   var musicOn = true;
   Au.setMusic = function (on) {
     musicOn = !!on;
@@ -261,6 +291,182 @@
       ctx = keep[0]; master = keep[1]; sfxGain = keep[2]; musicGain = keep[3]; delay = keep[4]; noiseBuf = keep[5];
       musicKey = keep[6]; step = keep[7]; nextTime = keep[8]; enabled = keep[9]; musicOn = keep[10];
     }
+    return off.startRendering();
+  };
+
+  /* ---------------- background noise: every bar has its own ----------------
+     A mix is 'bed bed | event event ...'. Beds run all the time; events come at random, about every `gap` seconds. */
+  var ambGain = null, ambOn = true, ambMix = '', ambTimer = null, ambBed = null, ambNext = {}, ambLoop = null, AMB_LEVEL = 0.5;
+  /* Bed layers: filtered noise [filter, frequency, Q, volume, swell speed, swell depth 0-1] or a hum ['hum', frequency, wave, volume]. */
+  var BEDS = {
+    crowd: [['bandpass', 380, 1.4, 0.2, 0.31, 0.45], ['bandpass', 760, 2.2, 0.11, 0.47, 0.7], ['bandpass', 1450, 2.5, 0.035, 0.83, 0.8]],
+    hush: [['bandpass', 340, 1.4, 0.09, 0.23, 0.5], ['bandpass', 700, 2.4, 0.04, 0.41, 0.8]],
+    wind: [['bandpass', 420, 1.6, 0.2, 0.11, 0.8], ['bandpass', 900, 3, 0.07, 0.19, 0.9]],
+    blizzard: [['bandpass', 600, 1.3, 0.2, 0.17, 0.6], ['bandpass', 1500, 3.5, 0.08, 0.23, 0.9]],
+    water: [['lowpass', 500, 0.7, 0.24, 0.21, 0.7], ['bandpass', 1300, 0.9, 0.05, 0.27, 0.85]],
+    rain: [['highpass', 3200, 0.5, 0.05, 0.13, 0.25], ['bandpass', 1100, 0.6, 0.05, 0.09, 0.3]],
+    fire: [['lowpass', 240, 0.8, 0.3, 0.7, 0.4], ['bandpass', 2400, 0.8, 0.018, 1.3, 0.8]],
+    deep: [['lowpass', 150, 1, 0.5, 0.09, 0.5], ['bandpass', 320, 2, 0.07, 0.14, 0.8]],
+    cave: [['lowpass', 190, 1, 0.34, 0.07, 0.5], ['bandpass', 520, 5, 0.05, 0.1, 0.8]],
+    machine: [['hum', 60, 'sawtooth', 0.02], ['hum', 120, 'sine', 0.05], ['bandpass', 900, 0.7, 0.03, 0.3, 0.2]],
+    saucer: [['hum', 92, 'sine', 0.07], ['hum', 93.4, 'sine', 0.07], ['hum', 277, 'triangle', 0.012]],
+    air: [['highpass', 2600, 0.5, 0.016, 0.08, 0.6], ['bandpass', 700, 1, 0.04, 0.12, 0.7]]
+  };
+  /* A sound that slides through several notes with a soft start and end. */
+  function swell(notes, t, dur, wave, vol, cut) {
+    var osc = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    osc.type = wave; f.type = 'lowpass'; f.frequency.value = cut || 2000;
+    notes.forEach(function (n, i) { if (i) osc.frequency.linearRampToValueAtTime(n, t + dur * i / (notes.length - 1)); else osc.frequency.setValueAtTime(n, t); });
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.3); g.gain.linearRampToValueAtTime(0, t + dur);
+    osc.connect(f); f.connect(g); g.connect(ambGain);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  function hush(t, dur, freq, q, vol, type) { // the same, for noise
+    var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = ambLoop; s.loop = true; f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.35); g.gain.linearRampToValueAtTime(0, t + dur);
+    s.connect(f); f.connect(g); g.connect(ambGain);
+    s.start(t, Math.random() * 4); s.stop(t + dur + 0.05);
+  }
+  function ping(f, t, dur, wave, vol, to) { tone(f, t, dur, wave, vol, ambGain, to); }
+  function tick(t, dur, f, q, vol, type) { noise(t, dur, f, q, vol, type, ambGain); }
+  function r(a, b) { return a + Math.random() * (b - a); }
+  function times(n, fn) { for (var i = 0; i < n; i++) fn(i); }
+  function pluck(notes, t, gap, wave, vol) { notes.forEach(function (n, i) { ping(n, t + i * gap, 0.6, wave, vol); }); }
+  var EVENTS = {
+    clink: [5, function (t) { var f = r(1900, 2900); ping(f, t, 0.3, 'sine', 0.06); ping(f * 1.34, t + 0.02, 0.22, 'sine', 0.04); }],
+    chips: [6, function (t) { times(3 + Math.floor(r(0, 3)), function (i) { ping(r(2500, 3300), t + i * 0.07, 0.05, 'sine', 0.05); }); }],
+    creak: [9, function (t) { swell([r(150, 190), 240, 170, 210], t, r(0.5, 0.9), 'sawtooth', 0.035, 700); }],
+    laugh: [11, function (t) { var f = r(150, 260); times(4, function (i) { swell([f * 1.15, f * 0.9], t + i * 0.17, 0.13, 'sawtooth', 0.045, 900); }); }],
+    piano: [10, function (t) { pluck([262, 330, 392, 440, 392].slice(0, 3 + Math.floor(r(0, 3))), t, 0.16, 'triangle', 0.045); }],
+    sax: [13, function (t) { var f = [196, 220, 262][Math.floor(r(0, 3))]; swell([f, f * 1.2, f * 1.12, f * 1.33, f], t, 1.7, 'sawtooth', 0.03, 1100); }],
+    horse: [16, function (t) { times(8, function (i) { tick(t + i * 0.19 + (i % 2) * 0.05, 0.05, 900, 3, 0.16); }); }],
+    coyote: [26, function (t) { swell([420, 760, 800, 700, 430], t, 2.2, 'triangle', 0.03, 1200); }],
+    wolf: [17, function (t) { swell([260, 470, 510, 500, 330], t, 3.2, 'triangle', 0.05, 1000); if (Math.random() < 0.5) swell([310, 560, 590, 420], t + 1.4, 2.6, 'triangle', 0.025, 900); }],
+    boat: [24, function (t) { [220, 277, 330].forEach(function (f) { swell([f * 0.96, f, f, f * 0.95], t, 2.4, 'square', 0.016, 700); }); }],
+    foghorn: [22, function (t) { swell([92, 88, 86], t, 2.8, 'sawtooth', 0.09, 320); }],
+    frog: [6, function (t) { times(3, function (i) { swell([110, 145, 100], t + i * 0.26, 0.16, 'square', 0.03, 600); }); }],
+    cricket: [3, function (t) { times(6, function (i) { ping(4300, t + i * 0.055, 0.03, 'sine', 0.018); }); }],
+    bird: [5, function (t) { var f = r(1900, 3200); times(2 + Math.floor(r(0, 3)), function (i) { ping(f, t + i * 0.17, 0.12, 'sine', 0.03, f * r(1.15, 1.5)); }); }],
+    parrot: [12, function (t) { times(2, function (i) { swell([900, 1500, 1100], t + i * 0.32, 0.24, 'sawtooth', 0.02, 2600); }); }],
+    owl: [14, function (t) { swell([370, 350], t, 0.3, 'sine', 0.07); swell([350, 340, 320], t + 0.5, 0.75, 'sine', 0.07); }],
+    bats: [9, function (t) { times(6, function (i) { ping(r(5200, 6800), t + i * 0.05 + r(0, 0.03), 0.03, 'sine', 0.018); tick(t + i * 0.08, 0.04, 1300, 1, 0.05); }); }],
+    gull: [11, function (t) { times(3, function (i) { swell([1150, 1500, 950], t + i * 0.33, 0.28, 'triangle', 0.028, 2600); }); }],
+    drip: [4, function (t) { ping(r(900, 1500), t, 0.12, 'sine', 0.07, r(1700, 2300)); }],
+    bubble: [3, function (t) { times(3 + Math.floor(r(0, 5)), function (i) { ping(r(260, 520), t + i * r(0.06, 0.1), 0.09, 'sine', 0.06, r(600, 1000)); }); }],
+    whale: [17, function (t) { swell([130, 210, 180, 320, 240], t, 4.2, 'sine', 0.12, 900); }],
+    chain: [12, function (t) { times(7, function (i) { tick(t + i * 0.09 + r(0, 0.03), 0.06, r(2600, 4600), 6, 0.12); }); }],
+    moan: [11, function (t) { var f = r(110, 170); swell([f, f * 1.14, f * 0.86], t, 3.2, 'sawtooth', 0.055, 480); }],
+    whisper: [8, function (t) { times(4, function (i) { hush(t + i * 0.24, 0.26, r(1900, 3600), 3, 0.07); }); }],
+    sigh: [15, function (t) { hush(t, 2.4, 800, 2.5, 0.12); }],
+    ghost: [14, function (t) { swell([520, 610, 560, 640, 480], t, 3.6, 'sine', 0.035); swell([524, 616, 552, 647, 470], t, 3.6, 'sine', 0.03); }],
+    thunder: [18, function (t) { hush(t, r(2.4, 4), 130, 0.7, 0.8, 'lowpass'); tick(t, 0.5, 300, 0.6, 0.18, 'lowpass'); }],
+    crackle: [1.6, function (t) { times(1 + Math.floor(r(0, 4)), function () { tick(t + r(0, 0.4), 0.02, r(1800, 5200), 2, r(0.05, 0.2)); }); }],
+    bell: [21, function (t) { [196, 392, 523, 784].forEach(function (f, i) { ping(f * 1.003, t, 3.4 - i * 0.6, 'sine', 0.07 / (i + 1)); }); }],
+    ship: [15, function (t) { times(2, function (i) { [880, 1320, 2217].forEach(function (f) { ping(f, t + i * 0.32, 1.0, 'sine', 0.025); }); }); }],
+    clock: [2, function (t) { tick(t, 0.02, 2600, 5, 0.12); tick(t + 1, 0.02, 2000, 5, 0.12); }],
+    slots: [6, function (t) { times(8, function (i) { ping([784, 988, 1175, 1568][i % 4], t + i * 0.075, 0.08, 'square', 0.012); }); }],
+    roulette: [10, function (t) { for (var i = 0, at = 0; i < 16; i++) { tick(t + at, 0.02, 3200, 5, 0.1); at += 0.05 + i * i * 0.0011; } }],
+    siren: [28, function (t) { swell([480, 860, 480, 860, 480], t, 5, 'triangle', 0.018, 1200); }],
+    truck: [13, function (t) { hush(t, 4.5, 170, 0.8, 0.5, 'lowpass'); hush(t + 0.8, 3, 700, 0.8, 0.05); }],
+    neon: [5, function (t) { times(3, function (i) { ping(118, t + i * r(0.09, 0.2), 0.08, 'sawtooth', 0.035); }); }],
+    radio: [9, function (t) { hush(t, 0.9, 1900, 1.2, 0.07); times(3, function (i) { ping(r(700, 1300), t + 0.2 + i * 0.15, 0.09, 'square', 0.012); }); }],
+    march: [15, function (t) { times(8, function (i) { tick(t + i * 0.42, 0.09, 260, 1.4, 0.24); }); }],
+    beep: [6, function (t) { ping(1046, t, 0.09, 'sine', 0.03); ping(1046, t + 0.2, 0.09, 'sine', 0.03); }],
+    lab: [4, function (t) { times(5, function () { ping(r(600, 2400), t + r(0, 0.7), 0.05, 'square', 0.009); }); }],
+    steam: [10, function (t) { hush(t, 1.6, 4600, 0.7, 0.09, 'highpass'); }],
+    ice: [8, function (t) { ping(r(1700, 3300), t, 0.7, 'triangle', 0.03, 700); tick(t, 0.07, 3600, 3, 0.1); }],
+    alien: [8, function (t) { swell([r(300, 500), r(800, 1300), r(350, 600), r(900, 1400)], t, 1.3, 'sine', 0.035); }],
+    clang: [11, function (t) { [310, 487, 733, 1190].forEach(function (f) { ping(f, t, 0.9, 'triangle', 0.03); }); tick(t, 0.05, 2500, 1, 0.14); }],
+    drums: [9, function (t) { [0, 0.3, 0.45, 0.9, 1.2, 1.35].forEach(function (d, i) { ping(i % 3 ? 130 : 88, t + d, 0.28, 'sine', 0.13, 60); }); }],
+    warhorn: [23, function (t) { [110, 165].forEach(function (f) { swell([f * 0.9, f, f, f * 0.96], t, 2.6, 'sawtooth', 0.045, 640); }); }],
+    flute: [12, function (t) { swell([523, 587, 523, 698, 587, 523], t, 2.4, 'sine', 0.04); }],
+    rattle: [7, function (t) { times(9, function (i) { tick(t + i * 0.05, 0.03, 6000, 1.5, 0.06, 'highpass'); }); }],
+    conch: [24, function (t) { swell([170, 233, 235, 233, 210], t, 3, 'triangle', 0.08, 700); }],
+    pages: [7, function (t) { hush(t, 0.35, 3400, 0.8, 0.09); hush(t + 0.3, 0.2, 2600, 0.8, 0.05); }],
+    organ: [19, function (t) { [147, 175, 220].forEach(function (f) { swell([f, f, f * 0.99], t, 3.6, 'square', 0.016, 800); }); }],
+    harp: [10, function (t) { pluck([392, 494, 587, 784, 988, 1175], t, 0.085, 'triangle', 0.035); }],
+    chime: [7, function (t) { pluck([1175, 1568, 1319, 1760].sort(function () { return Math.random() - 0.5; }), t, 0.21, 'sine', 0.022); }],
+    giggle: [10, function (t) { var f = r(480, 640); times(5, function (i) { swell([f * (1.25 - i * 0.05), f], t + i * 0.12, 0.09, 'triangle', 0.04, 2200); }); }],
+    choir: [16, function (t) { [262, 330, 392].forEach(function (f) { swell([f, f * 1.004, f], t, 4.4, 'triangle', 0.03, 900); }); }],
+    growl: [10, function (t) { swell([72, 95, 60, 80], t, 1.7, 'sawtooth', 0.16, 330); hush(t, 1.5, 260, 1, 0.16); }],
+    shovel: [8, function (t) { hush(t, 0.45, 2200, 0.8, 0.12); tick(t + 0.75, 0.16, 300, 1, 0.24, 'lowpass'); }],
+    oar: [5, function (t) { hush(t, 1.2, 620, 0.8, 0.22); swell([180, 145], t + 0.2, 0.4, 'sawtooth', 0.02, 500); }]
+  };
+  /* One line per bar, in the order of data.js. */
+  var AMBIENCE = [
+    ['crowd|clink piano horse creak laugh', 'water crowd|boat frog piano clink', 'blizzard fire|crackle wolf creak clink', 'crowd rain|sax siren clink laugh', 'crowd|parrot drums clink chips', 'hush|roulette chips clink piano', 'crowd|slots roulette chips laugh'],
+    ['hush fire|cricket crackle clink flute', 'wind|drums bird rattle', 'water|oar bird frog flute', 'water hush|flute bird drip', 'crowd|rattle parrot drums clink', 'wind cave|ghost flute whisper', 'fire crowd|drums conch crackle rattle'],
+    ['wind machine|truck neon cricket coyote', 'wind|march radio beep', 'machine air|clang radio beep', 'machine|lab bubble steam beep', 'air blizzard|ice steam beep', 'saucer|alien lab', 'saucer cave|alien whisper beep steam'],
+    ['hush fire|crackle clink creak wolf', 'wind rain|wolf creak horse thunder', 'wind|chain owl bats creak', 'hush|clock creak clink bell', 'fire|giggle whisper chime clock', 'cave|shovel drip bats moan', 'cave wind|organ thunder bats wolf'],
+    ['water wind|gull creak ship clink', 'deep water|bubble whale', 'deep crowd|bubble chips chime', 'deep|creak ship bubble moan', 'deep|growl bubble whale', 'deep hush|conch bubble harp', 'deep|growl whale creak bubble'],
+    ['water wind|whisper moan sigh', 'water cave|oar drip moan', 'cave fire|growl chain crackle', 'wind|sigh whisper cricket', 'hush air|harp ghost clink', 'fire deep|crackle chain moan clang', 'fire cave|bell crackle growl choir'],
+    ['air wind|bird chime clink', 'crowd air|laugh clink flute drums', 'air water|bird giggle harp', 'wind fire|warhorn march clang drums', 'air|bird harp cricket', 'air|pages owl clock', 'wind air|thunder choir harp']
+  ];
+  function ambienceFor(world, bar) { return (AMBIENCE[world - 1] || AMBIENCE[0])[bar - 1] || AMBIENCE[world - 1][0]; }
+
+  function ambSetup() {
+    ambGain = ctx.createGain(); ambGain.gain.value = ambOn ? AMB_LEVEL : 0; ambGain.connect(master);
+    ambLoop = ctx.createBuffer(1, ctx.sampleRate * 5, ctx.sampleRate);          // long enough that nobody hears it repeat
+    var d = ambLoop.getChannelData(0), i;
+    for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function startBed(mix, t) {
+    var out = ctx.createGain(), nodes = [];
+    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + 1.8); out.connect(ambGain);
+    function run(n, at) { n.start(t, at || 0); nodes.push(n); }
+    mix.split('|')[0].split(' ').forEach(function (name) {
+      BEDS[name].forEach(function (l) {
+        var g = ctx.createGain(), o, f, lfo, depth;
+        g.connect(out);
+        if (l[0] === 'hum') { o = ctx.createOscillator(); o.type = l[2]; o.frequency.value = l[1]; g.gain.value = l[3]; o.connect(g); o.start(t); nodes.push(o); return; }
+        o = ctx.createBufferSource(); o.buffer = ambLoop; o.loop = true;
+        f = ctx.createBiquadFilter(); f.type = l[0]; f.frequency.value = l[1]; f.Q.value = l[2];
+        g.gain.value = l[3] * (1 - l[5] / 2);
+        lfo = ctx.createOscillator(); lfo.frequency.value = l[4] * r(0.85, 1.15); depth = ctx.createGain(); depth.gain.value = l[3] * l[5] / 2;
+        lfo.connect(depth); depth.connect(g.gain); lfo.start(t); nodes.push(lfo);
+        o.connect(f); f.connect(g); run(o, Math.random() * 4);
+      });
+    });
+    return { mix: mix, out: out, nodes: nodes };
+  }
+  function ambEvents(mix, from, until) {
+    mix.split('|')[1].split(' ').forEach(function (name) {
+      var ev = EVENTS[name];
+      if (ambNext[name] === undefined) ambNext[name] = from + r(0.2, 1) * ev[0];
+      while (ambNext[name] < until) { ev[1](Math.max(ambNext[name], from)); ambNext[name] += ev[0] * r(0.6, 1.5); }
+    });
+  }
+  function ambRun() {
+    if (!ctx || ctx.state !== 'running') return;
+    if (!ambGain) ambSetup();
+    var t = ctx.currentTime, old = ambBed, want = ambOn && enabled ? ambMix : '';
+    if ((old ? old.mix : '') !== want) {
+      if (old) { old.out.gain.cancelScheduledValues(t); old.out.gain.setTargetAtTime(0, t, 0.4); old.nodes.forEach(function (n) { n.stop(t + 2.5); }); }
+      ambBed = want ? startBed(want, t + 0.05) : null;
+      ambNext = {};
+    }
+    if (want && !document.hidden) {
+      for (var k in ambNext) if (ambNext[k] < t - 1) delete ambNext[k];         // back from a hidden tab: no pile-up of missed sounds
+      ambEvents(want, t + 0.05, t + 0.6);
+    }
+  }
+  Au.ambience = function (world, bar) {
+    ambMix = ambienceFor(world, bar);
+    if (!ambTimer) ambTimer = setInterval(ambRun, 300);
+  };
+  Au.setAmbience = function (on) {
+    ambOn = !!on;
+    if (ambGain) ambGain.gain.setTargetAtTime(ambOn ? AMB_LEVEL : 0, ctx.currentTime, 0.2);
+  };
+  /* Render a bar's background noise offline (for checking levels). Resolves to an AudioBuffer. */
+  Au.renderAmbience = function (world, bar, seconds) {
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, mix = ambienceFor(world, bar);
+    var keep = [ctx, master, sfxGain, musicGain, delay, noiseBuf, enabled, ambGain, ambLoop, ambNext, ambOn];
+    var off = ctx = new OAC(1, Math.ceil(22050 * seconds), 22050);
+    enabled = ambOn = true; ambNext = {};
+    try { graph(); ambSetup(); startBed(mix, 0); ambEvents(mix, 0.05, seconds); }
+    finally { ctx = keep[0]; master = keep[1]; sfxGain = keep[2]; musicGain = keep[3]; delay = keep[4]; noiseBuf = keep[5]; enabled = keep[6]; ambGain = keep[7]; ambLoop = keep[8]; ambNext = keep[9]; ambOn = keep[10]; }
     return off.startRendering();
   };
 })(window);

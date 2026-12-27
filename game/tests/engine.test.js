@@ -404,12 +404,14 @@ t('hangovers stack their rules and beating the campaign unlocks the next one', f
   assert.strictEqual(out.hangoverUnlocked, undefined);
 });
 
-t('losing a bar sends you one bar back with half your cash, never below $8', function () {
+t('losing a bar keeps you at that bar with half your cash, never below $8', function () {
   let run = runAt(2, 4, 30);
   let bar = new E.Bar(run, {}, P.makeRng(5));
   bar.over = 'lost'; bar.overReason = 'lastcall';
   bar.finish({});
-  assert.strictEqual(run.bar, 3);
+  assert.strictEqual(run.bar, 4);
+  assert.strictEqual(run.reachB, 4);
+  assert.strictEqual(run.stage, 'map');
   assert.strictEqual(run.cash, 15);
   run = runAt(2, 1, 3);
   bar = new E.Bar(run, {}, P.makeRng(5));
@@ -680,7 +682,7 @@ t('fuzz: random play through every campaign bar never breaks the rules', functio
       const before = { w: run.world, b: run.bar };
       const out = bar.finish({});
       assert.ok(run.cash >= 0);
-      if (!out.won) assert.ok(run.bar === Math.max(1, before.b - 1) && run.reachB === run.bar);
+      if (!out.won) assert.ok(run.bar === before.b && run.reachB === before.b);
       bars++;
     }
   }
@@ -828,6 +830,55 @@ t('Crosscurrent, Interference and Undertow change cards mid-hand', function () {
   bar = barWith(5, 4, 'undertow');
   bar.startHand(); bar.deal(); bar.flop(); bar.discard(0);
   assert.ok(has(bar.advance(), 'replace', 'undertow'));
+});
+
+t('a bet pays even money: won, lost, or returned on a push; never more than your chips', function () {
+  const seen = {};
+  for (let seed = 1; seed < 400 && !(seen.win && seen.lose && seen.tie); seed++) {
+    const bar = new E.Bar(runAt(1, 1), {}, P.makeRng(seed));
+    bar.chips = 40;
+    bar.startHand();
+    bar.placeBet(999); assert.strictEqual(bar.hand.bet, 40);
+    bar.placeBet(-5); assert.strictEqual(bar.hand.bet, 0);
+    bar.placeBet(30);
+    bar.deal();
+    assert.ok(!bar.placeBet(10).ok, 'no betting after the deal');
+    bar.flop(); bar.discard(0); bar.advance(); bar.discard(1); bar.advance();
+    const r = bar.showdown().events.filter(function (e) { return e.t === 'showdown'; })[0].result;
+    assert.strictEqual(r.betWon, { win: 30, lose: -30, tie: 0 }[r.outcome]);
+    assert.strictEqual(bar.chips, 40 + r.gained + r.betWon);
+    seen[r.outcome] = true;
+  }
+  assert.ok(seen.win && seen.lose && seen.tie);
+});
+
+t('clothes: starters are free, boss pieces are won, the rest is bought once with journey cash', function () {
+  const Wd = require('../js/wardrobe.js');
+  const p = { sevens: {}, wardrobe: {}, wears: {} }, run = { cash: 10, over: false };
+  assert.deepStrictEqual(Wd.look(p), { hat: 'bowler', jacket: 'coat', face: 'none', boots: 'brown' });
+  assert.ok(!Wd.wear(p, 'hat', 'top') && !Wd.wear(p, 'hat', 'constructor') && !Wd.wear(p, 'hat', 'sheriff'));
+  assert.ok(!Wd.buy(p, null, 'hat', 'cap').ok && !Wd.buy(p, run, 'hat', 'top').ok && !Wd.buy(p, run, 'hat', 'sheriff').ok);
+  assert.strictEqual(run.cash, 10);
+  assert.ok(Wd.buy(p, run, 'hat', 'cap').ok);
+  assert.strictEqual(run.cash, 5); assert.strictEqual(Wd.look(p).hat, 'cap');
+  assert.ok(!Wd.buy(p, run, 'hat', 'cap').ok); assert.strictEqual(run.cash, 5);
+  p.sevens[D.SEVEN_ORDER[0]] = { owned: true };
+  assert.ok(Wd.wear(p, 'jacket', 'sheriff'));
+  p.wears.boots = 'nonsense';
+  assert.strictEqual(Wd.look(p).boots, 'brown');
+  Object.keys(Wd.ITEMS).forEach(function (s) { Object.keys(Wd.ITEMS[s]).forEach(function (id) { const on = Object.assign(Wd.look({}), { [s]: id }); assert.ok(Wd.figure(on, 4).length > 20); }); });
+});
+
+t('Dicky answers every loss, and every gloat has its own comeback', () => {
+  D.QUIPS.win.forEach(q => assert.ok(D.DICKY.back[q], q));
+  const seen = new Set();
+  for (let i = 0; i < 400; i++) {
+    const t = D.dickyLine(i % 5 ? { dealer: D.QUIPS.win[i % 6], bet: i % 2 * 30, high: i % 3 === 0, drunk: i % 7 === 0 } : { over: i % 2 ? 'passout' : 'hands' });
+    assert.ok(t && t.length <= 92 && !/[{}]|undefined/.test(t), t); seen.add(t);
+  }
+  assert.ok(seen.size > 25);
+  let last = null;
+  for (let i = 0; i < 200; i++) { const q = D.toastLine(Object.keys(D.DRINKS)[i % Object.keys(D.DRINKS).length]); assert.ok(q && q !== last); last = q; }
 });
 
 console.log('engine.test.js: ' + n + ' tests passed');
