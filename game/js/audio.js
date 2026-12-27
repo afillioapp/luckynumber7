@@ -117,6 +117,12 @@
     magic: function (t) { for (var i = 0; i < 7; i++) tone(700 + i * 210, t + i * 0.045, 0.3, 'sine', 0.13); },
     thunder: function (t) { noise(t, 1.3, 140, 0.4, 1.0, 'lowpass'); noise(t, 0.12, 3000, 0.5, 0.6); },
     boss: function (t) { [55, 82.4, 110].forEach(function (f) { tone(f, t, 1.4, 'sawtooth', 0.14); }); },
+    arm2: function (t) { for (var i = 0; i < 7; i++) noise(t + i * 0.07, 0.03, 700 + i * 90, 6, 0.35); tone(180, t + 0.1, 0.5, 'triangle', 0.08); },
+    arm3: function (t) { for (var i = 0; i < 8; i++) tone(260 + i * 110, t + i * 0.06, 0.08, 'square', 0.05); tone(1320, t + 0.5, 0.35, 'sine', 0.09); },
+    arm4: function (t) { noise(t, 0.35, 5200, 8, 0.45); tone(2350, t + 0.04, 0.6, 'triangle', 0.07); tone(3520, t + 0.05, 0.45, 'sine', 0.05); },
+    arm5: function (t) { noise(t, 0.4, 900, 1, 0.4); tone(523, t + 0.12, 0.7, 'triangle', 0.09); tone(784, t + 0.13, 0.7, 'sine', 0.06); },
+    arm6: function (t) { noise(t, 0.5, 500, 2, 0.5); noise(t + 0.3, 0.25, 4200, 8, 0.3); tone(98, t, 0.8, 'sawtooth', 0.07); },
+    arm7: function (t) { for (var i = 0; i < 9; i++) noise(t + i * 0.05 + (i % 3) * 0.013, 0.03, 3000 + (i % 4) * 900, 2, 0.45); noise(t + 0.35, 0.7, 140, 0.8, 0.8); },
     cock: function (t) { noise(t, 0.05, 2600, 3, 0.6); tone(420, t, 0.05, 'square', 0.12); noise(t + 0.16, 0.07, 1500, 3, 0.8); tone(210, t + 0.16, 0.08, 'square', 0.16); },
     pet: function (t) { for (var i = 0; i < 4; i++) tone(330 + i * 70 + Math.random() * 60, t + i * 0.075, 0.09, 'sine', 0.13, null, 620 + i * 90); },      // happy bubbles
     lastcall: function (t) { [0, 0.28, 0.56].forEach(function (d) { tone(1180, t + d, 0.9, 'sine', 0.2); tone(2950, t + d, 0.35, 'sine', 0.07); }); },      // the barman rings the brass bell

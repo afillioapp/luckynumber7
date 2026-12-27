@@ -8,7 +8,7 @@ My Lucky Card is a single-player poker roguelike. You play an unnamed time trave
 
 Each hand you are dealt 6 cards in 3 pairs. You throw one pair away at the flop and another at the turn, then show down with the last pair against the dealer, Texas Hold'em style. Your score is **Pot × Proof**. Drinks raise Proof a lot, but they blind, scramble or sabotage your cards and push you toward passing out.
 
-Between bars you spend cash on trinkets (passive perks) and hand upgrades. Every dealer has a gimmick that twists the rules, and every world has a pressure that gets worse the longer you stay. Each world ends with a boss. Beating a boss wins a Seven of Hearts (an active power) and a wish (a permanent boon). Beating Zeus wins THE BOTTLE. After that there is an endless mode.
+Between bars you spend your winnings on trinkets (passive perks) and hand upgrades. Every dealer has a gimmick that twists the rules, and every world has a pressure that gets worse the longer you stay. Each world ends with a boss. Beating a boss wins a Seven of Hearts (an active power) and a wish (a permanent boon). Beating Zeus wins THE BOTTLE. After that there is an endless mode.
 
 Systems added on top of the core game:
 - A map for choosing and replaying bars.
@@ -50,7 +50,7 @@ Discarded pairs go to the **muck**. They lie **face-down**, so you have to remem
 
 | Mode | Consequence |
 | --- | --- |
-| Campaign | Cash is halved (you keep at least $8) and you sober up fully. You stay at the same bar and can try it again at once. |
+| Campaign | You lose the chips on the table. Your pocket is safe, unless you passed out: then half of it is gone. You sober up fully. You stay at the same bar and can try it again at once. |
 | Endless | The run is over. |
 
 ---
@@ -96,14 +96,26 @@ All hands start at level 1. You level them up by buying "tips" in the shop, or w
 
 ## 3. Money, drunkenness and passing out
 
-### Cash
+### Money
 
-- **Start:** $12 in the campaign, $20 in endless.
-- **Clearing a bar pays:**
-  - 8 + 4 × (world − 1), plus 8 more at a boss. A replayed bar pays half.
-  - +$1 per unused hand ($2 with Dancing Boots).
-  - +$3 if you drank no alcohol in that bar.
-- **Broke:** if you can't pay a charge (bar tab, toll, Charon's Toll), your cash drops to $0 and that hand's Proof is halved.
+One money: a coin is a chip. Small things are priced in the world's **small change** (`UNIT` in `data.js`):
+
+| World | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Coin | dollar | cacao bean | credit | florin | pearl | obol | drachma |
+| Small change | 10 | 25 | 45 | 60 | 70 | 90 | 120 |
+
+In this document, "units" means that many small changes. For example, 3 units is $30 in the Wild West and 75 cacao beans in the Aztec Empire.
+
+- **Start:** 12 units ($120) in the campaign, 20 units ($200) in endless.
+- **Buying chips:** before the first deal you buy at least 5% of the bottle's price, and at most 25% of it in one bar.
+- **Winning a bar:** when your chips reach the bottle's price, the price comes off and the rest goes in your pocket, plus:
+  - 1 unit per unused hand (2 with Dancing Boots).
+  - 8 units if you drank no alcohol in that bar.
+  - The boss's purse on a first clear: 8 units of the *next* world's money (Zeus: 4 units). In endless, 8 units.
+- **Loan:** if you cannot buy the smallest stack and two units more, the barkeeper fills your pocket to 24 units. The debt is paid back from your next winnings.
+- **The safe in the room:** keeps money you have won, outlives the journey, and nothing can touch it. A loan or the starting money cannot be put in. You can take out until your pocket holds 30 units.
+- **Broke:** if you can't pay a charge (bar tab, toll, Charon's Toll), your pocket drops to 0 and that hand's Proof is halved.
 
 ### Drunkenness
 
@@ -114,16 +126,16 @@ All hands start at level 1. You level them up by buying "tips" in the shop, or w
   - −2 after any hand where you drank no alcohol.
   - −1 extra per hand with the Canteen.
   - −3 when you clear a bar.
-  - The shop's coffee ($2) makes you fully sober.
+  - The shop's coffee (2 units) makes you fully sober.
 - Your portrait on the HUD looks visibly drunker as the meter rises, and Dicky's mood follows it: calm, dancing, giddy, in tears, belly up.
 
 ### Drink rules
 
 - Up to 2 drinks per hand.
 - Legendary drinks (tier 4) can be ordered once per bar.
-- **Drink price:** a base price by tier (water $1, tier 1 $3, tier 2 $5, tier 3 $9, legendary $8), plus (world − 1).
+- **Drink price:** in units: water 1, tier 1 3, tier 2 5, tier 3 9, legendary 8. You cannot order a drink that leaves you too poor to buy chips.
   - Doubled at "Dress code" bars.
-  - −$2 per Silver Tongue wish, never below $1.
+  - −2 units per Silver Tongue wish, never below 1 unit.
   - Hip Flask makes your first drink in each bar free.
 
 ---
@@ -145,70 +157,70 @@ Exception: Dionysus' Unmixed Wine is ×7 and +5 drunk.
 
 | Drink | Price | Mult | Drunk | Effect |
 | --- | --- | --- | --- | --- |
-| Glass of Water | $1 | none | −3 | Sobers you up. |
+| Glass of Water | 1 unit | none | −3 | Sobers you up. |
 
 ### World 1: The Wild West
 
 | Drink | Tier | Price | Mult | Drunk | Effect |
 | --- | --- | --- | --- | --- | --- |
-| Beer | 1 | $3 | ×1.5 | +2 | Suits are hidden; you only see red or black. |
-| Bourbon | 2 | $5 | ×3 | +3 | Ranks are hidden; you only see suits. |
-| Flaming Tequila Shot | 3 | $9 | ×6 | +4 | 2 of your 6 cards are dealt face-down. |
-| Snake Oil | 4 | $8 | ×2–×10 | +3 | Mystery multiplier, revealed at showdown. Odds: ×2 30%, ×3 25%, ×4 18%, ×6 12%, ×8 9%, ×10 6%. |
+| Beer | 1 | 3 units | ×1.5 | +2 | Suits are hidden; you only see red or black. |
+| Bourbon | 2 | 5 units | ×3 | +3 | Ranks are hidden; you only see suits. |
+| Flaming Tequila Shot | 3 | 9 units | ×6 | +4 | 2 of your 6 cards are dealt face-down. |
+| Snake Oil | 4 | 8 units | ×2–×10 | +3 | Mystery multiplier, revealed at showdown. Odds: ×2 30%, ×3 25%, ×4 18%, ×6 12%, ×8 9%, ×10 6%. |
 
 ### World 2: The Aztec Empire
 
 | Drink | Tier | Price | Mult | Drunk | Effect |
 | --- | --- | --- | --- | --- | --- |
-| Pulque | 1 | $4 | ×1.5 | +2 | Suits are hidden; colours only. |
-| Xocolatl | 2 | $6 | ×3 | +3 | Your ranks blur the moment the flop lands, so memorise them. |
-| Teonanácatl Brew | 3 | $10 | ×6 | +4 | 2 of your 6 cards are hidden. |
-| Blood of Quetzalcoatl | 4 | $9 | ×2 | +3 | Sacrifice one of your cards and summon a card of any rank you name. |
+| Pulque | 1 | 3 units | ×1.5 | +2 | Suits are hidden; colours only. |
+| Xocolatl | 2 | 5 units | ×3 | +3 | Your ranks blur the moment the flop lands, so memorise them. |
+| Teonanácatl Brew | 3 | 9 units | ×6 | +4 | 2 of your 6 cards are hidden. |
+| Blood of Quetzalcoatl | 4 | 8 units | ×2 | +3 | Sacrifice one of your cards and summon a card of any rank you name. |
 
 ### World 3: Area 51
 
 | Drink | Tier | Price | Mult | Drunk | Effect |
 | --- | --- | --- | --- | --- | --- |
-| Rocket Fuel | 1 | $5 | ×1.5 | +2 | Your suit symbols are scrambled. |
-| Little Green Shot | 2 | $7 | ×3 | +3 | One random card is beamed away until the river. |
-| Antimatter Martini | 3 | $11 | ×6 | +4 | 2 cards are hidden, and one card drifts between your pairs each street. |
-| Roswell '47 Reserve | 4 | $10 | ×2 | +3 | You see the dealer's hand until the turn. |
+| Rocket Fuel | 1 | 3 units | ×1.5 | +2 | Your suit symbols are scrambled. |
+| Little Green Shot | 2 | 5 units | ×3 | +3 | One random card is beamed away until the river. |
+| Antimatter Martini | 3 | 9 units | ×6 | +4 | 2 cards are hidden, and one card drifts between your pairs each street. |
+| Roswell '47 Reserve | 4 | 8 units | ×2 | +3 | You see the dealer's hand until the turn. |
 
 ### World 4: The Count's Castle
 
 | Drink | Tier | Price | Mult | Drunk | Effect |
 | --- | --- | --- | --- | --- | --- |
-| Țuică | 1 | $6 | ×1.5 | +2 | Suits are hidden; colours only. |
-| Mulled Blood-Wine | 2 | $8 | ×3 | +3 | One of your cards is an illusion and shows the wrong card. |
-| Nosferatu Absinthe | 3 | $12 | ×6 | +4 | All your cards turn face-down when the flop lands. |
-| Vampire's Kiss | 4 | $11 | ×2 | +3 | Swap your lowest card for the dealer's highest. |
+| Țuică | 1 | 3 units | ×1.5 | +2 | Suits are hidden; colours only. |
+| Mulled Blood-Wine | 2 | 5 units | ×3 | +3 | One of your cards is an illusion and shows the wrong card. |
+| Nosferatu Absinthe | 3 | 9 units | ×6 | +4 | All your cards turn face-down when the flop lands. |
+| Vampire's Kiss | 4 | 8 units | ×2 | +3 | Swap your lowest card for the dealer's highest. |
 
 ### World 5: Atlantis
 
 | Drink | Tier | Price | Mult | Drunk | Effect |
 | --- | --- | --- | --- | --- | --- |
-| Kelp Grog | 1 | $7 | ×1.5 | +2 | The flop's ranks stay blurred until the turn. |
-| Siren's Mead | 2 | $9 | ×3 | +3 | Each street, one card drifts between your pairs. |
-| Abyssal Rum | 3 | $13 | ×6 | +4 | Your whole hand starts face-down; cards are revealed only as you discard them. |
-| Poseidon's Trident | 4 | $12 | ×2 | +3 | Redraw the entire flop once this hand. |
+| Kelp Grog | 1 | 3 units | ×1.5 | +2 | The flop's ranks stay blurred until the turn. |
+| Siren's Mead | 2 | 5 units | ×3 | +3 | Each street, one card drifts between your pairs. |
+| Abyssal Rum | 3 | 9 units | ×6 | +4 | Your whole hand starts face-down; cards are revealed only as you discard them. |
+| Poseidon's Trident | 4 | 8 units | ×2 | +3 | Redraw the entire flop once this hand. |
 
 ### World 6: The Underworld
 
 | Drink | Tier | Price | Mult | Drunk | Effect |
 | --- | --- | --- | --- | --- | --- |
-| Pomegranate Wine | 1 | $8 | ×1.5 | +2 | One of your cards is locked in place. |
-| Charon's Toll | 2 | $10 | ×3 | +3 | Costs $2 more at the flop, the turn and the river. |
-| Styx Shot | 3 | $14 | ×6 | +4 | At the flop, one of your pairs dies at random. |
-| Water of Lethe | 4 | $13 | ×2 | +3 | The dealer forgets: their gimmick is switched off and they play one card short. |
+| Pomegranate Wine | 1 | 3 units | ×1.5 | +2 | One of your cards is locked in place. |
+| Charon's Toll | 2 | 5 units | ×3 | +3 | Costs 2 units more at the flop, the turn and the river. |
+| Styx Shot | 3 | 9 units | ×6 | +4 | At the flop, one of your pairs dies at random. |
+| Water of Lethe | 4 | 8 units | ×2 | +3 | The dealer forgets: their gimmick is switched off and they play one card short. |
 
 ### World 7: The House of Gods
 
 | Drink | Tier | Price | Mult | Drunk | Effect |
 | --- | --- | --- | --- | --- | --- |
-| Ambrosia | 1 | $9 | ×1.5 | +2 | Every card shines gold: no suits, no colours. |
-| Nectar of the Gods | 2 | $11 | ×3 | +3 | You must announce your showdown pair before the flop, and you can't discard it. |
-| Dionysus' Unmixed Wine | 3 | $15 | ×7 | +5 | All 6 cards are hidden and shuffled; you can't rearrange them. |
-| Zeus' Own Thunder | 4 | $14 | ×2 | +3 | Destroys the dealer's best hole card at the showdown. |
+| Ambrosia | 1 | 3 units | ×1.5 | +2 | Every card shines gold: no suits, no colours. |
+| Nectar of the Gods | 2 | 5 units | ×3 | +3 | You must announce your showdown pair before the flop, and you can't discard it. |
+| Dionysus' Unmixed Wine | 3 | 9 units | ×7 | +5 | All 6 cards are hidden and shuffled; you can't rearrange them. |
+| Zeus' Own Thunder | 4 | 8 units | ×2 | +3 | Destroys the dealer's best hole card at the showdown. |
 
 ---
 
@@ -244,36 +256,36 @@ You win one Seven by beating each world's boss. Owned Sevens appear beside the t
 
 - Bought in the shop between bars and kept in your coat pockets.
 - 5 pockets to start; the Deeper Pockets wish adds up to 2 more.
-- Shop price = the listed cost + ⌊(world − 1) / 2⌋.
+- Costs and amounts of money below are in units (see Money).
 - Sell a trinket for half what you paid.
 - "Grows" trinkets get permanently stronger over the run.
 
 | Trinket | Cost | Effect |
 | --- | --- | --- |
-| Rabbit's Foot | $6 | +0.4 Proof on every hand. |
-| Four-Leaf Clover | $5 | Pair and Two Pair hands: +30 Pot. |
-| Silk Cravat | $5 | Showdown pair of the same suit: +50 Pot. |
-| Pocket Rockets | $8 | Showdown pair of the same rank: Proof ×1.5. |
-| Hip Flask | $6 | Your first drink in every bar is free. |
-| Tin Star | $5 | Ties pay full chips instead of half. They still don't count as wins. |
-| Gold Tooth | $6 | +$2 every time you win a hand. |
-| Last Rites | $6 | Every pair you throw away adds +25 Pot to your next winning hand in this bar. |
-| Iron Liver | $9 | Every drink multiplier is +0.5 stronger. |
-| Steady Hands | $8 | Drinks that hide cards hide one fewer. |
-| Pocket Watch | $9 | +1 hand in every bar. |
-| High Roller's Hat | $6 | Each J, Q or K in your showdown pair: +25 Pot. |
-| Ace Up the Sleeve | $7 | Each Ace in your showdown pair: +0.5 Proof. |
-| Gambler's Ledger | $7 | Grows: +0.1 Proof for good each time you win a hand with a drink in you. |
-| Moonshine Still | $7 | Grows: +4 Pot for good for every drink you order. |
-| Wanted Poster | $6 | Against bosses: +0.5 Proof, and boss bars pay 50% more cash. |
-| Deadwood Deed | $7 | When you clear a bar: +$1 for every $5 you hold (max +$5). |
-| Pocket Mirror | $10 | See one of the dealer's hole cards every hand. |
-| Second Wind | $11 | The first hand you lose in each bar doesn't use up a hand. |
-| Loaded Dice | $7 | Straights and Flushes: +1 Proof. |
-| Dancing Boots | $5 | Unused hands pay $2 each instead of $1. |
-| Canteen | $5 | Sober up 1 extra point after every hand. |
-| Reading Glasses | $12 | The cheapest drink on the menu has no side effect on you. |
-| Lucky Sevens | $7 | Each 7 in your showdown pair: +0.7 Proof. |
+| Rabbit's Foot | 6 units | +0.4 Proof on every hand. |
+| Four-Leaf Clover | 5 units | Pair and Two Pair hands: +30 Pot. |
+| Silk Cravat | 5 units | Showdown pair of the same suit: +50 Pot. |
+| Pocket Rockets | 8 units | Showdown pair of the same rank: Proof ×1.5. |
+| Hip Flask | 6 units | Your first drink in every bar is free. |
+| Tin Star | 5 units | Ties pay full chips instead of half. They still don't count as wins. |
+| Gold Tooth | 6 units | +2 units every time you win a hand. |
+| Last Rites | 6 units | Every pair you throw away adds +25 Pot to your next winning hand in this bar. |
+| Iron Liver | 9 units | Every drink multiplier is +0.5 stronger. |
+| Steady Hands | 8 units | Drinks that hide cards hide one fewer. |
+| Pocket Watch | 9 units | +1 hand in every bar. |
+| High Roller's Hat | 6 units | Each J, Q or K in your showdown pair: +25 Pot. |
+| Ace Up the Sleeve | 7 units | Each Ace in your showdown pair: +0.5 Proof. |
+| Gambler's Ledger | 7 units | Grows: +0.1 Proof for good each time you win a hand with a drink in you. |
+| Moonshine Still | 7 units | Grows: +4 Pot for good for every drink you order. |
+| Wanted Poster | 6 units | Against bosses: +0.5 Proof, and their purses are 50% bigger. |
+| Deadwood Deed | 7 units | When you clear a bar: +1 unit for every 5 units you hold (max +5 units). |
+| Pocket Mirror | 10 units | See one of the dealer's hole cards every hand. |
+| Second Wind | 11 units | The first hand you lose in each bar doesn't use up a hand. |
+| Loaded Dice | 7 units | Straights and Flushes: +1 Proof. |
+| Dancing Boots | 5 units | Unused hands pay 2 units each instead of 1 unit. |
+| Canteen | 5 units | Sober up 1 extra point after every hand. |
+| Reading Glasses | 12 units | The cheapest drink on the menu has no side effect on you. |
+| Lucky Sevens | 7 units | Each 7 in your showdown pair: +0.7 Proof. |
 
 ---
 
@@ -287,10 +299,10 @@ After beating each world boss (worlds 1–6), you make a wish: you pick 1 of 3 r
 | A Longer Night | +1 hand in every bar | |
 | Hollow Leg | +1 drink per hand | Max 1 |
 | Iron Stomach | Drunk limit +3 | |
-| Silver Tongue | Every drink costs $2 less | |
+| Silver Tongue | Every drink costs 2 units less | |
 | Born Lucky | +0.5 Proof on every hand | |
 | Card Shark | Every hand type gains 2 levels | |
-| Fat Purse | +$30 right now | |
+| Fat Purse | +30 units of the next world's money right now | |
 
 After Zeus you make a **final wish** that ends the story:
 
@@ -307,9 +319,9 @@ After Zeus you make a **final wish** that ends the story:
 | Item | Price | What it does |
 | --- | --- | --- |
 | Trinkets | See Trinkets | 3 random trinkets you don't already own |
-| Tips | $4 + $2 × (current level − 1) | 2 random hand-level upgrades. Pair and Two Pair come up most often; Royal Flush is rarest. |
-| Coffee | $2 | Makes you fully sober |
-| Reroll | $2, then +$1 each time | New trinkets and tips |
+| Tips | 4 + 2 × (current level − 1) units | 2 random hand-level upgrades. Pair and Two Pair come up most often; Royal Flush is rarest. |
+| Coffee | 2 units | Makes you fully sober |
+| Reroll | 2 units, then +1 unit each time | New trinkets and tips |
 | Selling | Half of what you paid | Sells one of your trinkets |
 
 Each world names its shop differently (General Store, Market Stall, Black-Market Locker and so on). In endless mode it is "The Back Room".
@@ -322,12 +334,12 @@ Each world has one pressure that applies at every bar and grows the longer you s
 
 | World | Pressure | Effect |
 | --- | --- | --- |
-| 1 Wild West | Last Call | The hands count down to closing time, with a bell on the last one. Each hand also costs cash: $1 at bars 1–3, $2 at bars 4–6, $3 at the boss. |
+| 1 Wild West | Last Call | The hands count down to closing time, with a bell on the last one. Each hand also costs money: 1 unit at bars 1–3, 2 at bars 4–6, 3 at the boss. |
 | 2 Aztec Empire | The Setting Sun | Every bar has only 4 hands instead of 5. |
 | 3 Area 51 | The Security Sweep | From hand 2, some of your cards are dealt face-down ("classified"): 1 card at hands 2–3, 2 cards from hand 4. |
-| 4 Count's Castle | Blood Debt | Every hand you lose costs cash: $1, then $2, then $3 and so on. Winning a hand resets the debt to $1. |
+| 4 Count's Castle | Blood Debt | Every hand you lose costs money: 1 unit, then 2, then 3 and so on. Winning a hand resets the debt to 1. |
 | 5 Atlantis | The Shrinking Air Dome | From hand 2 you lose cards each hand: 1 dead card at hand 2, 2 at hand 3, 3 from hand 4 on. |
-| 6 Underworld | Charon's Rising Toll | The fee doubles every hand: $1, $2, $4, $8, $16… |
+| 6 Underworld | Charon's Rising Toll | The fee doubles every hand: 1, 2, 4, 8, 16… units |
 | 7 House of Gods | THE BOTTLE | Every dealer is a god. At the last table Zeus drinks the prize: every hand you lose costs an extra hand. |
 
 ---
@@ -348,14 +360,14 @@ Each world has one pressure that applies at every bar and grows the longer you s
 | Stingy house | High Card and Pair hands pay half. |
 | Dark turn | The turn card stays face-down until the river. |
 | Short deck | No 2s, 3s, 4s or 5s in the deck. |
-| Sticky fingers | Lose $2 every time you lose a hand. |
+| Sticky fingers | Lose 2 units every time you lose a hand. |
 | Watered-down drinks | Every drink multiplier loses half its bonus (×3 becomes ×2). |
 | Early closing | One hand fewer than usual. |
 | Crosscurrent | At the flop, the lowest community card is swept away and a new one is dealt face-up. |
 | Undertow | At the turn, your lowest card is pulled away and replaced from the deck. |
-| The Ferryman's Cut | When you win a hand, lose $1 for every pair you threw away. |
+| The Ferryman's Cut | When you win a hand, lose 1 unit for every pair you threw away. |
 | Alien Interference | At the turn, one community card is replaced with a face-down card, revealed at the river. |
-| Jealousy | Win with a pair and pay $2. Two Pair $4, Three of a Kind $6, Full House or Four of a Kind $8. |
+| Jealousy | Win with a pair and pay 2 units. Two Pair 4 units, Three of a Kind 6 units, Full House or Four of a Kind 8 units. |
 | Royal Decree | Each hand a suit is named: your cards of that suit count one rank lower at the showdown. |
 | Three Heads | Each hand one suit is guarded: if one of your own cards of that suit plays in your winning five, Proof ×0.5. |
 
@@ -373,7 +385,7 @@ Some bars show the gimmick under a themed name, given in brackets.
 | 4 Chicago Speakeasy | Fingers Malone | Raid risk | Bathtub Gin |
 | 5 Havana Casino | Don Rafael | Smoke screen ("Cigar smoke") | Havana Gold Rum |
 | 6 Monte Carlo Grand Salon | Baron Lucien | Dress code | Monaco Brut |
-| 7 **BOSS** Las Vegas | Sheriff Cole Iron-Hand | **Iron Hand:** every pair you discard costs you $3. | The Sheriff's Reserve |
+| 7 **BOSS** Las Vegas | Sheriff Cole Iron-Hand | **Iron Hand:** every pair you discard costs you 3 units. | The Sheriff's Reserve |
 
 **World 2: The Aztec Empire** (Tenochtitlan at dusk)
 
@@ -385,7 +397,7 @@ Some bars show the gimmick under a themed name, given in brackets.
 | 4 Texcoco Lakeside Court | Yaotl, the Poet-King's Steward | Marked deck | Lakeside Cacao Gourd |
 | 5 Tlatelolco Grand Market | Tochtli the Trader | Dress code ("Market prices") | Market Chili Brew |
 | 6 Teotihuacan, City of the Gods | Xoco, Ghost of the Old City | Dark turn | Vessel of the Old Gods |
-| 7 **BOSS** Tenochtitlan Great Temple | High Priest Tezcan | **Divine Tax:** at the flop he demands your highest card. Pay $3 to keep it, or give it up. | The High Priest's Chalice |
+| 7 **BOSS** Tenochtitlan Great Temple | High Priest Tezcan | **Divine Tax:** at the flop he demands your highest card. Pay 3 units to keep it, or give it up. | The High Priest's Chalice |
 
 **World 3: Area 51** (beneath the Nevada desert)
 
@@ -444,7 +456,7 @@ Some bars show the gimmick under a themed name, given in brackets.
 | 3 Aphrodite's Bower | Aphrodite | **Seduction:** one of your cards defects to her hand every round. | Chalice of Roses |
 | 4 Ares' War Tent | Ares | **Bloodlust:** every street raises the pot by +30, but a lost hand costs you two hands. | Chalice of Iron |
 | 5 Apollo's Sun Court | Apollo | **Foresight:** holds 2 separate pairs and plays the better one. | Chalice of the Sun |
-| 6 Athena's Library | Athena | **Strategic Omniscience:** at the turn she names your strongest pair. Pay $3 to keep both cards, or choose one to give up. | Chalice of the Owl |
+| 6 Athena's Library | Athena | **Strategic Omniscience:** at the turn she names your strongest pair. Pay 3 units to keep both cards, or choose one to give up. | Chalice of the Owl |
 | 7 **FINAL BOSS** The Throne of Olympus | Zeus | **King of Olympus:** you get 10 hands. Every hand you lose costs an extra hand. A thunderbolt burns one of your cards at the flop. Each hand he also announces and borrows one of these boss powers at random: Sheriff, High Priest, Visitor, Dracula, Kraken or Hades. | THE BOTTLE |
 
 Dealers are cartoon characters who change expression as the game goes (neutral, smug, angry, shocked, happy) and talk in speech bubbles. Bosses have their own opening lines.
@@ -453,18 +465,18 @@ Dealers are cartoon characters who change expression as the game goes (neutral, 
 
 ## 12. Bar targets, hands, rewards and the pairing clock
 
-| World | Hands per bar | Chip targets (bars 1→7) | Cash for a first clear (bar / boss) | Pairing clock (bar / boss) |
-| --- | --- | --- | --- | --- |
-| 1 Wild West | 5 | 150, 180, 210, 240, 270, 300, **400** | $8 / $16 | none |
-| 2 Aztec Empire | 4 | 600, 690, 780, 870, 960, 1050, **1370** | $12 / $20 | 45s / 40s |
-| 3 Area 51 | 5 | 1150, 1280, 1400, 1530, 1660, 1780, **2290** | $16 / $24 | 40s / 35s |
-| 4 Count's Castle | 5 | 1700, 1890, 2070, 2260, 2450, 2640, **3390** | $20 / $28 | 35s / 30s |
-| 5 Atlantis | 5 | 1800, 1940, 2090, 2230, 2380, 2520, **3200** | $24 / $32 | 30s / 25s |
-| 6 Underworld | 5 | 2300, 2500, 2690, 2890, 3080, 3280, **4170** | $28 / $36 | 25s / 20s |
-| 7 House of Gods | 5 (Zeus: 10) | 3300, 3680, 4060, 4440, 4820, 5200, **5580** | $32 / $40 | 20s |
+| World | Hands per bar | Chip targets = bottle prices (bars 1→7) | Pairing clock |
+| --- | --- | --- | --- |
+| 1 Wild West | 5 | 150, 180, 210, 240, 270, 300, **400** | none |
+| 2 Aztec Empire | 4 | 600, 690, 780, 870, 960, 1050, **1370** | 10s |
+| 3 Area 51 | 5 | 1150, 1280, 1400, 1530, 1660, 1780, **2290** | 10s |
+| 4 Count's Castle | 5 | 1700, 1890, 2070, 2260, 2450, 2640, **3390** | 10s |
+| 5 Atlantis | 5 | 1800, 1940, 2090, 2230, 2380, 2520, **3200** | 10s |
+| 6 Underworld | 5 | 2300, 2500, 2690, 2890, 3080, 3280, **4170** | 10s |
+| 7 House of Gods | 5 (Zeus: 10) | 3300, 3680, 4060, 4440, 4820, 5200, **5580** | 10s |
 
 Notes:
-- **House chips:** you start every bar with 10% of its target in chips (15 in the first saloon). They count towards the target, and you can bet them on the first hand.
+- **Chips:** you start with none and buy them from your pocket (see Money). They count towards the target.
 - **The blind:** no deal without a bet of at least 2% of the target (3 chips in the first saloon). With fewer chips you put in what you have; with none the hand is free.
 - Hands per bar are changed by: Pocket Watch +1, A Longer Night +1 each, and the Early closing gimmick −1.
 - **Pairing clock:** a countdown while you arrange your pairs. When it runs out, your pairs are kept as they are and the flop is turned.
@@ -475,16 +487,14 @@ Notes:
 
 - The Wild West is a real map with every bar where it really is; the other worlds are drawn as a road with 7 stops (bars), with tabs to switch between the worlds you have reached.
 - You can **walk into the next unbeaten bar**, or **replay any bar you've beaten**.
-- A replay pays half cash and doesn't move you forward, but it can earn a fuller bottle.
+- A replay costs another bottle's price and pays no boss purse. It doesn't move you forward, but it can earn a fuller bottle.
 - Losing never moves you back: you stay at the bar you lost.
 
 ---
 
 ## 14. Bottles (collectibles)
 
-- Every bar you clear lets you **buy** its bottle: 49 in all, one per bar, shown on the Bottle Shelf. Price: `6 + 3 × (world − 1)`, so $6 in world 1 and $24 in world 7, paid from your cash.
-- If you leave it or cannot pay, the bar keeps your best pour and sells it from that bar's card on the map. Progress never waits for a purchase.
-- World bosses hand their bottle over for free, and a fuller pour of a bottle you already own is free.
+- Every bar you clear gives you its bottle: 49 in all, one per bar, shown on the Bottle Shelf. Its price is the bar's target, and the bill takes it from your chips.
 - **Fill level** shows how well you did. It runs from 35% to 100%:
 
   `fill = 0.35 + 0.45 × speed + 0.20 × overshoot`, rounded to the nearest 5%
@@ -506,7 +516,7 @@ Reaching **10 achievements unlocks the Big Bet**.
 | **Hands** | First Blood (win your first hand) · Flushed (win with a Flush) · Full House, Full Glass (win with a Full House) · Four Horsemen (win with Four of a Kind) · Royal Treatment (win with a Royal Flush) · My Lucky Card (win a showdown holding the 7 of Hearts) · Rockets (win with a pair of Aces in your hand) · Thin Air (win with only a High Card) · Trash to Treasure (win with a muck worth 40+) · Four Figures (1,000+ chips in one hand) · Five Figures (10,000+ chips in one hand) |
 | **Straight flushes** | One for winning with a Straight Flush in each of the 7 worlds |
 | **Drinks** | Bottoms Up (first drink) · Double Fisted (win with two drinks in you) · Top Shelf (drink a legendary) · Blind Drunk (win with all six cards hidden) · Connoisseur (taste every drink on all seven menus) · Still Standing (survive a pass-out risk of 60%+) · Lights Out (pass out) · Designated Driver (clear a bar without drinking) |
-| **Bars** | One and Done (clear a bar in one hand) · Last Call Hero (clear a bar on your last hand) · All In (win after going all in) · High Roller (win the Big Bet) · Lady Luck (play a Seven of Hearts) · Fat Stacks (hold $100 at once) · Packrat (fill every trinket pocket) |
+| **Bars** | One and Done (clear a bar in one hand) · Last Call Hero (clear a bar on your last hand) · All In (win after going all in) · High Roller (win the Big Bet) · Lady Luck (play a Seven of Hearts) · Fat Stacks (have 1,000 in your pocket at once) · Packrat (fill every trinket pocket) |
 | **The road** | Beat each of the 7 world bosses (Sheriff, High Priest, Visitor, Dracula, Kraken, Hades, Zeus) |
 | **The shelf** | To the Brim (fill any bottle to 100%) · Limited Edition (first limited bottle) · Private Collection (7 limited bottles) · The Full Shelf (all 49 bottles) · Seven Sevens (all 7 Sevens of Hearts) · Night Owl (reach endless bar 10) · Insomniac (reach endless bar 20) |
 
@@ -516,10 +526,10 @@ Reaching **10 achievements unlocks the Big Bet**.
 
 - **Locked behind a cocktail, "The Last Call"** (`COCKTAIL` in `data.js`): Havana Gold Rum (1-5), Floating Garden Cup (2-3), Cryo-Vodka (3-5), Gatehouse Red (4-3), Pearl Wine (5-3), Asphodel Mead (6-4) and Chalice of the Sun (7-5), each at least 75% full. Mixing keeps the bottles and opens the night for good. A save that already has an endless night or an endless best stays open.
 - The "One more drink" final wish leads to the door, which shows the recipe while it is locked. The time portal in the room lets a winner go back for fuller bottles.
-- Starts with $20. All 7 Sevens of Hearts and the Big Bet are available from the start.
+- Starts with 20 units ($200). All 7 Sevens of Hearts and the Big Bet are available from the start.
 - Each bar is set in a random world with a random regular gimmick. **Every 5th bar** is a random boss gimmick (any of the 13 bosses, Zeus included).
 - **Target for bar n:** 150 × 1.32^(n−1), rounded to the nearest 10. Examples: bar 1 = 150, bar 5 = 460, bar 10 = 1,820, bar 15 = 7,310, bar 20 = 29,310.
-- **Pairing clock:** none for bars 1–2, then 46 − 2n seconds (minimum 15s).
+- **Pairing clock:** none for bars 1–2, then 10 seconds.
 - Losing a bar ends the run. Your best bar reached is saved.
 
 ---
@@ -575,10 +585,10 @@ The equivalent of Balatro's stakes. Campaign only; endless mode has its own ramp
 | --- | --- | --- |
 | 0 | Sober | None: the journey as designed |
 | 1 | Pounding Head | Bosses (bar 7 and every boss gimmick) want 25% more chips |
-| 2 | Empty Pockets | Start with $6 instead of $12 |
-| 3 | Dry Bars | Every drink except water costs $1 more (applied before the Hip Flask's free drink) |
+| 2 | Empty Pockets | Start with 6 units ($60) instead of 12 |
+| 3 | Dry Bars | Every drink except water costs 1 unit more (applied before the Hip Flask's free drink) |
 | 4 | Shaky Hands | One fewer hand at every bar (never below 2) |
-| 5 | Price Gouging | Trinkets and tips in the shop cost $1 more |
+| 5 | Price Gouging | Trinkets and tips in the shop cost 1 unit more |
 | 6 | Weak Stomach | Drunk limit is 2 lower |
 | 7 | The Morning After | Every bar wants 25% more chips (stacks with level 1: bosses want about 56% more) |
 

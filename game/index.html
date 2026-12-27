@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Lucky Card</title>
 <link rel="stylesheet" href="css/pixel-font.css">
+<link rel="stylesheet" href="css/menu-fonts.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
+<div id="tint"></div>
 
 <div id="haze"></div>
 <div id="ui">
@@ -20,7 +22,7 @@
         <div id="goal-bar"><div id="goal-fill"></div></div>
       </div>
       <div id="hands" data-tip="Hands left in this bar"></div>
-      <div id="cash" data-tip="Your cash: buys drinks here and gear between bars">$0</div>
+      <div id="cash" data-tip="Your pocket: it buys chips, drinks and gear. One coin is one chip.">$0</div>
       <img id="player-face" alt="You" data-tip="The Drunkinator. The drunker you get, the worse you look.">
       <div id="drunk" data-tip="How drunk you are. Past the mark, every drink risks a pass-out.">
         <div id="drunk-label" class="display">Sober</div>
@@ -102,11 +104,12 @@
 (function () {
   var voxel = !/[?&]flat\b/.test(location.search);
   if (voxel) document.documentElement.className = 'voxel';
-  (voxel ? ['vendor/three', 'art-pixel', 'voxels', 'scene3d', 'room'] : ['gl', 'scene']).forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });
+  (voxel ? ['vendor/three', 'art-pixel', 'voxels', 'tables', 'scene3d', 'room'] : ['gl', 'scene']).forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });
   if (voxel) ['card-sprites', 'card-face'].forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });      // the redesigned cards (the Wild West so far)
 })();
 </script>
 <script src="js/audio.js"></script>
+<script src="js/menus.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
 </body>

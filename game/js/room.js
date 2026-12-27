@@ -11,10 +11,10 @@
      `haunts` = where he can be found with a glass: the place, which way he faces, what he drinks. */
   var LAYOUTS = {
     wide: { see: [17.4, 10.2], eye: 5.6, look: 3.75, wall: 8.6, logo: [0, 7.1, 0.1, 0.1], shelf: [-6.75, 0], ladies: [-1.9, 5.65], map: [-3.45, 3.65], cups: [4.85, 5.6], desk: [1.95, 0, 1.0], rack: [4.85, 0], door: [6.5, 0], me: [0.6, 0, 3], portal: [7.95, 0.1, 0.35, 0.78, 1.7], rug: [0.6, 3.4],
-      juke: [-0.75, 0, 0.55], story: [-0.75, 3.75], bag: [-1.3, 0, 3.0], bed: [-3.5, 1.25], pane: [1.95, 3.45],
+      safe: [-4.7, 0, 2.55], juke: [-0.75, 0, 0.55], story: [-0.75, 3.75], bag: [-1.3, 0, 3.0], bed: [-3.5, 1.25], pane: [1.95, 3.45],
       haunts: [{ at: [-3.2, 0, 3.4], turn: 0.25, drink: MUG }, { at: [-5.8, 0, 3], turn: 0.5, drink: WINE }, { at: [4.35, 0, 2.8], turn: -0.5, drink: MUG }, { at: [5.5, 0, 2.9], turn: 0.55, drink: RUM }, { at: [-4.05, 1.0, 1.3], bed: true, drink: RUM }] },
     tall: { see: [6.9, 14.4], eye: 8, look: 4.2, wall: 12.6, logo: [0, 10.0, 0.1, 0.062], shelf: [-1.8, 0], ladies: [0, 9.2], map: [-1.05, 7.35], cups: [2.05, 7.0], desk: [-0.72, 0, 3.6], rack: [1.0, 0], door: [2.65, 0], me: [2.0, 0, 3.2], rug: [0.6, 3.4], portal: [2.62, 4.25, 0.3, 0.72, 1.12],
-      juke: [-1.5, 0, 5.3], story: [1.05, 5.4], bag: [-0.1, 0, 5.4],
+      safe: [-2.4, 5.7, 0.35], juke: [-1.5, 0, 5.3], story: [1.05, 5.4], bag: [-0.1, 0, 5.4],
       haunts: [{ at: [1.65, 0, 4.8], turn: -0.3, drink: MUG }, { at: [2.0, 0, 3.4], turn: -0.6, drink: WINE }, { at: [1.4, 0, 5.6], turn: 0.3, drink: RUM }] }
   };
   var LETTER = { M: '#...# ##.## #.#.# #.#.# #...# #...# #...#', Y: '#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..', L: '#.... #.... #.... #.... #.... #.... #####', U: '#...# #...# #...# #...# #...# #...# .###.',
@@ -95,6 +95,12 @@
       g = thing('new', 'New game', L.bag[0], L.bag[1], L.bag[2], 1.15, 1.0);
       add(g, 'suitcase', [['b', -8, 0, -3, 16, 11, 6, '#8a5527'], ['b', -8, 5, -3, 16, 1, 7, '#4c240f'], ['m', -6, 0, 3, 2, 11, 1, '#4c240f'], ['m', -6, 6, 4, 2, 2, 1, GOLD], ['m', -3, 11, -1, 1, 2, 2, '#4c240f'], ['b', -3, 13, -1, 6, 1, 2, '#4c240f'], ['b', 0, 2, 3, 4, 3, 1, '#c1272d'], ['b', -3, 7, 3, 3, 3, 1, '#2fd39a']], 0.07, 0, 0, 0, 0.2);
     }
+
+    // the stash: a little safe. Under the bed, or on top of the cabinet where there is no bed
+    var rich = state.stash || 0;
+    g = thing('stash', 'Stash' + (rich ? ' ' + D.dollars(rich) : ''), L.safe[0], L.safe[1], L.safe[2], 1.1, 0.85);
+    add(g, 'strongbox', [['b', -8, 0, -5, 16, 12, 10, '#4a5560'], ['b', -7, 1, 5, 14, 10, 1, '#6a7884'], ['b', -6, 2, 6, 12, 8, 1, '#3a444e'], ['b', -3, 4, 7, 4, 4, 1, GOLD], ['b', -2, 5, 8, 2, 2, 1, '#7a5a1c'], ['b', 3, 4, 7, 1, 4, 1, '#c9c9d2'], ['m', -8, 12, -5, 2, 1, 10, '#36404a']], 0.065, 0, 0, 0);
+    if (rich) add(g, 'loot' + Math.min(4, String(rich).length), [['b', -5, 12, -3, 5, Math.min(4, String(rich).length), 3, '#5f9a5a'], ['b', -5, 12 + Math.min(4, String(rich).length) - 1, -2, 5, 1, 1, '#d9e8c4'], ['b', 2, 12, 0, 3, Math.min(4, String(rich).length), 3, GOLD]], 0.065, 0, 0, 0);
 
     // the cabinet: one shelf for each world, one place for each bottle
     g = thing('shelf', 'Bottles', L.shelf[0], 0, 0, 2.75, 5.5);

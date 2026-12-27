@@ -30,19 +30,19 @@
     stingy: { name: 'Stingy house', text: 'High Card and Pair hands pay half.' },
     darkturn: { name: 'Dark turn', text: 'The turn card is dealt face-down until the river.' },
     stripped: { name: 'Short deck', text: 'No 2s, 3s, 4s or 5s in the deck.' },
-    thief: { name: 'Sticky fingers', text: 'Lose $2 every time you lose a hand.' },
+    thief: { name: 'Sticky fingers', text: 'Lose {2} every time you lose a hand.' },
     watered: { name: 'Watered-down drinks', text: 'Every drink multiplier loses half its bonus.' },
     short: { name: 'Early closing', text: 'One hand fewer than usual.' },
     current: { name: 'Crosscurrent', text: 'At the flop, the lowest community card is swept away and a new one is dealt face-up.' },
     undertow: { name: 'Undertow', text: 'At the turn, the lowest of your cards is pulled away and replaced from the deck.' },
-    ferry: { name: "The Ferryman's Cut", text: 'When you win a hand, Charon takes $1 for every pair you threw away.' },
+    ferry: { name: "The Ferryman's Cut", text: 'When you win a hand, Charon takes {1} for every pair you threw away.' },
     interference: { name: 'Alien Interference', text: 'At the turn, one community card is replaced with a face-down card, revealed at the river.' },
-    jealousy: { name: 'Jealousy', text: 'Win with a pair and the brides take $2. Two Pair: $4. Three of a Kind: $6. Full House or Four of a Kind: $8.' },
+    jealousy: { name: 'Jealousy', text: 'Win with a pair and the brides take {2}. Two Pair: {4}. Three of a Kind: {6}. Full House or Four of a Kind: {8}.' },
     decree: { name: 'Royal Decree', text: 'Each hand the Triton names a suit: your cards of that suit count one rank lower at the showdown.' },
     cerberus: { name: 'Three Heads', text: 'Each hand one suit is guarded: win using one of your own cards of that suit and the hand pays half.' },
 
-    sheriff: { boss: true, name: 'Iron Hand', text: 'Every pair you discard costs you $3.' },
-    priest: { boss: true, name: 'Divine Tax', text: 'At the flop he demands your highest card. Pay $3 to keep it, or give it up.' },
+    sheriff: { boss: true, name: 'Iron Hand', text: 'Every pair you discard costs you {3}.' },
+    priest: { boss: true, name: 'Divine Tax', text: 'At the flop he demands your highest card. Pay {3} to keep it, or give it up.' },
     visitor: { boss: true, name: 'Telepathy', text: 'While you are sober he reads your mind and redraws his worst card when he is losing. Drinking scrambles him.' },
     dracula: { boss: true, name: 'The Drain', text: 'At the flop and the turn he takes your highest card and hands you his lowest.' },
     kraken: { boss: true, name: 'Eight Arms', text: 'It holds 4 pairs and plays the best one.' },
@@ -52,7 +52,7 @@
     aphrodite: { boss: true, name: 'Seduction', text: 'One of your cards defects to her hand every round.' },
     ares: { boss: true, name: 'Bloodlust', text: 'Every street raises the pot by 30, but a lost hand costs you two.' },
     apollo: { boss: true, name: 'Foresight', text: 'He holds 2 pairs and, knowing the river, plays the better one.' },
-    athena: { boss: true, name: 'Strategic Omniscience', text: 'At the turn she names your strongest pair and demands one of its cards. Pay $3 to keep both, or choose one to give up.' },
+    athena: { boss: true, name: 'Strategic Omniscience', text: 'At the turn she names your strongest pair and demands one of its cards. Pay {3} to keep both, or choose one to give up.' },
     zeus: { boss: true, name: 'King of Olympus', text: 'He drinks THE BOTTLE: every hand you lose costs an extra hand. A thunderbolt burns one of your cards at the flop. Before each hand he announces which other boss’s power he borrows.' }
   };
   var ZEUS_BORROWS = ['sheriff', 'priest', 'visitor', 'dracula', 'kraken', 'hades'];
@@ -87,7 +87,7 @@
     trident: { tier: 4, name: "Poseidon's Trident", mult: 2, drunk: 3, fx: { redrawFlop: true }, text: 'Tidal command: redraw the entire flop once this hand.', icon: { shape: 'chalice', color: '#43d6e8' } },
 
     pomegranate: { tier: 1, name: 'Pomegranate Wine', mult: 1.5, drunk: 2, fx: { lock: 1 }, text: 'Six seeds: one of your cards is locked in place.', icon: { shape: 'goblet', color: '#b0123a' } },
-    toll: { tier: 2, name: "Charon's Toll", mult: 3, drunk: 3, fx: { streetCost: 2 }, text: 'Pay silver: costs $2 more at the flop, the turn and the river.', icon: { shape: 'tumbler', color: '#b9c0c9' } },
+    toll: { tier: 2, name: "Charon's Toll", mult: 3, drunk: 3, fx: { streetCost: 2 }, text: 'Pay silver: costs {2} more at the flop, the turn and the river.', icon: { shape: 'tumbler', color: '#b9c0c9' } },
     styx: { tier: 3, name: 'Styx Shot', mult: 6, drunk: 4, fx: { randomKill: true }, text: 'Touch of death: at the flop, one of your pairs dies at random.', icon: { shape: 'shot', color: '#3fe0c5' } },
     lethe: { tier: 4, name: 'Water of Lethe', mult: 2, drunk: 3, fx: { forget: true }, text: 'The dealer forgets: gimmick off, and he plays one card short.', icon: { shape: 'urn', color: '#9fb4ff' } },
 
@@ -107,7 +107,7 @@
     rockets: { name: 'Pocket Rockets', icon: '🚀', cost: 8, text: 'Win with a pocket pair: ×1.5 Proof.' },
     flask: { name: 'Hip Flask', icon: '🍶', cost: 6, text: 'Your first drink in every bar is free.' },
     star: { name: 'Tin Star', icon: '⭐', cost: 5, text: 'Ties pay full chips instead of half (they still are not wins).' },
-    tooth: { name: 'Gold Tooth', icon: '🦷', cost: 6, text: '+$2 every time you win a hand.' },
+    tooth: { name: 'Gold Tooth', icon: '🦷', cost: 6, text: '+{2} every time you win a hand.' },
     coin: { name: 'Last Rites', icon: '🕯️', cost: 6, text: 'Every pair you throw away adds +25 Pot to your next winning hand.' },
     liver: { name: 'Iron Liver', icon: '🫀', cost: 9, text: 'Every drink multiplier is +0.5× stronger.' },
     hands: { name: 'Steady Hands', icon: '🤲', cost: 8, text: 'Drinks that hide cards hide one fewer.' },
@@ -116,12 +116,12 @@
     ace: { name: 'Ace Up the Sleeve', icon: '🅰️', cost: 7, text: 'Each Ace in your showdown pair: +0.5 Proof.' },
     ledger: { name: "Gambler's Ledger", icon: '📒', cost: 7, text: 'Grows: +0.1 Proof forever each time you win a hand with a drink in you.', scaling: true },
     still: { name: 'Moonshine Still', icon: '⚗️', cost: 7, text: 'Grows: +4 Pot forever for every drink you order.', scaling: true },
-    poster: { name: 'Wanted Poster', icon: '📜', cost: 6, text: 'Against bosses: +0.5 Proof, and their bars pay 50% more cash.' },
-    deed: { name: 'Deadwood Deed', icon: '🏦', cost: 7, text: 'When you clear a bar: +$1 for every $5 you hold (up to $5).' },
+    poster: { name: 'Wanted Poster', icon: '📜', cost: 6, text: 'Against bosses: +0.5 Proof, and their purses are 50% fatter.' },
+    deed: { name: 'Deadwood Deed', icon: '🏦', cost: 7, text: 'When you clear a bar: +{1} for every {5} in your pocket (up to {5}).' },
     mirror: { name: 'Pocket Mirror', icon: '🪞', cost: 10, text: "See one of the dealer's hole cards every hand." },
     wind: { name: 'Second Wind', icon: '🌬️', cost: 11, text: 'The first hand you lose in each bar does not use up a hand.' },
     dice: { name: 'Loaded Dice', icon: '🎲', cost: 7, text: 'Straights and Flushes: +1 Proof.' },
-    boots: { name: 'Dancing Boots', icon: '👢', cost: 5, text: 'Unused hands pay $2 each instead of $1.' },
+    boots: { name: 'Dancing Boots', icon: '👢', cost: 5, text: 'Unused hands pay {2} each instead of {1}.' },
     canteen: { name: 'Canteen', icon: '💧', cost: 5, text: 'Sober up 1 extra point after every hand.' },
     glasses: { name: 'Reading Glasses', icon: '👓', cost: 12, text: 'The cheapest drink on the menu has no side effect on you.' },
     sevens: { name: 'Lucky Sevens', icon: '7️⃣', cost: 7, text: 'Each 7 in your showdown pair: +0.7 Proof.' }
@@ -134,10 +134,10 @@
     night: { name: 'A Longer Night', icon: '🌙', text: '+1 hand in every bar.' },
     leg: { name: 'Hollow Leg', icon: '🦵', text: '+1 drink per hand.' },
     stomach: { name: 'Iron Stomach', icon: '🛡️', text: 'You can hold 3 more points of drunk before risking a pass-out.' },
-    tongue: { name: 'Silver Tongue', icon: '🗣️', text: 'Every drink costs $2 less.' },
+    tongue: { name: 'Silver Tongue', icon: '🗣️', text: 'Every drink costs {2} less.' },
     lucky: { name: 'Born Lucky', icon: '✨', text: '+0.5 Proof on every hand you win.' },
     shark: { name: 'Card Shark', icon: '🦈', text: 'Every hand type gains 2 levels.' },
-    purse: { name: 'Fat Purse', icon: '💰', text: '+$30 right now.' }
+    purse: { name: 'Fat Purse', icon: '💰', text: '+{30} right now.' }
   };
 
   /* The Sevens of Hearts: one per world, won from its boss. Uses per bar = level. */
@@ -163,7 +163,7 @@
     {
       id: 1, key: 'west', icons: ['🍺', '🚢', '⛏️', '🎷', '🌴', '🎰', '⭐'], name: 'The Wild West', sub: 'Texas, 1870s',
       tagline: 'Home turf. You are broke, thirsty, and the saloon lights are on. Dicky sloshes in his plastic bag beside you.',
-      pressure: { id: 'tab', name: 'Last Call', text: 'The saloon is closing. Win the chips before the last hand is played or you are thrown out, and every hand you sit there goes on your tab.' },
+      pressure: { id: 'tab', name: 'Last Call', text: 'The saloon is closing. Win the price of the bottle before the last hand is played or you are thrown out, and every hand you sit there goes on your tab.' },
       hands: 5, shop: 'The General Store', seven: 'cowgirl',
       drinks: ['beer', 'bourbon', 'tequila', 'snakeoil'],
       passout: 'Face-down in the desert outside town.',
@@ -220,7 +220,7 @@
     {
       id: 4, key: 'castle', icons: ['🏠', '🏔️', '🚪', '🕯️', '👰', '⚰️', '🧛'], name: "The Count's Castle", sub: 'Transylvania, midnight',
       tagline: 'The guests do not age, the wine is not wine, and the house has been undefeated for 400 years.',
-      pressure: { id: 'blood', name: 'Blood Debt', text: 'Every hand you lose costs cash: $1, then $2, then $3 and so on. Winning a hand resets the debt to $1.' },
+      pressure: { id: 'blood', name: 'Blood Debt', text: 'Every hand you lose costs money: {1}, then {2}, then {3} and so on. Winning a hand resets the debt to {1}.' },
       hands: 5, shop: "The Peddler's Wagon", seven: 'countess',
       drinks: ['tuica', 'bloodwine', 'absinthe', 'kiss'],
       passout: 'You wake in a coffin. It was polite of them, honestly.',
@@ -258,7 +258,7 @@
     {
       id: 6, key: 'underworld', icons: ['🌊', '🛶', '🐕', '🌾', '🎭', '🔥', '💀'], name: 'The Underworld', sub: 'The far bank of the Styx',
       tagline: 'Hades runs the only casino where everyone eventually pays their tab.',
-      pressure: { id: 'toll', name: "Charon's Rising Toll", text: "The ferryman's fee doubles every hand you stay: $1, $2, $4, $8, $16…" },
+      pressure: { id: 'toll', name: "Charon's Rising Toll", text: "The ferryman's fee doubles every hand you stay: {1}, {2}, {4}, {8}, {16}…" },
       hands: 5, shop: "Charon's Kiosk", seven: 'oracle',
       drinks: ['pomegranate', 'toll', 'styx', 'lethe'],
       passout: 'Charon dumps you on the wrong bank. No refunds.',
@@ -295,7 +295,27 @@
     }
   ];
 
-  /* Chip target for each bar (tuned). Bar index 1..7 within world 1..7. */
+  /* ---- money: $1 is one chip ----
+     A bar's target is the price of its bottle. Everything small (a glass of water, a tab, a trinket) is counted in the world's small change, UNIT,
+     so it keeps pace with the bottles. In the texts {3} means three of it. */
+  var UNIT = [0, 10, 25, 45, 60, 70, 90, 120];
+  var MONEY = {
+    start: 12,            // units in your pocket when a journey begins
+    endless: 20,          // the same for an endless night
+    tableMin: 0.05, tableMax: 0.25,      // chips you can buy at one bar, as a share of the bottle's price
+    purse: 8, godPurse: 4,              // units a boss pays you; a world's boss pays in the next world's money
+    sober: 8,             // units for not touching a drop
+    loan: 24,             // units you have after the barkeeper lends you enough for one table
+    pocket: 30            // units you can carry when you take money out of the stash
+  };
+  function cash(text, unit) { return text.replace(/\{(\d+)\}/g, function (m, n) { return dollars(n * unit); }); }
+  /* Every world has its own money. One coin is always one chip, so nothing but the name and the sign changes. The endless night takes dollars. */
+  var COINS = [null, { sign: '$', one: 'dollar', many: 'dollars' }, { sign: '\u2b2e', one: 'cacao bean', many: 'cacao beans' }, { sign: '\u00a4', one: 'credit', many: 'credits' }, { sign: '\u0192', one: 'florin', many: 'florins' },
+    { sign: '\u25c9', one: 'pearl', many: 'pearls' }, { sign: '\u2299', one: 'obol', many: 'obols' }, { sign: '\u20af', one: 'drachma', many: 'drachmas' }];
+  function coin() { return COINS[api.moneyWorld()] || COINS[1]; }
+  function dollars(n) { return (n < 0 ? '\u2212' : '') + coin().sign + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+$)/g, ','); }
+
+  /* Price of each bar's bottle, in chips (tuned). Bar index 1..7 within world 1..7. */
   var WORLD_TARGETS = [null,
     { base: 150, growth: 0.20, boss: 1.2 },
     { base: 600, growth: 0.15, boss: 1.2 },
@@ -315,24 +335,13 @@
   function endlessTarget(n) {
     return Math.round(150 * Math.pow(1.32, n - 1) / 10) * 10;
   }
-  function barReward(world, barNo) {
-    return 8 + 4 * (world - 1) + (barNo === 7 ? 8 : 0);
-  }
-  /* What the house asks for its bottle: about three quarters of a first win there. */
-  function bottlePrice(world) { return 6 + 3 * (world - 1); }
-  function drinkCost(id, world) {
-    var d = DRINKS[id];
-    if (d.tier === 0) return DRINK_BASE_COST[0];
-    return DRINK_BASE_COST[d.tier] + (world - 1);
-  }
+  function endlessUnit(n) { return Math.max(10, Math.round(endlessTarget(n) / 150) * 10); }
   function tabCost(barNo) { return barNo >= 7 ? 3 : (barNo >= 4 ? 2 : 1); }
 
-  /* Seconds allowed to arrange your pairs. 0 = no limit. It appears in world 2 and tightens. */
-  var ARRANGE_SECONDS = [0, 0, 45, 40, 35, 30, 25, 20];
+  /* Seconds allowed to arrange your pairs, from world 2 (or the third endless bar) on. 0 = no limit. */
+  var ARRANGE_SECONDS = 10;
   function arrangeSeconds(info) {
-    if (info.mode === 'endless') return info.endlessN < 3 ? 0 : Math.max(15, 46 - 2 * info.endlessN);
-    var t = ARRANGE_SECONDS[info.worldId];
-    return t && info.boss && info.worldId < 7 ? t - 5 : t;
+    return (info.mode === 'endless' ? info.endlessN < 3 : info.worldId < 2) ? 0 : ARRANGE_SECONDS;
   }
 
   /* The Big Bet: an ability earned through achievements. */
@@ -342,13 +351,13 @@
      Bringing THE BOTTLE home on Hangover k unlocks Hangover k+1. Campaign only. */
   var HANGOVERS = [
     { name: 'Sober', text: 'The journey as it was meant to be.' },
-    { name: 'Pounding Head', text: 'Bosses want 25% more chips.' },
-    { name: 'Empty Pockets', text: 'You start the journey with $6 instead of $12.' },
-    { name: 'Dry Bars', text: 'Every drink costs $1 more.' },
+    { name: 'Pounding Head', text: 'Bosses ask 25% more for their bottles.' },
+    { name: 'Empty Pockets', text: 'You start the journey with $60 instead of $120.' },
+    { name: 'Dry Bars', text: 'Every drink costs more: $10 in the Wild West, and it grows from there.' },
     { name: 'Shaky Hands', text: 'One fewer hand at every bar.' },
-    { name: 'Price Gouging', text: 'Trinkets and tips cost $1 more.' },
+    { name: 'Price Gouging', text: 'Trinkets and tips cost more: $10 in the Wild West, and it grows from there.' },
     { name: 'Weak Stomach', text: 'Your drunk limit is 2 lower.' },
-    { name: 'The Morning After', text: 'Every bar wants 25% more chips.' }
+    { name: 'The Morning After', text: 'Every bottle costs 25% more.' }
   ];
 
   function A(id, icon, name, text, group) { return { id: id, icon: icon, name: name, text: text, group: group }; }
@@ -384,7 +393,7 @@
     A('allin', '\ud83d\udd25', 'All In', 'Win a hand after going all in.', 'Bars'),
     A('bigbet', '\ud83c\udfb2', 'High Roller', 'Win The Big Bet.', 'Bars'),
     A('seven_use', '\ud83d\udc83', 'Lady Luck', 'Play a Seven of Hearts.', 'Bars'),
-    A('rich', '\ud83e\udd11', 'Fat Stacks', 'Hold $100 at once.', 'Bars'),
+    A('rich', '\ud83e\udd11', 'Fat Stacks', 'Have 1,000 in your pocket at once.', 'Bars'),
     A('packrat', '\ud83e\udde5', 'Packrat', 'Fill every trinket pocket.', 'Bars'),
     A('w1', '\u2b50', 'There Goes the Sheriff', 'Beat the Iron-Hand Sheriff.', 'The road'),
     A('w2', '\u2600\ufe0f', 'Not Today, Priest', 'Beat High Priest Tezcan.', 'The road'),
@@ -603,14 +612,43 @@
   /* The drink that opens the endless night: one bottle from every world ('world-bar'), each sealed at least this full. */
   var COCKTAIL = { name: 'The Last Call', need: 0.75, bottles: ['1-5', '2-3', '3-5', '4-3', '5-3', '6-4', '7-5'] };
 
+  /* Chip tricks. You know the shuffle; each world's boss teaches one, and each world's store sells one. For show only. */
+  var TRICKS = [
+    { key: 'shuffle', name: 'The Shuffle' }, { key: 'waterfall', name: 'The Waterfall', boss: 1 }, { key: 'steps', name: 'Temple Steps', boss: 2 }, { key: 'hover', name: 'Zero Gravity', boss: 3 },
+    { key: 'bats', name: 'Bat Swarm', boss: 4 }, { key: 'wave', name: 'The Tide', boss: 5 }, { key: 'coins', name: 'Coins for the Ferryman', boss: 6 }, { key: 'halo', name: 'Halo of Olympus', boss: 7 },
+    { key: 'lasso', name: 'The Lasso', shop: 1, text: 'Your chips spin in a loop, like a rope over a cowboy\u2019s head.' }, { key: 'serpent', name: 'The Feathered Serpent', shop: 2, text: 'Your chips leave the table and slither through the air.' },
+    { key: 'abduction', name: 'The Abduction', shop: 3, text: 'Something lifts your chips, one by one. Then it changes its mind.' }, { key: 'cape', name: 'The Count\u2019s Cape', shop: 4, text: 'Every stack opens like a cape and closes again.' },
+    { key: 'whirlpool', name: 'The Whirlpool', shop: 5, text: 'Your stacks turn into funnels.' }, { key: 'souls', name: 'The Restless Souls', shop: 6, text: 'Chip after chip leaves its stack, looks around and comes back.' },
+    { key: 'thunder', name: 'The Thunderbolt', shop: 7, text: 'Lightning made of money. It lands with a bang.' }
+  ], TRICK_COST = 6;
+
+  /* What a dealer says with a weapon in hand, and what Dicky calls it. */
+  var WEAPONS = [null,
+    { name: 'a firearm', you: 'Six bullets. One question left.' }, { name: 'an arrow', you: 'My arm is getting tired, stranger. Choose quickly.' }, { name: 'a ray gun', you: 'This is classified. So is what happens next.' },
+    { name: 'a sword', you: 'Four hundred years of fencing lessons. Ask again.' }, { name: 'a trident', you: 'Three points. You have none.' }, { name: 'a scythe', you: 'You are early. I can fix that.' }, { name: 'a thunderbolt', you: 'I have thrown this for less.' }
+  ];
+
+  /* What each world prints on its drinks menu. */
+  var MENUS = [null,
+    { title: 'Drinks', foot: 'Please drink responsibly. Nobody here does.', sections: ['To sober up', 'House pours', 'Strong spirits', 'From the cellar'] },
+    { title: 'Offerings', foot: 'We take cacao beans. We used to take hearts.', sections: ['Rain water', 'From the market', 'For the priests', 'For the gods'] },
+    { title: 'Classified Liquids', foot: 'You were never here. Neither was this menu.', sections: ['Decontamination', 'Cleared for staff', 'Restricted', 'Do not open'] },
+    { title: 'Vintages', foot: 'The house drinks last. The house drinks everything.', sections: ['For the living', 'For guests', 'For the brave', 'From the crypt'] },
+    { title: 'On the Tide', foot: 'All drinks are served wet.', sections: ['Fresh water', 'From the shallows', 'From the deep', 'From the abyss'] },
+    { title: 'Last Orders', foot: 'No refunds. No returns. Look around you.', sections: ['To remember', 'For the newly dead', 'For the restless', 'For the damned'] },
+    { title: 'Nectars', foot: 'Mortals drink at their own risk. Gods, at yours.', sections: ['For mortals', 'Poured by nymphs', 'Poured by heroes', 'Poured by the gods'] }
+  ];
+
   var api = {
+    COINS: COINS, coin: coin, moneyWorld: function () { return 1; }, MENUS: MENUS,
+    TRICKS: TRICKS, TRICK_COST: TRICK_COST, WEAPONS: WEAPONS,
     COCKTAIL: COCKTAIL, HERO: HERO,
     saloonWorld: saloonWorld, saloonLook: saloonLook,
     HANDS: HANDS, GIMMICKS: GIMMICKS, ZEUS_BORROWS: ZEUS_BORROWS, DRINKS: DRINKS, DRINK_BASE_COST: DRINK_BASE_COST,
     SNAKE_OIL_TABLE: SNAKE_OIL_TABLE, TRINKETS: TRINKETS, POCKETS: POCKETS, BOONS: BOONS, SEVENS: SEVENS,
     SEVEN_ORDER: SEVEN_ORDER, SEVEN_XP: SEVEN_XP, WORLDS: WORLDS, STORY: STORY,
-    barTarget: barTarget, endlessTarget: endlessTarget, barReward: barReward, bottlePrice: bottlePrice, drinkCost: drinkCost, tabCost: tabCost,
-    arrangeSeconds: arrangeSeconds, HOUSE_CHIPS: 0.1, BIG_BET: BIG_BET, HANGOVERS: HANGOVERS, ACHIEVEMENTS: ACHIEVEMENTS, QUIPS: QUIPS, DICKY: DICKY, dickyLine: dickyLine, PETS: PETS, PETS_ENOUGH: PETS_ENOUGH, TOASTS: TOASTS, toastLine: toastLine
+    barTarget: barTarget, endlessTarget: endlessTarget, UNIT: UNIT, MONEY: MONEY, cash: cash, dollars: dollars, endlessUnit: endlessUnit, tabCost: tabCost,
+    arrangeSeconds: arrangeSeconds, BIG_BET: BIG_BET, HANGOVERS: HANGOVERS, ACHIEVEMENTS: ACHIEVEMENTS, QUIPS: QUIPS, DICKY: DICKY, dickyLine: dickyLine, PETS: PETS, PETS_ENOUGH: PETS_ENOUGH, TOASTS: TOASTS, toastLine: toastLine
   };
   root.MLC = root.MLC || {};
   root.MLC.Data = api;

@@ -13,11 +13,11 @@ function t(name, fn) {
 }
 function runAt(world, bar, cash) {
   const run = E.newRun('campaign', 99);
-  run.world = world; run.bar = bar; run.reachW = world; run.reachB = bar; run.cash = cash === undefined ? 100 : cash;
+  run.world = world; run.bar = bar; run.reachW = world; run.reachB = bar; run.cash = (cash === undefined ? 100 : cash) * D.UNIT[world];      // in the world's small change
   return run;
 }
-/* No cards without the blind. */
-function deal(bar) { if (bar.hand && bar.hand.bet < bar.blind()) bar.placeBet(bar.blind()); return bar.deal(); }
+/* No cards without chips and the blind. */
+function deal(bar) { if (!bar.bought) assert.ok(bar.buyChips(bar.info.buyMin).ok); if (bar.hand && bar.hand.bet < bar.blind()) bar.placeBet(bar.blind()); return bar.deal(); }
 function card(r, s, uid) { return { uid: uid, id: P.cardId(r, s), r: r, s: s }; }
 /* Force a known deal: player 6 cards, dealer cards, then the board is drawn from the top of the deck. */
 function rig(bar, player, dealer, board) {
@@ -42,7 +42,7 @@ function playRigged(bar, discards) {
   return bar.hand.result;
 }
 
-t('targets rise through the campaign and rewards are positive', function () {
+t('targets rise through the campaign and there is always a price to pay', function () {
   // within a world every bar asks for more; each world opens above where the last one opened
   for (let w = 1; w <= 7; w++) {
     let prev = 0;
@@ -50,7 +50,6 @@ t('targets rise through the campaign and rewards are positive', function () {
       const tg = D.barTarget(w, b);
       assert.ok(tg > prev, 'target must rise at ' + w + '-' + b);
       prev = tg;
-      assert.ok(D.barReward(w, b) > 0);
     }
     if (w > 1) assert.ok(D.barTarget(w, 1) > D.barTarget(w - 1, 1), 'world ' + w + ' opens higher');
   }
@@ -74,7 +73,7 @@ t('a plain hand: win pays pot x proof and uses a hand', function () {
   const bar = new E.Bar(run, {}, P.makeRng(5));
   bar.startHand();
   assert.ok(deal(bar).ok);
-  assert.strictEqual(run.cash, 99, 'bar tab of $1 charged');
+  assert.strictEqual(run.cash, 1000 - bar.info.buyMin - 10, 'the chips, and a bar tab of one');
   // player: AA / 72 / 83 ; dealer KQ ; board A 9 4 | 2 | J
   rig(bar, [[14, 0], [14, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [12, 1]], [[14, 2], [9, 3], [4, 0], [2, 2], [11, 3]]);
   const res = playRigged(bar, [1, 2]);
@@ -84,7 +83,7 @@ t('a plain hand: win pays pot x proof and uses a hand', function () {
   assert.strictEqual(res.score.potSum, 122);
   assert.strictEqual(res.score.proof, 1);
   assert.strictEqual(res.gained, 122);
-  assert.strictEqual(bar.chips, 15 + 3 + 122, 'house chips + the blind back double + the win');
+  assert.strictEqual(bar.chips, bar.info.buyMin + 3 + 122, 'the chips bought + the blind back double + the win');
   assert.strictEqual(bar.handsLeft, bar.handsTotal - 1);
 });
 
@@ -95,7 +94,7 @@ t('losing pays nothing', function () {
   const res = playRigged(bar, [1, 2]);
   assert.strictEqual(res.outcome, 'lose');
   assert.strictEqual(res.gained, 0);
-  assert.strictEqual(bar.chips, 15 - 3, 'only the house chips are left, less the blind');
+  assert.strictEqual(bar.chips, bar.info.buyMin - 3, 'the chips bought, less the blind');
 });
 
 t('drinks multiply the score, cost cash and add drunk', function () {
@@ -105,7 +104,7 @@ t('drinks multiply the score, cost cash and add drunk', function () {
   assert.ok(bar.orderDrink('beer').ok);
   assert.ok(bar.orderDrink('bourbon').ok);
   assert.ok(!bar.orderDrink('tequila').ok, 'two drinks per hand');
-  assert.strictEqual(run.cash, 100 - 3 - 5);
+  assert.strictEqual(run.cash, 1000 - 30 - 50);
   assert.strictEqual(run.drunk, 5);
   deal(bar);
   rig(bar, [[14, 0], [14, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [12, 1]], [[14, 2], [9, 3], [4, 0], [2, 2], [11, 3]]);
@@ -177,19 +176,19 @@ t('water sobers you up and playing sober lowers the meter', function () {
 
 t('the Sheriff fines every discard', function () {
   const run = runAt(1, 7, 50);
-  const bar = new E.Bar(run, {}, P.makeRng(5));
+  const bar = new E.Bar(run, {}, P.makeRng(5)), left = 500 - bar.info.buyMin;
   bar.startHand(); deal(bar);
-  assert.strictEqual(run.cash, 47, 'boss tab $3');
+  assert.strictEqual(run.cash, left - 30, 'boss tab of three');
   bar.flop(); bar.discard(0);
-  assert.strictEqual(run.cash, 44);
+  assert.strictEqual(run.cash, left - 60);
   bar.advance(); bar.discard(1);
-  assert.strictEqual(run.cash, 41);
+  assert.strictEqual(run.cash, left - 90);
 });
 
 t('being unable to pay halves your proof', function () {
   const run = runAt(1, 7, 0);
   const bar = new E.Bar(run, {}, P.makeRng(5));
-  bar.startHand(); deal(bar);
+  bar.startHand(); bar.buyChips(bar.info.buyMin); run.cash = 0; deal(bar);
   assert.ok(bar.hand.broke);
   rig(bar, [[14, 0], [14, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [12, 1]], [[14, 2], [9, 3], [4, 0], [2, 2], [11, 3]]);
   const res = playRigged(bar, [1, 2]);
@@ -262,9 +261,9 @@ t("Charon's toll doubles each hand", function () {
   const bar = new E.Bar(run, {}, P.makeRng(5));
   const paid = [];
   for (let i = 0; i < 4 && !bar.over; i++) {
-    const before = run.cash;
+    const before = run.cash + bar.bought;
     bar.startHand(); deal(bar);
-    paid.push(before - run.cash);
+    paid.push((before - run.cash - bar.bought) / bar.info.unit);
     bar.flop(); bar.discard(0); bar.advance(); bar.discard(1); bar.advance(); bar.showdown();
   }
   assert.deepStrictEqual(paid.slice(0, paid.length), [1, 2, 4, 8].slice(0, paid.length));
@@ -278,9 +277,9 @@ t('the Cowgirl Seven freezes the dealer: no tab and a free hand', function () {
   assert.ok(bar.useSeven('cowgirl').ok);
   assert.ok(!bar.useSeven('cowgirl').ok, 'once per bar at level 1');
   deal(bar);
-  assert.strictEqual(run.cash, 50, 'no tab while frozen');
+  assert.strictEqual(run.cash, 500 - bar.bought, 'no tab while frozen');
   bar.flop(); bar.discard(0);
-  assert.strictEqual(run.cash, 50, 'no fine while frozen');
+  assert.strictEqual(run.cash, 500 - bar.bought, 'no fine while frozen');
   bar.advance(); bar.discard(1); bar.advance(); bar.showdown();
   assert.strictEqual(bar.handsLeft, bar.handsTotal, 'the hand was free');
   assert.strictEqual(sevens.cowgirl.xp, 1);
@@ -334,27 +333,74 @@ t('the Siren and the Trident redraw the flop', function () {
   after.forEach(function (u) { assert.ok(before.indexOf(u) < 0); });
 });
 
-t('winning a bar pays out, puts its bottle up for sale and moves on', function () {
+t('winning a bar: the bottle is paid with chips, the rest goes into your pocket', function () {
   const run = runAt(1, 1, 10);
   const profile = {};
   const bar = new E.Bar(run, {}, P.makeRng(5));
-  bar.chips = bar.info.target; bar.over = 'won'; bar.handsLeft = 2;
+  bar.chips = bar.info.target + 45; bar.over = 'won'; bar.handsLeft = 2;
   const out = bar.finish(profile);
   assert.ok(out.won);
-  assert.strictEqual(out.rewards.total, 8 + 2 + 3, 'reward + hands to spare + sober bonus');
-  assert.strictEqual(run.cash, 23);
+  assert.strictEqual(out.rewards.total, 45 + 2 * 10 + D.MONEY.sober * 10, 'chips left over + hands to spare + sober');
+  assert.strictEqual(out.rewards.lines.reduce((n, l) => n + l.v, 0), out.rewards.total, 'the bill adds up');
+  assert.strictEqual(run.cash, 100 + out.rewards.total);
   assert.strictEqual(run.bar, 2);
-  const key = '1-1', price = D.bottlePrice(1);
-  assert.strictEqual(out.price, price);
-  assert.ok(!profile.bottles[key] && profile.held[key].fill > 0, 'won, not yet owned');
-  assert.ok(!E.buyBottle({ cash: price - 1 }, profile, key).ok && profile.held[key], 'too poor: the bar keeps it');
-  assert.ok(E.buyBottle(run, profile, key).ok);
-  assert.strictEqual(run.cash, 23 - price);
-  assert.ok(profile.bottles[key].fill > 0 && !profile.held[key]);
-  assert.ok(!E.buyBottle(run, profile, key).ok, 'sold once');
-  assert.strictEqual(E.bottleCost(profile, bar.info), 0, 'a refill is free');
+  assert.ok(profile.bottles['1-1'].fill > 0 && out.newBottle);
   assert.strictEqual(run.reachB, 2);
   assert.strictEqual(run.stage, 'shop');
+});
+
+t('buying chips: from the pocket, between the table minimum and maximum, before the deal', function () {
+  const run = runAt(1, 1), bar = new E.Bar(run, {}, P.makeRng(5)), min = bar.info.buyMin, max = bar.info.buyMax;
+  bar.startHand();
+  assert.strictEqual(bar.chips, 0);
+  assert.ok(!bar.deal().ok, 'no chips, no cards');
+  for (const n of [0, -50, NaN, min - 1]) assert.ok(!bar.buyChips(n).ok, String(n));
+  assert.ok(bar.buyChips(min).ok);
+  assert.deepStrictEqual([bar.chips, run.cash], [min, 1000 - min]);
+  assert.ok(bar.buyChips(99999).ok, 'more, up to the maximum');
+  assert.deepStrictEqual([bar.chips, bar.bought, run.cash], [max, max, 1000 - max]);
+  assert.ok(!bar.buyChips(1).ok, 'the table sells no more');
+  deal(bar); assert.ok(!bar.buyChips(1).ok);
+  const thirsty = new E.Bar(runAt(1, 1, 0), {}, P.makeRng(5)); thirsty.startHand();
+  while (thirsty.canOrder('beer').ok) { thirsty.orderDrink('beer'); thirsty.hand.drinks = []; thirsty.over = null; thirsty.hand.need = 'order'; }
+  assert.ok(thirsty.buyChips(thirsty.info.buyMin).ok, 'you cannot drink away the money for your chips');
+});
+
+t('the barkeeper lends to the broke, never more than one loan, and is paid first', function () {
+  const run = runAt(2, 3, 0), full = D.MONEY.loan * 25;
+  let bar = new E.Bar(run, {}, P.makeRng(5));
+  assert.deepStrictEqual([bar.loan, run.cash, run.debt], [full, full, full]);
+  assert.strictEqual(E.stashable(run), 0, 'borrowed money does not go under the bed');
+  run.cash = 0; bar = new E.Bar(run, {}, P.makeRng(5));
+  assert.deepStrictEqual([run.cash, run.debt], [full, full], 'losing again does not make the hole deeper');
+  bar.drankAlcohol = true; bar.over = 'won'; bar.handsLeft = 0; bar.chips = bar.info.target + 100;
+  bar.finish({});
+  assert.deepStrictEqual([run.cash, run.debt], [full, full - 100]);
+  assert.strictEqual(new E.Bar(runAt(2, 3), {}, P.makeRng(5)).loan, 0);
+});
+
+t('the stash: safe, outlives the journey, and gives out one pocketful at a time', function () {
+  const p = { stash: 0 }, run = E.newRun('campaign', 3), first = run.cash;
+  assert.strictEqual(E.moveStash(p, run, 50), 0, 'the money a journey starts with stays with it');
+  run.stats.bars = 1; run.cash = 900;
+  assert.strictEqual(E.moveStash(p, run, 5000), 900);
+  assert.deepStrictEqual([p.stash, run.cash], [900, 0]);
+  assert.strictEqual(E.moveStash(p, run, -5000), -D.MONEY.pocket * 10);
+  assert.deepStrictEqual([p.stash, run.cash], [600, 300]);
+  assert.ok(!E.moveStash(p, run, -1), 'the pocket is full');
+  assert.strictEqual(E.moveStash(p, run, NaN), 0); assert.strictEqual(E.moveStash(p, null, 5), 0);
+  const fresh = E.newRun('campaign', 4); E.moveStash(p, fresh, -80);
+  assert.strictEqual(E.moveStash(p, fresh, 500), 80, 'what you took out can go back');
+  assert.deepStrictEqual([fresh.cash, p.stash], [first, 600]);
+});
+
+t('an older save keeps its buying power, and bottles waiting to be paid for go on the shelf', function () {
+  const p = { run: { mode: 'campaign', world: 3, bar: 4, cash: 17, trinkets: [{ id: 'boots', n: 0, paid: 6 }], shop: {}, stats: { bars: 3 } }, bottles: { '1-1': { fill: 0.5, ltd: true, n: 1 } }, held: { '1-1': { fill: 0.9, ltd: false, n: 1 }, '1-7': { fill: 0.4, ltd: false, n: 1 } } };
+  E.migrate(p);
+  const once = JSON.stringify(p); E.migrate(p);
+  assert.strictEqual(JSON.stringify(p), once, 'only once');
+  assert.deepStrictEqual([p.run.cash, p.run.trinkets[0].paid, p.run.shop, p.stash, p.held], [17 * 45, 6 * 45, null, 0, undefined]);
+  assert.deepStrictEqual(p.bottles, { '1-1': { fill: 0.9, ltd: true, n: 2 }, '1-7': { fill: 0.4, ltd: false, n: 1 } });
 });
 
 t('beating a world boss awards the Seven and a wish; beating Zeus ends the game', function () {
@@ -364,7 +410,8 @@ t('beating a world boss awards the Seven and a wish; beating Zeus ends the game'
   let out = bar.finish(profile);
   assert.strictEqual(out.newSeven, 'cowgirl');
   assert.ok(profile.sevens.cowgirl.owned);
-  assert.ok(!out.price && profile.bottles['1-7'], 'a boss hands the bottle over');
+  assert.ok(profile.bottles['1-7']);
+  assert.ok(out.rewards.lines.some(l => l.v === D.MONEY.purse * D.UNIT[2]), 'the purse is in the next world\u2019s money');
   assert.strictEqual(run.stage, 'wish');
   const opts = E.wishOptions(run, P.makeRng(3));
   assert.strictEqual(opts.length, 3);
@@ -388,19 +435,19 @@ t('hangovers stack their rules and beating the campaign unlocks the next one', f
   function at(h, w, b) { const r = runAt(w, b); r.hangover = h; return r; }
   assert.strictEqual(E.newRun('campaign', 1, 99).hangover, 7, 'clamped to the top of the ladder');
   assert.strictEqual(E.newRun('endless', 1, 5).hangover, 0, 'endless has no hangovers');
-  assert.strictEqual(E.newRun('campaign', 1, 1).cash, 12);
-  assert.strictEqual(E.newRun('campaign', 1, 2).cash, 6);
+  assert.strictEqual(E.newRun('campaign', 1, 1).cash, 120);
+  assert.strictEqual(E.newRun('campaign', 1, 2).cash, 60);
   const base = E.barInfo(at(0, 3, 7)), reg = E.barInfo(at(0, 3, 2));
   assert.strictEqual(E.barInfo(at(1, 3, 7)).target, Math.round(base.target * 1.25 / 10) * 10, 'H1: bosses +25%');
   assert.strictEqual(E.barInfo(at(1, 3, 2)).target, reg.target, 'H1 leaves regular bars alone');
   assert.strictEqual(E.barInfo(at(4, 3, 2)).hands, reg.hands - 1, 'H4: one fewer hand');
   assert.strictEqual(E.barInfo(at(7, 3, 2)).target, Math.round(reg.target * 1.25 / 10) * 10, 'H7: every bar +25%');
   assert.strictEqual(E.barInfo(at(7, 3, 7)).target, Math.round(base.target * 1.5625 / 10) * 10, 'H1 and H7 stack on bosses');
-  assert.strictEqual(new E.Bar(at(3, 3, 2), {}, P.makeRng(1)).drinkPrice('beer'), new E.Bar(at(0, 3, 2), {}, P.makeRng(1)).drinkPrice('beer') + 1, 'H3: drinks +$1');
+  assert.strictEqual(new E.Bar(at(3, 3, 2), {}, P.makeRng(1)).drinkPrice('beer'), new E.Bar(at(0, 3, 2), {}, P.makeRng(1)).drinkPrice('beer') + D.UNIT[3], 'H3: drinks +1');
   assert.strictEqual(E.drunkLimit(at(6, 1, 1)), E.drunkLimit(at(5, 1, 1)) - 2, 'H6: drunk limit -2');
   const s0 = E.rollShop(at(0, 2, 2), P.makeRng(4)), s5 = E.rollShop(at(5, 2, 2), P.makeRng(4));
-  s0.trinkets.forEach(function (it, i) { assert.strictEqual(s5.trinkets[i].cost, it.cost + 1, 'H5: trinkets +$1'); });
-  s0.tips.forEach(function (it, i) { assert.strictEqual(s5.tips[i].cost, it.cost + 1, 'H5: tips +$1'); });
+  s0.trinkets.forEach(function (it, i) { assert.strictEqual(s5.trinkets[i].cost, it.cost + D.UNIT[2], 'H5: trinkets +1'); });
+  s0.tips.forEach(function (it, i) { assert.strictEqual(s5.tips[i].cost, it.cost + D.UNIT[2], 'H5: tips +1'); });
 
   const profile = { hangover: 2 };
   let bar = new E.Bar(at(2, 7, 7), {}, P.makeRng(5));
@@ -415,21 +462,14 @@ t('hangovers stack their rules and beating the campaign unlocks the next one', f
   assert.strictEqual(out.hangoverUnlocked, undefined);
 });
 
-t('losing a bar keeps you at that bar with half your cash, never below $8', function () {
-  let run = runAt(2, 4, 30);
-  let bar = new E.Bar(run, {}, P.makeRng(5));
-  bar.over = 'lost'; bar.overReason = 'lastcall';
-  bar.finish({});
-  assert.strictEqual(run.bar, 4);
-  assert.strictEqual(run.reachB, 4);
-  assert.strictEqual(run.stage, 'map');
-  assert.strictEqual(run.cash, 15);
-  run = runAt(2, 1, 3);
-  bar = new E.Bar(run, {}, P.makeRng(5));
-  bar.over = 'lost';
-  bar.finish({});
-  assert.strictEqual(run.bar, 1);
-  assert.strictEqual(run.cash, 8);
+t('losing a bar costs the chips on the table; only passing out touches your pocket', function () {
+  for (const [why, left] of [['lastcall', 750], ['passout', 375]]) {
+    const run = runAt(2, 4, 30), bar = new E.Bar(run, {}, P.makeRng(5));
+    bar.chips = 200; bar.over = 'lost'; bar.overReason = why;
+    const out = bar.finish({});
+    assert.deepStrictEqual([run.bar, run.reachB, run.stage], [4, 4, 'map']);
+    assert.deepStrictEqual([run.cash, out.chipsLost, out.cashLost], [left, 200, 750 - left]);
+  }
 });
 
 t('the shop sells trinkets and tips and respects pockets', function () {
@@ -530,8 +570,7 @@ t('the Big Bet: one pair, four cards mucked before the flop, triple proof, strai
 
 t('losing the Big Bet costs half your chips', function () {
   const bar = new E.Bar(runAt(1, 1), {}, P.makeRng(5), { abilities: { bigBet: true } });
-  bar.chips = 100;
-  bar.startHand(); deal(bar);
+  bar.startHand(); bar.buyChips(10); bar.chips = 100; deal(bar);
   rig(bar, [[2, 0], [3, 1], [7, 2], [2, 3], [8, 0], [3, 2]], [[14, 0], [14, 1]], [[13, 2], [9, 3], [4, 0], [5, 2], [11, 3]]);
   bar.bigBet(0); bar.advance(); bar.advance(); bar.showdown();
   assert.strictEqual(bar.hand.result.outcome, 'lose');
@@ -552,7 +591,6 @@ t('bottles fill with how well you cleared the bar; one-hand clears are limited e
   out = bar.finish(profile);
   assert.strictEqual(out.fill, 1, 'one hand, double the target');
   assert.ok(out.ltd && out.newLtd);
-  assert.ok(E.buyBottle(run, profile, '1-1').ok, 'the best pour of both wins');
   assert.ok(Ach.onShelf(profile).indexOf('brimming') >= 0);
   assert.strictEqual(profile.bottles['1-1'].fill, 1);
   assert.ok(profile.bottles['1-1'].ltd);
@@ -565,7 +603,7 @@ t('bottles fill with how well you cleared the bar; one-hand clears are limited e
   assert.ok(profile.bottles['1-1'].ltd);
 });
 
-t('the map: travel to any beaten bar, replays pay half and never move the frontier', function () {
+t('the map: travel to any beaten bar, a boss pays his purse once, and replays never move the frontier', function () {
   const run = runAt(2, 4, 20);
   assert.ok(E.canPlay(run, 1, 3) && E.canPlay(run, 2, 4));
   assert.ok(!E.canPlay(run, 2, 5) && !E.canPlay(run, 3, 1));
@@ -573,18 +611,17 @@ t('the map: travel to any beaten bar, replays pay half and never move the fronti
   assert.ok(E.travel(run, 1, 3));
   let bar = new E.Bar(run, {}, P.makeRng(5));
   assert.strictEqual(bar.info.firstClear, false);
-  assert.strictEqual(bar.info.reward, Math.ceil(D.barReward(1, 3) / 2));
   bar.over = 'won'; bar.chips = bar.info.target; bar.handNo = 2; bar.handsLeft = 3;
   let out = bar.finish({});
   assert.ok(out.replay);
   assert.strictEqual(run.reachW, 2); assert.strictEqual(run.reachB, 4);
   assert.strictEqual(run.stage, 'shop');
-  // losing a replay costs cash but no ground
-  E.travel(run, 1, 2); run.cash = 40;
+  // losing a replay costs no ground
+  E.travel(run, 1, 2); run.cash = 400;
   bar = new E.Bar(run, {}, P.makeRng(5));
   bar.over = 'lost'; bar.overReason = 'lastcall';
   bar.finish({});
-  assert.strictEqual(run.cash, 20);
+  assert.strictEqual(run.cash, 400);
   assert.strictEqual(run.reachB, 4);
   // replaying a boss gives no second wish
   E.travel(run, 1, 7);
@@ -592,16 +629,16 @@ t('the map: travel to any beaten bar, replays pay half and never move the fronti
   bar.over = 'won'; bar.chips = bar.info.target; bar.handNo = 2;
   out = bar.finish({ sevens: { cowgirl: { owned: true, xp: 0 } } });
   assert.strictEqual(run.stage, 'shop');
+  assert.ok(!out.rewards.lines.some(l => /purse/.test(l.label)), 'no second purse');
   // old saves without a frontier get one
   const old = { world: 3, bar: 2 };
   E.migrateRun(old);
   assert.strictEqual(old.reachW, 3); assert.strictEqual(old.reachB, 2);
 });
 
-t('the pairing clock appears in world 2 and tightens', function () {
+t('ten seconds to pair your cards, from world 2 on', function () {
   const secs = [1, 2, 3, 4, 5, 6, 7].map(function (w) { return new E.Bar(runAt(w, 1), {}, P.makeRng(1)).info.seconds; });
-  assert.strictEqual(secs[0], 0);
-  for (let i = 2; i < 7; i++) assert.ok(secs[i] < secs[i - 1] && secs[i] >= 15);
+  assert.deepStrictEqual(secs, [0, 10, 10, 10, 10, 10, 10]);
 });
 
 t('achievements: hands, drinks, bars', function () {
@@ -628,7 +665,7 @@ t('achievements: hands, drinks, bars', function () {
   ['sober_bar', 'onehand', 'w1', 'brimming'].forEach(function (id) { assert.ok(got.indexOf(id) >= 0, id); });
   got = Ach.onBarEnd(profile, { won: false, reason: 'passout', info: { mode: 'campaign', worldId: 1 } });
   assert.ok(got.indexOf('passout') >= 0);
-  got = Ach.onState(profile, { cash: 120, trinkets: [1, 2, 3, 4, 5] }, 5);
+  got = Ach.onState(profile, { cash: 1000, trinkets: [1, 2, 3, 4, 5] }, 5);
   assert.ok(got.indexOf('rich') >= 0 && got.indexOf('packrat') >= 0);
   assert.ok(Ach.count(profile) >= D.BIG_BET.unlockAt);
   assert.ok(Ach.bigBetUnlocked(profile), 'ten achievements unlock the Big Bet');
@@ -737,14 +774,13 @@ t('the portal reaches the worlds you have reached, and lets a winner back in', f
   const old = { run: null, campaignWon: true };
   assert.ok(E.portal(old, 5));
   const bar = new E.Bar(old.run, {}, P.makeRng(3)); bar.over = 'won'; bar.chips = bar.info.target; bar.handNo = 1; bar.finish(old);
-  assert.strictEqual(old.run.stage, 'shop'); assert.strictEqual(old.run.reachW, 8); assert.ok(old.held['5-1'].fill >= 0.75);
+  assert.strictEqual(old.run.stage, 'shop'); assert.strictEqual(old.run.reachW, 8); assert.ok(old.bottles['5-1'].fill >= 0.75);
 });
 
 t('fuzz: endless mode keeps going and ends on a loss', function () {
   const rng = P.makeRng(77);
   for (let rep = 0; rep < 25; rep++) {
     const run = E.newRun('endless', rng.int(1e9));
-    run.cash = 40;
     const profile = {};
     let guard = 0;
     while (!run.over && guard++ < 40) {
@@ -770,21 +806,21 @@ function barWith(world, b, gim, trinkets) {
 const WIN = [[[14, 0], [14, 1], [8, 3], [6, 0], [10, 2], [12, 3]], [[3, 0], [4, 1]], [[2, 2], [5, 3], [9, 0], [11, 1], [7, 2]]];
 const LOSE = [[[2, 0], [3, 1], [4, 2], [6, 3], [7, 0], [8, 1]], [[14, 0], [14, 1]], [[14, 2], [13, 3], [9, 0], [9, 2], [12, 3]]];
 
-t('Blood Debt: each loss costs a dollar more, a win resets it', function () {
+t('Blood Debt: each loss costs one more, a win resets it', function () {
   const bar = barWith(4, 1, 'none');
   assert.strictEqual(bar.info.pressure.id, 'blood');
   for (const lose of [1, 2]) {
-    const cash = bar.run.cash;
+    const cash = bar.run.cash + bar.bought;
     bar.startHand(); deal(bar); rig(bar, LOSE[0], LOSE[1], LOSE[2]);
     assert.strictEqual(playRigged(bar, [1, 2]).outcome, 'lose');
-    assert.strictEqual(cash - bar.run.cash, lose);
+    assert.strictEqual(cash - bar.run.cash - bar.bought, lose * D.UNIT[4]);
   }
   bar.startHand(); deal(bar); rig(bar, WIN[0], WIN[1], WIN[2]);
   assert.strictEqual(playRigged(bar, [1, 2]).outcome, 'win');
   assert.strictEqual(bar.bloodDebt, 1);
 });
 
-t('Divine Tax: pay $3 or give up your highest card', function () {
+t('Divine Tax: pay three or give up your highest card', function () {
   const bar = barWith(2, 7, 'priest');
   const hand = [[2, 0], [5, 1], [7, 2], [13, 3], [8, 0], [3, 1]];
   bar.startHand(); deal(bar); rig(bar, hand, [[3, 2], [4, 3]], WIN[2]);
@@ -793,7 +829,7 @@ t('Divine Tax: pay $3 or give up your highest card', function () {
   assert.deepStrictEqual(bar.hand.tax.slots, [3]);
   assert.ok(!bar.discard(0).ok, 'no discarding until the tax is settled');
   assert.ok(bar.payTax().ok);
-  assert.strictEqual(bar.run.cash, 97);
+  assert.strictEqual(bar.run.cash, 97 * 25 - bar.bought);
   assert.strictEqual(bar.hand.need, 'discard');
   assert.ok(!bar.hand.player[3].dead);
   bar.discard(0); bar.advance(); bar.discard(2); bar.advance(); bar.showdown();
@@ -844,7 +880,7 @@ t('Tin Star pays a push in full without making it a win', function () {
 
 t('Wanted Poster: boss bars pay 50% more', function () {
   const bar = barWith(1, 7, 'sheriff', ['poster']);
-  assert.strictEqual(bar.rewards().lines[0].v, Math.round(bar.info.reward * 1.5));
+  assert.ok(bar.rewards().lines.some(l => l.v === D.MONEY.purse * D.UNIT[2] * 1.5));
 });
 
 t("Jealousy and the Ferryman's Cut take cash from a win", function () {
@@ -853,7 +889,7 @@ t("Jealousy and the Ferryman's Cut take cash from a win", function () {
     bar.startHand(); deal(bar); rig(bar, WIN[0], WIN[1], WIN[2]);
     const res = playRigged(bar, [1, 2]);
     assert.strictEqual(res.outcome, 'win');
-    assert.strictEqual(bar.run.cash, 98, g + ': a pair costs $2, two pairs thrown cost $2');
+    assert.strictEqual(bar.run.cash, 98 * D.UNIT[4] - bar.bought, g + ': a pair costs two, two pairs thrown cost two');
   }
 });
 
@@ -883,30 +919,22 @@ t('Crosscurrent, Interference and Undertow change cards mid-hand', function () {
   assert.ok(has(bar.advance(), 'replace', 'undertow'));
 });
 
-t('the house starts you with chips, so the first hand can carry a bet', function () {
-  const bar = new E.Bar(runAt(1, 1), {}, P.makeRng(5));
-  bar.startHand();
-  assert.strictEqual(bar.chips, 15);
-  bar.placeBet(15); assert.strictEqual(bar.hand.bet, 15);
-});
-
 t('no blind, no cards: 2% of the target, all you have if you have less, nothing if you are broke', function () {
   const bar = new E.Bar(runAt(1, 1), {}, P.makeRng(5));
-  bar.startHand();
+  bar.startHand(); bar.buyChips(10);
   assert.strictEqual(bar.blind(), 3);
   const no = bar.deal(); assert.ok(!no.ok && /3 chips/.test(no.why)); assert.strictEqual(bar.hand.need, 'order');
   bar.placeBet(2); assert.ok(!bar.deal().ok);
   bar.placeBet(3); assert.ok(bar.deal().ok);
-  const low = new E.Bar(runAt(1, 1), {}, P.makeRng(5)); low.chips = 2; low.startHand(); assert.strictEqual(low.blind(), 2);
-  const broke = new E.Bar(runAt(1, 1), {}, P.makeRng(5)); broke.chips = 0; broke.startHand(); assert.strictEqual(broke.blind(), 0); assert.ok(broke.deal().ok, 'never stuck');
+  const low = new E.Bar(runAt(1, 1), {}, P.makeRng(5)); low.startHand(); low.buyChips(10); low.chips = 2; assert.strictEqual(low.blind(), 2);
+  const broke = new E.Bar(runAt(1, 1), {}, P.makeRng(5)); broke.startHand(); broke.buyChips(10); broke.chips = 0; assert.strictEqual(broke.blind(), 0); assert.ok(broke.deal().ok, 'never stuck');
 });
 
 t('a bet pays even money: won, lost, or returned on a push; never more than your chips', function () {
   const seen = {};
   for (let seed = 1; seed < 400 && !(seen.win && seen.lose && seen.tie); seed++) {
     const bar = new E.Bar(runAt(1, 1), {}, P.makeRng(seed));
-    bar.chips = 40;
-    bar.startHand();
+    bar.startHand(); bar.buyChips(10); bar.chips = 40;
     bar.placeBet(999); assert.strictEqual(bar.hand.bet, 40);
     bar.placeBet(-5); assert.strictEqual(bar.hand.bet, 0);
     bar.placeBet(30);
@@ -923,17 +951,18 @@ t('a bet pays even money: won, lost, or returned on a push; never more than your
 
 t('clothes: you start in your underpants, boss pieces are won, the rest is bought once with journey cash', function () {
   const Wd = require('../js/wardrobe.js');
-  const p = { sevens: {}, wardrobe: {}, wears: {} }, run = { cash: 10, over: false };
+  const p = { sevens: {}, wardrobe: {}, wears: {} }, run = { cash: 60, over: false }; p.stash = 40;
   assert.deepStrictEqual(Wd.look(p), { hat: 'none', jacket: 'none', legs: 'none', face: 'none', boots: 'none' });
   const old = { wears: { hat: 'cap' }, wardrobe: { 'hat-cap': true } }; Wd.keepOld(old);
   assert.deepStrictEqual(Wd.look(old), { hat: 'cap', jacket: 'coat', legs: 'grey', face: 'none', boots: 'brown' }, 'an older save stays dressed');
   assert.ok(Wd.has(old, 'hat', 'bowler'));
   assert.ok(!Wd.wear(p, 'hat', 'top') && !Wd.wear(p, 'hat', 'constructor') && !Wd.wear(p, 'hat', 'sheriff'));
   assert.ok(!Wd.buy(p, null, 'hat', 'cap').ok && !Wd.buy(p, run, 'hat', 'top').ok && !Wd.buy(p, run, 'hat', 'sheriff').ok);
-  assert.strictEqual(run.cash, 10);
+  assert.strictEqual(run.cash, 60);
   assert.ok(Wd.buy(p, run, 'hat', 'cap').ok);
-  assert.strictEqual(run.cash, 5); assert.strictEqual(Wd.look(p).hat, 'cap');
-  assert.ok(!Wd.buy(p, run, 'hat', 'cap').ok); assert.strictEqual(run.cash, 5);
+  assert.strictEqual(run.cash, 10); assert.strictEqual(Wd.look(p).hat, 'cap');
+  assert.ok(!Wd.buy(p, run, 'hat', 'cap').ok); assert.strictEqual(run.cash, 10);
+  assert.ok(!Wd.buy(p, run, 'hat', 'top').ok && p.stash === 40);
   p.sevens[D.SEVEN_ORDER[0]] = { owned: true };
   assert.ok(Wd.wear(p, 'jacket', 'sheriff'));
   p.wears.boots = 'nonsense';
@@ -972,9 +1001,23 @@ t('every drink has its own burp', () => {
   assert.strictEqual(new Set(lines).size, lines.length);
 });
 
+t('chip tricks: bosses teach theirs, each store sells its own once, for good', () => {
+  const run = runAt(2, 2, 50), p = { bottles: { '1-7': { fill: 0.5 } } }, known = () => D.TRICKS.filter(x => E.knowsTrick(p, x)).map(x => x.key);
+  E.rollShop(run, P.makeRng(4));
+  assert.deepStrictEqual(known(), ['shuffle', 'waterfall']);
+  assert.strictEqual(E.trickForSale(p, run).key, 'serpent');
+  assert.ok(E.buyTrick(p, run).ok); assert.strictEqual(run.cash, (50 - D.TRICK_COST) * 25);
+  assert.strictEqual(E.trickForSale(p, run).key, 'lasso', 'then the one you missed');
+  run.cash = 0; assert.ok(!E.buyTrick(p, run).ok);
+  run.cash = 9999; assert.ok(E.buyTrick(p, run).ok); assert.ok(!E.buyTrick(p, run).ok, 'nothing left'); assert.strictEqual(E.trickForSale(p, run), null);
+  assert.deepStrictEqual(known(), ['shuffle', 'waterfall', 'lasso', 'serpent']);
+  const src = require('fs').readFileSync(__dirname + '/../js/scene3d.js', 'utf8');
+  D.TRICKS.forEach(x => assert.ok(src.includes('    ' + x.key + ': function (p'), x.key));
+});
+
 t('a journey saved by any older version can be played on', () => {
   Object.entries(require('./old-saves.json')).forEach(([from, p]) => {
-    const run = E.migrateRun(p.run), rng = P.makeRng(5);
+    const run = E.migrate(p).run, rng = P.makeRng(5);
     for (let i = 0; i < 150 && run.reachW < 4; i++) {
       const bar = new E.Bar(run, p.sevens, P.makeRng(rng.int(1e9)));
       Bot.playBar(bar, { rng: rng, drinks: 'smart', sevens: 'eager' });

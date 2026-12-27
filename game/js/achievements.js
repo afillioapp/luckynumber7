@@ -94,7 +94,7 @@
   function onState(profile, run, pockets) {
     var out = [];
     if (!run) return out;
-    if (run.cash >= 100) earn(profile, 'rich', out);
+    if (run.cash >= 1000) earn(profile, 'rich', out);
     if (pockets && run.trinkets.length >= pockets) earn(profile, 'packrat', out);
     return out;
   }

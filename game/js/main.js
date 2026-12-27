@@ -12,7 +12,7 @@
 
   /* ---------------- save ---------------- */
   function freshProfile() {
-    return { v: 1, settings: { sound: true, music: true, ambience: true }, bottles: {}, sevens: {}, theBottle: 0, campaignWon: false, endlessBest: 0, run: null, endless: null, ach: {}, tried: {}, decks: {}, cursors: {}, wardrobe: {}, wears: {}, bare: true };
+    return { v: 1, settings: { sound: true, music: true, ambience: true }, bottles: {}, sevens: {}, theBottle: 0, campaignWon: false, endlessBest: 0, run: null, endless: null, ach: {}, tried: {}, decks: {}, cursors: {}, wardrobe: {}, wears: {}, bare: true, stash: 0 };
   }
   function load() {
     try {
@@ -23,7 +23,7 @@
           if (!p.bare) M.Wardrobe.keepOld(p);
           for (var k in f) if (p[k] === undefined) p[k] = f[k];
           Object.keys(p.bottles || {}).forEach(function (bk) { if (p.bottles[bk] === true) p.bottles[bk] = { fill: 0.5, ltd: false, n: 1 }; });
-          if (p.run) E.migrateRun(p.run);
+          E.migrate(p);
           p.ach = p.ach || {};
           return p;
         }
@@ -53,11 +53,12 @@
     var on = M.Wardrobe.look(profile), j = M.Wardrobe.ITEMS.jacket[on.jacket];
     UI.setLook(on); S.setSleeve(j.sleeve || j.cloth); M.Room.show(profile);
   }
+  D.moneyWorld = function () { var r = purse(); return r && r.mode !== 'endless' ? Math.min(7, r.world) : 1; };
   function purse() { return run && !run.over ? run : profile.run && !profile.run.over ? profile.run : null; }
   function closet(slotName) {
     if (slotName) closetSlot = slotName;
     S.setHome(true); M.Room.focus(true);
-    UI.player(profile, closetSlot, bar ? 'You can change here, but the shop is closed until you leave the bar.' : purse() ? purse().cash : 'Start a journey to earn cash for new clothes.', 'back');
+    UI.player(profile, closetSlot, bar ? 'You can change here, but the shop is closed until you leave the bar.' : (purse() ? purse().cash : 0) + (profile.stash || 0), 'back');
   }
   var closetSlot = 'hat';
 
@@ -130,7 +131,7 @@
       [2850, 3200, 3550].forEach(function (ms) { setTimeout(function () { Au.sfx('drink'); }, ms - early); });
       await S.drinkUp(plain);
     } else { await wait(plain ? 0.6 : 2.6); Au.sfx('drink'); }
-    UI.youSay(null); Au.burp(id);
+    UI.youSay(null); Au.burp(id); UI.tint(D.DRINKS[id].icon.color, !plain);
     busy = false;
     if (b === bar && bar.hand) await play(bar.orderDrink(id));
   }
@@ -200,7 +201,7 @@
       if (!run.wishOpts) run.wishOpts = E.wishOptions(run, rng);
       var out = lastOut && lastOut.seven ? lastOut : { info: info, seven: info.world.seven, newSeven: false, bottleKey: info.bottleKey, bottleName: info.bottleName, rewards: { lines: [], total: 0 } };
       save();
-      UI.wish(out, run.wishOpts);
+      UI.wish(out, run.wishOpts, E.nextUnit(run));
       return;
     }
     if (run.stage === 'final') {
@@ -212,7 +213,7 @@
       setWorld(info.world, null);
       if (!run.shop) E.rollShop(run, rng);
       save();
-      UI.shop(run, shopName(info));
+      UI.shop(run, shopName(info), profile);
       return;
     }
     run.stage = 'map';
@@ -239,7 +240,21 @@
     var worn = M.Room && M.Wardrobe.look(profile), bare = worn && worn.jacket === 'none' && worn.legs === 'none';
     UI.say(bare && Math.random() < 0.5 ? pick(D.HERO.bare) : D.QUIPS.start[info.gim] || pick(GENERIC_START), 3.4);
     busy = false;
+    if (bar.loan) UI.toast('Your pocket is empty. The barkeeper lends you <b>' + D.dollars(bar.loan) + '</b> and will take it back from your next win.', 'gold');
     nextHand();
+  }
+
+  /* Buying chips: buying = how many dollars the slider shows, null once you are playing. */
+  var buying = null;
+  function offerChips() {
+    var i = bar.info, u = i.unit, most = bar.canBuy();
+    buying = Math.max(i.buyMin, Math.min(most, Math.floor((run.cash - 10 * u) / 10) * 10));      // leaves enough for a few drinks
+  }
+  function buyChips() {
+    var n = buying; buying = null;
+    if (n > 0 && !bar.buyChips(n).ok) { Au.sfx('deny'); if (!bar.bought) offerChips(); refresh(); return; }
+    if (n > 0) { Au.sfx('coin'); S.setChips(bar.chips / bar.info.target); if (S.setStake) S.setStake(bar.hand.bet / bar.chips); }
+    refresh();
   }
 
   async function nextHand() {
@@ -248,14 +263,16 @@
     S.setChips(bar.chips / bar.info.target);
     S.setHighlight(null);
     S.setInteract({ mode: 'none', selSlot: -1, selPair: -1, targets: null, locked: -1, hoverUid: null });
-    UI.banner(null); UI.tally(null); UI.floatLabel('muck-label', '');
+    UI.banner(null); UI.tally(null); UI.floatLabel('muck-label', ''); UI.tint(null);
+    if (!bar.bought) offerChips(); else buying = null;
     await play(bar.startHand());
   }
 
   /* The best hand you can see right now; hidden cards never count, so the ladder gives nothing away. */
   function bestSeen() { return Math.max.apply(null, (bar.snap().hints || []).map(function (x) { return x ? x.cat : -1; }).concat(-1)); }
   function showGuide(h) {
-    UI.guide({ blind: bar.blind(), bet: h.bet, chips: bar.chips, open: h.need === 'order', cat: h.need === 'done' ? (h.result ? h.result.player.cat : -1) : S.setStake ? bestSeen() : -1,
+    UI.guide({ buy: h.need === 'order' && buying !== null ? { n: buying, min: bar.bought ? 0 : bar.info.buyMin, max: bar.canBuy(), full: bar.canBuy() + bar.bought >= bar.info.buyMax } : null, more: h.need === 'order' && bar.bought ? bar.canBuy() : 0,
+      blind: bar.blind(), bet: h.bet, chips: bar.chips, open: h.need === 'order', cat: h.need === 'done' ? (h.result ? h.result.player.cat : -1) : S.setStake ? bestSeen() : -1,
       points: D.HANDS.map(function (x, i) { return x.base + x.inc * ((run.levels[i] || 1) - 1); }) });
   }
   var lastClink = 0;
@@ -269,11 +286,9 @@
   }
   /* Dicky feels every drink you take. Sober: calm. Tipsy: dances. Drunk: giddy. Very drunk or worse: in tears. Hands won and lost only pass over his face. */
   var DICKY_MOOD = ['neutral', 'happy', 'happy', 'sad', 'sad'];
-  /* Click the bottle to pay for it out of tonight's winnings; free when the boss hands it over or you own one already. */
+  /* Click the bottle to buy it with the chips on the table. */
   async function takePrize() {
     if (busy || !bar || bar.over !== 'won') return;
-    var short = E.bottleCost(profile, bar.info) - run.cash - bar.rewards().total;
-    if (short > 0) { Au.sfx('deny'); UI.toast('You are $' + short + ' short. The bar will keep the bottle for you.', 'bad'); return; }
     if (bar.info.bottleKey) {
       busy = true;
       UI.prize(bar.info, 'taken'); UI.mainBtn('', false);
@@ -281,16 +296,10 @@
       await S.wait(0.8);
       busy = false;
     }
-    finishBar(true);
-  }
-  function buyBottle(key) {
-    var r = E.buyBottle(run, profile, key);
-    if (!r.ok) { Au.sfx('deny'); UI.toast(r.why, 'bad'); return false; }
-    Au.sfx('bottle'); announce(Ach.onShelf(profile));
-    return true;
+    finishBar();
   }
 
-  async function finishBar(buy) {
+  async function finishBar() {
     if (busy) return;
     busy = true;
     var out = bar.finish(profile);
@@ -300,7 +309,6 @@
     S.setChips(-1);
     announce(Ach.onBarEnd(profile, out));
     bar = null; runBackup = null;
-    if (buy && out.price) out.bought = buyBottle(out.bottleKey);
     save();
     UI.showHud(false);
     UI.banner(null); UI.tally(null);
@@ -310,7 +318,7 @@
     busy = false;
     if (out.won) {
       Au.sfx('bottle');
-      if (run.stage === 'wish') { run.wishOpts = E.wishOptions(run, rng); save(); UI.wish(out, run.wishOpts); }
+      if (run.stage === 'wish') { run.wishOpts = E.wishOptions(run, rng); save(); UI.wish(out, run.wishOpts, E.nextUnit(run)); }
       else if (run.stage === 'final') UI.finale(out);
       else UI.win(out, run.cash);
     } else {
@@ -363,7 +371,7 @@
       case 'pay':
         Au.sfx('chip');
         if (e.broke) UI.toast('You cannot pay the ' + e.label.toLowerCase() + '. Proof halved this hand.', 'bad');
-        else UI.toast(e.label + ' −$' + e.amount);
+        else UI.toast(e.label + ' ' + D.dollars(-e.amount));
         await wait(0.2);
         break;
       case 'deal':
@@ -414,8 +422,8 @@
         break;
       case 'tax':
         S.dealerPulse(); Au.sfx('boss');
-        UI.toast(e.by === 'priest' ? '<b>Divine Tax:</b> the High Priest demands your highest card. Pay $3 or give it up.'
-          : '<b>Strategic Omniscience:</b> Athena names your strongest pair. Pay $3 or give up one of its cards.', 'boss');
+        UI.toast(e.by === 'priest' ? '<b>Divine Tax:</b> the High Priest demands your highest card. Pay ' + D.dollars(e.st.hud.tax.cost) + ' or give it up.'
+          : '<b>Strategic Omniscience:</b> Athena names your strongest pair. Pay ' + D.dollars(e.st.hud.tax.cost) + ' or give up one of its cards.', 'boss');
         S.setInteract({ mode: 'target', targets: e.slots.map(function (s) { return bar.hand.player[s].uid; }), selUid: null });
         await wait(0.5);
         break;
@@ -590,6 +598,7 @@
   /* ---------------- controls for the current moment ---------------- */
   function hintFor(h) {
     if (target) return target.hint;
+    if (h.need === 'order' && buying !== null) return bar.bought ? 'Slide to choose how many more chips you want.' : D.dollars(1) + ' buys one chip. Keep some money in your pocket: it pays for the drinks.';
     if (h.need === 'order') return poured ? 'Click the glass to drink it. You only pay, and it only counts, once you drink.' : (bar.hand.bet < bar.blind() ? 'Slide at least ' + bar.blind() + ' chips to the middle: your blind. Order a drink if you dare.' : 'Order a drink for a multiplier, or play it sober. Then deal.');
     if (h.need === 'arrange') {
       if (h.noSwap) return 'Your cards are shuffled blind. Nothing to arrange: see the flop.' + (timer ? ' The clock is running.' : '');
@@ -598,7 +607,7 @@
     }
     if (h.need === 'discard') return (h.street === 'flop' ? 'The flop. ' : 'The turn. ') + 'Click the pair you will throw away. Its cards join your muck.';
     if (h.need === 'showdown') return S.setStake ? 'The river. Click your green cards to show them to the dealer.' : 'The river. Your last pair plays the dealer.';
-    if (h.need === 'tax') return h.tax.slots.length > 1 ? 'Pay $3, or click the named card you will give up.' : 'Pay $3 to keep the glowing card, or give it up.';
+    if (h.need === 'tax') return h.tax.slots.length > 1 ? 'Pay ' + D.dollars(h.tax.cost) + ', or click the named card you will give up.' : 'Pay ' + D.dollars(h.tax.cost) + ' to keep the glowing card, or give it up.';
     return '';
   }
   function labels(snap, h) {
@@ -626,16 +635,15 @@
   /* No blind, no cards. */
   function dealBtn() {
     if (bar.hand.need !== 'order') return;
-    var cost = 0, short = bar.hand.bet < bar.blind();
-    if (bar.pressure('tab')) cost = D.tabCost(bar.info.barNo);
-    if (bar.pressure('toll')) cost = Math.pow(2, bar.handNo);
-    UI.mainBtn(short ? 'Blind: ' + bar.blind() + ' chips' : (poured ? 'Leave it and deal' : 'Deal') + (cost ? ' · $' + cost : ''), !short);
+    if (buying !== null) { UI.mainBtn(buying ? 'Buy ' + D.dollars(buying) + ' of chips' : 'Back to the table', true); UI.hint(hintFor(bar.hand)); return; }
+    var cost = bar.tableFee(), short = bar.hand.bet < bar.blind();
+    UI.mainBtn(short ? 'Blind: ' + bar.blind() + ' chips' : (poured ? 'Leave it and deal' : 'Deal') + (cost ? ' · ' + D.dollars(cost) : ''), !short);
     UI.hint(hintFor(bar.hand));
   }
   function refresh() {
     if (!bar || !bar.hand) return;
     var h = bar.hand, hud = bar.hud(), snap = bar.snap();
-    UI.prize(bar.info, bar.over === 'won' ? 'won' : 'stand', E.bottleCost(profile, bar.info));
+    UI.prize(bar.info, bar.over === 'won' ? 'won' : 'stand');
     lastSnap = snap;
     var tipsy = UI.drunkLevel(hud.drunk, hud.limit); S.setDickyMood(DICKY_MOOD[tipsy], tipsy);
     UI.hud(hud, { keepScore: h.need === 'done' });
@@ -660,7 +668,7 @@
       return;
     }
     if (h.need === 'order') {
-      UI.drinkMenu(bar.menu());
+      UI.drinkMenu(bar.menu(), bar.info.unit);
       dealBtn();
       UI.altBtn(poured ? 'Drink it' : null, true);
       S.setInteract({ mode: 'none', selSlot: -1, selPair: -1 });
@@ -678,13 +686,13 @@
       UI.altBtn(bar.canAllIn() ? 'All in ×2' : null, true, true);
       S.setInteract({ mode: S.setStake ? 'ready' : 'none', selPair: -1, selSlot: -1, locked: -1 });
     } else if (h.need === 'tax') {
-      UI.mainBtn('Pay $' + h.tax.cost, run.cash >= h.tax.cost);
+      UI.mainBtn('Pay ' + D.dollars(h.tax.cost), run.cash >= h.tax.cost);
       UI.altBtn(h.tax.slots.length > 1 ? null : 'Give it up', true);
       S.setInteract({ mode: 'target', targets: h.tax.slots.map(function (s) { return h.player[s].uid; }), selUid: null });
     } else if (h.need === 'done') {
       UI.drinkMenu(null);
       UI.altBtn(null);
-      UI.mainBtn(bar.over === 'won' ? (E.bottleCost(profile, bar.info) || !bar.info.bottleKey ? 'Collect your winnings' : 'Take the bottle') : (bar.over === 'lost' ? 'Stagger out' : 'Next hand'), true);
+      UI.mainBtn(bar.over === 'won' ? (bar.info.bottleKey ? 'Buy the bottle · ' + D.dollars(bar.info.target) : 'Collect your winnings') : (bar.over === 'lost' ? 'Stagger out' : 'Next hand'), true);
       S.setInteract({ mode: 'none' });
     } else {
       UI.mainBtn('', false); UI.altBtn(null);
@@ -697,6 +705,7 @@
     var h = bar.hand;
     Au.sfx('click');
     if (h.need === 'order') {
+      if (buying !== null) { buyChips(); return; }
       if (h.bet < bar.blind()) { UI.say('No blind, no cards.', 2); Au.sfx('deny'); return; }
       if (poured) { poured = null; S.setDrinks(h.drinks); }
       await play(bar.deal());
@@ -709,7 +718,7 @@
     } else if (h.need === 'showdown') await play(bar.showdown());
     else if (h.need === 'tax') await play(bar.payTax());
     else if (h.need === 'done') {
-      if (bar.over === 'won' && !E.bottleCost(profile, bar.info)) { takePrize(); return; }
+      if (bar.over === 'won') { takePrize(); return; }
       if (bar.over) { finishBar(); return; }
       busy = true;
       clearBtns(); UI.banner(null); UI.tally(null);
@@ -766,19 +775,20 @@
     for (var i = 0; i < 8; i++) setTimeout(function () { Au.sfx('chip'); }, 250 + i * 110);
   }
 
-  /* Every dealer shuffles twice. Ask a third time and the gun comes out; ask again and it points at Dicky, and that is the last time you can ask in this bar. */
+  /* Every dealer shuffles twice. Ask a third time and their weapon comes out; ask again and it points at Dicky, and that is the last time you can ask in this bar. */
   var GUN = {
     you: ['Third time. Ask me again. Go on.', 'The deck is shuffled. Are YOU?', 'I count to two. You just said three.'],
     dicky: ['One more word and it\u2019s fish for dinner.', 'You don\u2019t scare easy. Does HE?', 'Shuffle THIS. Say goodbye to the fish.'],
     closed: ['No. More. Shuffles.', 'The deck stays where it is. So does the fish.', 'Touch the deck again. I dare you.'],
-    dickyYou: ['A firearm is a poor argument, but a very clear one. Take the cards.', 'Hobbes said life is nasty, brutish and short. He was quoting dealers.', 'As your advisor: the odds of winning this debate are zero.'],
+    dickyYou: ['{weapon} is a poor argument, but a very clear one. Take the cards.', 'Hobbes said life is nasty, brutish and short. He was quoting dealers.', 'As your advisor: the odds of winning this debate are zero.'],
     dickyHim: ['I am an INTELLECTUAL! And mostly bones! Tell them!', 'I withdraw every remark about this lovely, perfectly random deck!', 'New theory: the deck is flawless. I shall publish at once!']
   };
   async function standoff(at) {
     var him = at === 'dicky';
-    S.setDealerMood('mad'); UI.say(pick(GUN[at]), 3.2); Au.sfx('cock', 0.25);
+    var w = bar.info.worldId, arm = D.WEAPONS[w];
+    S.setDealerMood('mad'); UI.say(pick(him ? GUN.dicky : GUN.you.concat(arm.you, arm.you)), 3.2); Au.sfx(w === 1 ? 'cock' : 'arm' + w, 0.25);
     S.dickyReact('shock'); if (him) S.dickyReact('lose');
-    UI.dickySay(pick(him ? GUN.dickyHim : GUN.dickyYou), 1.2);
+    UI.dickySay(pick(him ? GUN.dickyHim : GUN.dickyYou).replace('{weapon}', arm.name.charAt(0).toUpperCase() + arm.name.slice(1)), 1.2);
     if (him) setTimeout(function () { S.dickyReact('shock'); }, 1200);
     await S.pullGun(at);
     S.setDealerMood('neutral');
@@ -957,6 +967,16 @@
       case 'fold': profile.settings.fold = UI.fold(data.k); save(); break;
       case 'guide': UI.guideToggle(data.k); break;
       case 'stake': stake(+data.n, data.live); break;
+      case 'buyin': if (!busy && bar && buying !== null) { buying = +data.n; if (buying < (bar.bought ? 0 : bar.info.buyMin)) buying = bar.info.buyMin; showGuide(bar.hand); dealBtn(); } break;
+      case 'topup': if (!busy && bar && bar.hand && bar.hand.need === 'order' && bar.canBuy()) { Au.sfx('click'); buying = bar.canBuy(); refresh(); } break;
+      case 'stash': Au.sfx('click'); backFn = drawPlace; S.titleCards(false); UI.stash(profile, purse(), purse() ? D.MONEY.pocket * E.unit(purse()) : 0, purse() ? E.stashable(purse()) : 0); break;
+      case 'stash-set': {
+        var mover = purse();
+        if (bar || !mover) break;
+        if (E.moveStash(profile, mover, mover.cash - data.n)) { Au.sfx('chip'); save(); M.Room && M.Room.show(profile); }
+        UI.stashSplit(profile.stash, mover.cash);
+        break;
+      }
       case 'pair': if (bar && bar.hand) pickPair(+data.pair, true); break;
       case 'drink': if (!busy && bar && bar.hand) pour(data.id); break;
       case 'seven': useSeven(data.id); break;
@@ -1004,7 +1024,7 @@
       case 'continue': slot = 'run'; run = profile.run; Au.sfx('click'); showStage(); break;
       case 'new':
         if (profile.run && !profile.run.over && !(data && data.sure)) {
-          UI.modal('<div class="sheet narrow" style="text-align:center"><h1>Start again?</h1><p>Your saved journey will be lost. Your bottles, decks and clothes stay.</p><div class="rowbtns" style="justify-content:center"><button class="btn ghost" data-act="resume">Keep it</button><button class="btn" data-act="new" data-sure="1">Start again</button></div></div>');
+          UI.modal('<div class="sheet narrow" style="text-align:center"><h1>Start again?</h1><p>Your saved journey will be lost, and the ' + D.dollars(profile.run.cash) + ' in its pocket with it. Your stash, bottles, decks and clothes stay.</p><div class="rowbtns" style="justify-content:center"><button class="btn ghost" data-act="resume">Keep it</button><button class="btn" data-act="new" data-sure="1">Start again</button></div></div>');
           break;
         }
         UI.modal(null); place = 'menu';
@@ -1039,7 +1059,7 @@
       case 'endless':
         if (!E.endlessOpen(profile)) { Au.sfx('click'); S.titleCards(false); backFn = drawPlace; UI.cocktail(profile); break; }
         slot = 'endless';
-        if (!profile.endless || profile.endless.over) { profile.endless = E.newRun('endless'); profile.endless.cash = 20; }
+        if (!profile.endless || profile.endless.over) profile.endless = E.newRun('endless');
         run = profile.endless;
         showStage();
         break;
@@ -1116,11 +1136,6 @@
         break;
       case 'back': if (backFn) backFn(); break;
       case 'after-win': showStage(); break;
-      case 'buy-bottle':                                                      // on the win screen, or later from the bar's card on the map
-        if (!buyBottle(data.key)) break;
-        save();
-        if (run.stage === 'shop' && lastOut && lastOut.bottleKey === data.key) { lastOut.bought = true; UI.win(lastOut, run.cash); } else showStage();
-        break;
       case 'after-lose':
         if (run && run.mode === 'endless') { profile.endless = null; save(); goTitle(); }
         else showStage();
@@ -1128,6 +1143,7 @@
       case 'boon':
         E.applyBoon(run, data.id);
         E.nextWorld(run);
+        UI.toast('Here they pay with <b>' + D.coin().many + '</b>. Your money is changed one for one: you have <b>' + D.dollars(run.cash) + '</b>.', 'gold');
         delete run.wishOpts;
         lastOut = null;
         Au.sfx('magic');
@@ -1137,6 +1153,7 @@
       case 'buy-trinket': shopDo(E.buyTrinket(run, +data.i)); break;
       case 'buy-tip': shopDo(E.buyTip(run, +data.i)); break;
       case 'buy-coffee': shopDo(E.buyCoffee(run)); break;
+      case 'buy-trick': { var learnt = E.buyTrick(profile, run); shopDo(learnt); if (learnt.ok) UI.toast('New chip trick: <b>' + learnt.name + '</b>. Click your chips to show it off.', 'good'); break; }
       case 'reroll': shopDo(E.reroll(run, rng)); break;
       case 'sell': shopDo(E.sellTrinket(run, +data.i)); break;
       case 'leave-shop':
@@ -1162,7 +1179,7 @@
     Au.sfx('coin');
     feelDrunk();
     save();
-    UI.shop(run, shopName(E.barInfo(run)));
+    UI.shop(run, shopName(E.barInfo(run)), profile);
   }
 
   /* ---------------- art gallery (index.html?gallery) for checking the drawings ---------------- */

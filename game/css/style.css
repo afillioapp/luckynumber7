@@ -7,9 +7,9 @@
   --panel: rgba(14, 9, 6, 0.80);
   --good: #7fe08a;
   --bad: #ff6a5c;
-  --display: Copperplate, "Copperplate Gothic Bold", Rockwell, "Roboto Slab", Georgia, serif;
-  --body: Georgia, "Iowan Old Style", "Times New Roman", serif;
-  --title: "Bodoni 72", "Bodoni MT", Didot, "Didot LT STD", "Playfair Display", "Times New Roman", serif;
+  --display: "Lucky Coins", Copperplate, "Copperplate Gothic Bold", Rockwell, "Roboto Slab", Georgia, serif;
+  --body: "Lucky Coins", Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --title: "Lucky Coins", "Bodoni 72", "Bodoni MT", Didot, "Didot LT STD", "Playfair Display", "Times New Roman", serif;
   --gold: linear-gradient(180deg, #fff4cc 0%, #f4d27c 22%, #c99332 46%, #8f5a17 54%, #d9a548 70%, #ffe7a4 86%, #a8711f 100%);
   --gold-ink: #2a1405;
   --hair: rgba(232, 186, 98, 0.55);
@@ -629,7 +629,7 @@ body:not(.voxel) #prize.stand::after { content: ""; position: absolute; left: 50
    bottom edge, flat colours, and the game's own pixel lettering.
    ===================================================================== */
 .voxel {
-  --px: 3px; --display: "Lucky Pixel", monospace; --title: "Lucky Pixel", monospace; --body: "Lucky Pixel", monospace;
+  --px: 3px; --display: "Lucky Coins", "Lucky Pixel", monospace; --title: "Lucky Coins", "Lucky Pixel", monospace; --body: "Lucky Coins", "Lucky Pixel", monospace;
   --gold: #f2bd4a; --lacquer: #2b1a22; --hair: #7d5230; --panel: #2b1a22; --dim: #d8c3a5;
   --block: inset 0 var(--px) 0 rgba(255, 255, 255, 0.16), inset 0 calc(var(--px) * -1) 0 rgba(0, 0, 0, 0.38), 0 0 0 var(--px) #120a0e, 0 calc(var(--px) * 2) 0 var(--px) rgba(0, 0, 0, 0.45);
 }
@@ -862,7 +862,7 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 .voxel .mapboard.real .later .road.dash, .mapboard.real .later .road.dash { stroke-width: 1.4px; }
 
 /* what the chips are for: the prize bottle and its price */
-#goal-label .chip { align-self: center; flex: none; width: 1.3em; height: 1.3em; border-radius: 50%; border: 0.24em dashed #f6ead0; background: #b3262a; background-clip: border-box; box-shadow: 0 0 0 0.12em #120a0e; }
+#goal-label .chip, .item .chip { align-self: center; flex: none; width: 1.3em; height: 1.3em; border-radius: 50%; border: 0.24em dashed #f6ead0; background: #b3262a; background-clip: border-box; box-shadow: 0 0 0 0.12em #120a0e; }
 #goal-prize { display: inline-flex; align-self: center; align-items: center; gap: 0.25em; margin-left: 0.5em; pointer-events: auto; font-size: 1.15em; font-weight: 700; color: #b9f0a0; }
 #goal-prize.hidden { display: none; }
 #goal-prize img { height: 2em; margin: -0.3em 0; image-rendering: pixelated; }
@@ -881,3 +881,37 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 /* signs on the things in the room */
 #mainmenu .spot span { font-size: 0.78em; } #mainmenu .spot[data-act="player"]:not([data-slot]) span, #mainmenu .spot[data-slot="boots"] span { opacity: 0; } #mainmenu .spot:is(:hover, :focus-visible) span { opacity: 1; }
 #mainmenu .spot[data-act="settings"] span, #mainmenu .spot[data-act="new"] span { bottom: -0.4em; top: auto; }
+#screen .item .chip { display: inline-block; }
+/* ---- the drinks menu of each world: --mf title, --mt text, --ink, --hot for numbers, --line, --gold headings, --cover ---- */
+#drink-menu { --mf: "Menu West"; --mt: Georgia, serif; --ink: #33190a; --soft: #5a3517; --hot: #9b1f18; --line: #8a5a2c; --head: #7a1f12; --cover: #5a2412; --lift: rgba(120, 60, 10, 0.18); --rim: #4a2a12; }
+#drink-menu[data-w="2"] { --mf: "Menu Aztec"; --mt: "Menu Aztec"; --ink: #fbf6d6; --soft: #cfe6b4; --hot: #ffc94a; --line: #86b45c; --head: #7ff0cf; --cover: #ffe27a; --lift: rgba(150, 230, 110, 0.2); --rim: #0d2a17; }
+#drink-menu[data-w="3"] { --mf: "Menu Lab"; --mt: "Menu Lab"; --ink: #c9ffd9; --soft: #7fd8a0; --hot: #ffe45c; --line: #2f8f5c; --head: #6dff8a; --cover: #8dffa6; --lift: rgba(80, 255, 150, 0.16); --rim: #2a333a; }
+#drink-menu[data-w="4"] { --mf: "Menu Castle"; --mt: "Menu Castle Text"; --ink: #f6e6cf; --soft: #d9b3a6; --hot: #ff7a86; --line: #a8783a; --head: #e8bd5c; --cover: #f0cc78; --lift: rgba(255, 90, 110, 0.18); --rim: #12040a; }
+#drink-menu[data-w="5"] { --mf: "Menu Sea"; --mt: "Menu Sea Text"; --ink: #f4fffb; --soft: #b8ece6; --hot: #ffd98a; --line: #63c4bd; --head: #ffe9b0; --cover: #fff3cc; --lift: rgba(190, 255, 245, 0.2); --rim: #06303c; }
+#drink-menu[data-w="6"] { --mf: "Menu Styx"; --mt: "Menu Styx"; --ink: #ece6f6; --soft: #a9b4dc; --hot: #7fe0ff; --line: #565078; --head: #6cc8ff; --cover: #9fe4ff; --lift: rgba(90, 170, 255, 0.2); --rim: #0a0810; }
+#drink-menu[data-w="7"] { --mf: "Menu Gods"; --mt: Georgia, serif; --ink: #1d2348; --soft: #4a4f72; --hot: #a06a00; --line: #c9982c; --head: #8f6500; --cover: #6b4a00; --lift: rgba(214, 170, 60, 0.24); --rim: #8a6a1c; }
+.voxel #ui :is(.menucard, .menulist), .voxel #ui :is(.menucard, .menulist) *, .menucard, .menulist, .menulist * { font-family: "Lucky Coins", var(--mt); }
+.voxel #ui :is(.menulist h2, .menulist h3, .dish .nm, .dish .price, .menucard b), .menulist :is(h2, h3, .nm, .price), .menucard b { font-family: "Lucky Coins", var(--mf), Georgia, serif; font-weight: 400; }
+#drink-menu canvas { position: absolute; left: 0; top: 0; z-index: -1; image-rendering: pixelated; pointer-events: none; }
+.menucard { position: relative; z-index: 0; overflow: hidden; background: none; outline: 0; color: var(--cover); padding: 1.1em 0.6em 0.9em; box-shadow: 0 0 0 3px var(--rim), 0 7px 0 3px rgba(0, 0, 0, 0.45); } .menucard small { color: var(--cover); }
+.menulist { z-index: 0; background: none; outline: 0; color: var(--ink); width: 27em; padding: 2.6em 2.9em 2.4em; box-shadow: 0 0 0 4px var(--rim), 0 10px 0 4px rgba(0, 0, 0, 0.4); scrollbar-width: none; }
+.menulist header small, .menulist footer, .dish .nums { color: var(--soft); } .dish .fx, .voxel #ui .dish .fx { color: var(--soft); font-size: 0.92em; } .dish .nums { font-size: 0.88em; }
+.menulist h2, .voxel .menulist h2 { color: var(--head); font-size: 2.1em; } .menulist h3 { color: var(--head); } .menulist h3::before, .menulist h3::after { border-color: var(--line); }
+.dish .line i { border-color: var(--line); } .dish .nums b, .dish em { color: var(--hot); } .dish .price { color: var(--hot); } .dish:hover, .dish:focus-visible { background: var(--lift); }
+@media (orientation: landscape) and (max-height: 599px) { .menulist { width: 49em; padding: 1.9em 2.7em 1.7em; } [data-w="2"] .menulist { padding-top: 2.7em; padding-bottom: 2.7em; } [data-w="6"] .menulist { padding-bottom: 2.7em; } }
+@media (orientation: portrait) and (max-width: 600px) { .menulist { padding: 2.3em 2.1em 2.2em; } }
+#drink-menu[data-w="5"] .dish .nums b { font-family: Georgia, serif; }
+/* the colour of what you just drank, thinner in the middle where the cards are */
+#tint { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--c, #fff) 45%, transparent), var(--c, #fff) 95%); }
+#tint.sip { animation: sip 2.2s ease-out; } #tint.stay { opacity: 0.16; animation: sip-stay 2.6s ease-out; }
+@keyframes sip { 25% { opacity: 0.3; } } @keyframes sip-stay { from { opacity: 0; } 22% { opacity: 0.42; } to { opacity: 0.16; } }
+/* ---- money: buying chips, the stash ---- */
+#betbar.buying { box-shadow: 0 0 0 3px #f2bd4a; } #betbar small { opacity: 0.75; }
+#betbar .topup { font: inherit; font-size: 0.85em; margin-top: 0.9em; padding: 0.2em 0.6em; border: 0; background: #4a2a38; color: #ffe9c4; cursor: var(--cur-hand, pointer); } #betbar .topup.hidden { display: none; }
+#betbar .topup:is(:hover, :focus-visible) { background: #f2bd4a; color: #2a1405; }
+.owes { color: #ff9a8a; }
+.stash { text-align: center; } .stash .split { display: flex; justify-content: space-between; margin: 1em 0 0.6em; } .stash .split b { font-size: 1.9em; color: #b9f0a0; font-family: var(--display); } .stash .big { font-size: 2.2em; }
+#stash-range { width: 100%; height: 1.6em; accent-color: #f2bd4a; cursor: var(--cur-hand, pointer); }
+#mainmenu .spot[data-act="stash"] span { bottom: -0.4em; top: auto; }
+@media (min-width: 1000px) and (min-height: 600px) { .voxel #sevens { bottom: 7.6em; } }      /* clear of the hint below */
+@media (orientation: portrait) and (max-width: 600px) { #goal-label .chip { display: none; } #goal-label b { font-size: 1.2em; } #goal-label { gap: 0.2em; font-size: 0.78em; } #goal-prize { margin-left: 0; } #hud #cash { font-size: 1.25em; min-width: 0; } }      /* four figures must fit */

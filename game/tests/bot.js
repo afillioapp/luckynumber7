@@ -129,7 +129,7 @@ function orderDrinks(bar, policy, rng) {
   // smart: never risk a pass-out, keep a small reserve, prefer the strongest drink that fits
   const menu = bar.menu().filter(function (x) { return x.ok && x.drink.tier > 0 && x.risk === 0; });
   const behind = (bar.info.target - bar.chips) / Math.max(1, bar.handsLeft);
-  const reserve = 4;
+  const reserve = 3 * bar.info.unit + (bar.bought ? 0 : bar.info.buyMin);
   menu.sort(function (a, b) { return b.drink.mult - a.drink.mult; });
   for (let i = 0; i < menu.length; i++) {
     const m = menu[i];
@@ -175,6 +175,10 @@ function playBar(bar, opts) {
     if (opts.sevens) useSevens(bar, rng, opts.sevens === 'eager');
     orderDrinks(bar, opts.drinks || 'sober', rng);
     if (bar.over) break;
+    if (!bar.bought) {
+      const u = bar.info.unit, most = bar.canBuy();
+      bar.buyChips(Math.max(bar.info.buyMin, Math.min(most, bar.run.cash - (opts.drinks === 'smart' ? 25 : 6) * u)));      // drinks win more than chips do
+    }
     if (bar.hand.bet < bar.blind()) bar.placeBet(bar.blind());
     r = bar.deal();
     if (!r.ok) throw new Error('deal failed: ' + r.why);
@@ -206,7 +210,7 @@ function playBar(bar, opts) {
         if (opts.onEvents) opts.onEvents(r.events);
       } else if (bar.hand.need === 'tax') {
         const tx = bar.hand.tax;
-        r = bar.run.cash >= tx.cost + 5 ? bar.payTax() : bar.giveTax(tx.slots[0]);
+        r = bar.run.cash >= tx.cost + 5 * bar.info.unit ? bar.payTax() : bar.giveTax(tx.slots[0]);
         if (!r.ok) throw new Error('tax failed: ' + r.why);
         if (opts.onEvents) opts.onEvents(r.events);
       } else if (bar.hand.need === 'advance') {
@@ -229,11 +233,11 @@ function playBar(bar, opts) {
 const TRINKET_PRIORITY = ['rabbit', 'watch', 'rockets', 'liver', 'ledger', 'clover', 'coin', 'tooth', 'flask', 'wind', 'hat', 'ace', 'dice', 'cravat', 'still', 'sevens', 'star', 'poster', 'hands', 'deed', 'boots', 'canteen', 'mirror', 'glasses'];
 function shop(run, rng) {
   E.rollShop(run, rng);
-  const sh = run.shop;
+  const sh = run.shop, u = E.unit(run), keep = 8 * u;
   const order = sh.trinkets.map(function (t, i) { return { i: i, rank: TRINKET_PRIORITY.indexOf(t.id) }; }).sort(function (a, b) { return a.rank - b.rank; });
-  order.forEach(function (o) { if (run.cash - sh.trinkets[o.i].cost >= 4) E.buyTrinket(run, o.i); });
-  sh.tips.forEach(function (t, i) { if (t.cat <= 3 && run.cash - t.cost >= 4) E.buyTip(run, i); });
-  if (run.drunk >= 5 && run.cash >= 6) E.buyCoffee(run);
+  order.forEach(function (o) { if (run.cash - sh.trinkets[o.i].cost >= keep) E.buyTrinket(run, o.i); });
+  sh.tips.forEach(function (t, i) { if (t.cat <= 3 && run.cash - t.cost >= keep) E.buyTip(run, i); });
+  if (run.drunk >= 5 && run.cash >= keep) E.buyCoffee(run);
 }
 
 module.exports = { seen: seen, arrange: arrange, chooseDiscard: chooseDiscard, playBar: playBar, shop: shop, orderDrinks: orderDrinks };

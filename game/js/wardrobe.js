@@ -1,5 +1,5 @@
 /* My Lucky Card — the player's clothes: what there is, who owns it, and how it looks in voxels.
-   Clothes are looks only; they never change a rule. You start in your underpants: every piece is won from a world's boss or bought with journey cash.
+   Clothes are looks only; they never change a rule. You start in your underpants: every piece is won from a world's boss or bought with your own money.
    Shapes use the notation of voxels.js. Hats stand on the head at y = 0; everything else is placed on the whole figure. */
 (function (root) {
   'use strict';
@@ -12,11 +12,11 @@
   Wd.SLOTS = [['hat', 'Hats'], ['jacket', 'Jackets'], ['legs', 'Trousers'], ['face', 'Face'], ['boots', 'Boots']];
   Wd.ITEMS = {
     hat: {
-      bowler: { name: 'Old Bowler', cost: 3, ops: [brim('#3a2a1e', 7, 6), ['b', -5, 1, -4, 10, 4, 9, '#4a3626'], ['b', -4, 5, -3, 8, 1, 7, '#4a3626'], ['b', -5, 1, -4, 10, 1, 9, '#9a2626']] },
+      bowler: { name: 'Old Bowler', cost: 30, ops: [brim('#3a2a1e', 7, 6), ['b', -5, 1, -4, 10, 4, 9, '#4a3626'], ['b', -4, 5, -3, 8, 1, 7, '#4a3626'], ['b', -5, 1, -4, 10, 1, 9, '#9a2626']] },
       none: { name: 'No Hat', ops: [] },
-      cap: { name: 'Newsboy Cap', cost: 5, ops: [['b', -6, 0, -5, 12, 2, 10, '#6a7a86'], ['b', -5, 2, -4, 10, 1, 8, '#7d8d99'], ['b', -5, 0, 5, 10, 1, 3, '#53616b'], ['b', -1, 3, -1, 2, 1, 2, '#53616b']] },
-      stetson: { name: 'Dusty Stetson', cost: 8, ops: [brim('#b07a42', 10, 7), ['m', -11, 1, -5, 2, 1, 10, '#b07a42'], ['b', -5, 1, -4, 10, 5, 9, '#c08a50'], ['b', -5, 1, -4, 10, 1, 9, DARK], ['b', -1, 5, -4, 2, 1, 9, null]] },
-      top: { name: 'Silk Top Hat', cost: 15, ops: [brim('#1c1a22', 7, 6), ['b', -5, 1, -4, 10, 9, 9, '#2a2732'], ['b', -5, 1, -4, 10, 2, 9, '#b3202a']] },
+      cap: { name: 'Newsboy Cap', cost: 50, ops: [['b', -6, 0, -5, 12, 2, 10, '#6a7a86'], ['b', -5, 2, -4, 10, 1, 8, '#7d8d99'], ['b', -5, 0, 5, 10, 1, 3, '#53616b'], ['b', -1, 3, -1, 2, 1, 2, '#53616b']] },
+      stetson: { name: 'Dusty Stetson', cost: 80, ops: [brim('#b07a42', 10, 7), ['m', -11, 1, -5, 2, 1, 10, '#b07a42'], ['b', -5, 1, -4, 10, 5, 9, '#c08a50'], ['b', -5, 1, -4, 10, 1, 9, DARK], ['b', -1, 5, -4, 2, 1, 9, null]] },
+      top: { name: 'Silk Top Hat', cost: 150, ops: [brim('#1c1a22', 7, 6), ['b', -5, 1, -4, 10, 9, 9, '#2a2732'], ['b', -5, 1, -4, 10, 2, 9, '#b3202a']] },
       sheriff: { name: 'Sheriff\u2019s Hat', world: 1, ops: [brim('#2a2430', 10, 7), ['m', -11, 1, -5, 2, 1, 10, '#2a2430'], ['b', -5, 1, -4, 10, 6, 9, '#3a3440'], ['b', -5, 1, -4, 10, 1, 9, GOLD]].concat(star(2, 5)) },
       feathers: { name: 'Feather Crown', world: 2, ops: [['b', -6, 0, -5, 12, 2, 10, GOLD], ['m', -5, 2, 2, 2, 7, 1, '#1fa36b'], ['b', -1, 2, 2, 2, 10, 1, '#d4343f'], ['m', -3, 2, 2, 2, 9, 1, '#2f8fd0'], ['m', -7, 1, 2, 2, 5, 1, '#f2c14e'], ['b', -1, 0, 5, 2, 2, 1, '#2fd39a']] },
       foil: { name: 'Foil Hat', world: 3, ops: [['b', -6, 0, -5, 12, 2, 10, '#c4ced6'], ['b', -5, 2, -4, 10, 2, 8, '#e2eaf0'], ['b', -3, 4, -2, 6, 2, 5, '#c4ced6'], ['b', -1, 6, 0, 1, 4, 1, '#8b97a2'], ['b', -2, 10, -1, 3, 3, 3, '#6dff8a']] },
@@ -27,10 +27,10 @@
     },
     jacket: {
       none: { name: 'Bare Chest', cloth: SKIN },
-      coat: { name: 'Worn Brown Coat', cost: 4, cloth: '#6b4a30', trim: '#4a3220', tie: '#b3261c' },
-      denim: { name: 'Denim Jacket', cost: 6, cloth: '#3f6a9a', trim: '#e0a24a', tie: '#e9dcc0' },
-      vest: { name: 'Red Waistcoat', cost: 9, cloth: '#a3242c', trim: GOLD, sleeve: '#efe6d2', tie: DARK },
-      dinner: { name: 'White Dinner Jacket', cost: 18, cloth: '#f4efe4', trim: '#c9bfa8', tie: DARK, more: [['b', -4, 15, 3, 2, 2, 1, '#d4343f']] },
+      coat: { name: 'Worn Brown Coat', cost: 40, cloth: '#6b4a30', trim: '#4a3220', tie: '#b3261c' },
+      denim: { name: 'Denim Jacket', cost: 60, cloth: '#3f6a9a', trim: '#e0a24a', tie: '#e9dcc0' },
+      vest: { name: 'Red Waistcoat', cost: 90, cloth: '#a3242c', trim: GOLD, sleeve: '#efe6d2', tie: DARK },
+      dinner: { name: 'White Dinner Jacket', cost: 180, cloth: '#f4efe4', trim: '#c9bfa8', tie: DARK, more: [['b', -4, 15, 3, 2, 2, 1, '#d4343f']] },
       sheriff: { name: 'Sheriff\u2019s Vest', world: 1, cloth: '#3a3440', trim: GOLD, sleeve: '#d8c8a0', tie: DARK, more: [['b', -5, 14, 3, 3, 1, 1, GOLD], ['b', -4, 13, 3, 1, 3, 1, GOLD]] },
       sun: { name: 'Sun Priest\u2019s Cloak', world: 2, cloth: '#0f7a5a', trim: '#f2c14e', shirt: '#d4343f', tie: GOLD, cape: '#d4343f', more: [['m', -8, 17, -3, 4, 2, 6, GOLD]] },
       flight: { name: 'Area 51 Flight Suit', world: 3, cloth: '#5d7a52', trim: '#c4ced6', shirt: '#5d7a52', tie: '#3a4c34', legs: '#5d7a52', more: [['b', -4, 14, 3, 2, 2, 1, '#6dff8a'], ['b', 2, 14, 3, 2, 1, 1, '#ff8a3a']] },
@@ -41,25 +41,25 @@
     },
     legs: {
       none: { name: 'Lucky Underpants' },
-      grey: { name: 'Patched Trousers', cost: 3, cloth: '#4a4438' },
-      denim: { name: 'Blue Jeans', cost: 6, cloth: '#35557f' },
-      red: { name: 'Red Long Johns', cost: 8, cloth: '#b3262e' },
-      gold: { name: 'Golden Trousers', cost: 20, cloth: GOLD }
+      grey: { name: 'Patched Trousers', cost: 30, cloth: '#4a4438' },
+      denim: { name: 'Blue Jeans', cost: 60, cloth: '#35557f' },
+      red: { name: 'Red Long Johns', cost: 80, cloth: '#b3262e' },
+      gold: { name: 'Golden Trousers', cost: 200, cloth: GOLD }
     },
     face: {
       none: { name: 'Bare Face', ops: [] },
-      moustache: { name: 'Fine Moustache', cost: 3, ops: [['b', -3, 21, 5, 6, 1, 1, HAIR], ['m', -4, 20, 5, 2, 1, 1, HAIR]] },
-      glasses: { name: 'Round Glasses', cost: 4, ops: [['m', -4, 22, 5, 3, 4, 1, GOLD], ['m', -3, 23, 5, 2, 2, 1, null], ['b', -1, 24, 5, 2, 1, 1, GOLD]] },
-      patch: { name: 'Eye Patch', cost: 5, ops: [['b', 1, 22, 5, 3, 3, 1, DARK], ['b', -5, 25, 5, 10, 1, 1, DARK]] },
-      shades: { name: 'Dark Shades', cost: 7, ops: [['m', -4, 23, 5, 3, 2, 1, '#14121a'], ['b', -5, 25, 5, 10, 1, 1, '#14121a'], ['m', -4, 24, 5, 1, 1, 1, '#6a7a9a']] },
-      bandana: { name: 'Red Bandana', cost: 7, ops: [['b', -5, 19, 5, 10, 3, 1, '#c1272d'], ['m', -6, 19, -4, 1, 3, 9, '#c1272d'], ['b', -3, 18, 5, 6, 1, 1, '#c1272d'], ['m', -4, 20, 5, 1, 1, 1, WHITE], ['b', 0, 20, 5, 1, 1, 1, WHITE]] }
+      moustache: { name: 'Fine Moustache', cost: 30, ops: [['b', -3, 21, 5, 6, 1, 1, HAIR], ['m', -4, 20, 5, 2, 1, 1, HAIR]] },
+      glasses: { name: 'Round Glasses', cost: 40, ops: [['m', -4, 22, 5, 3, 4, 1, GOLD], ['m', -3, 23, 5, 2, 2, 1, null], ['b', -1, 24, 5, 2, 1, 1, GOLD]] },
+      patch: { name: 'Eye Patch', cost: 50, ops: [['b', 1, 22, 5, 3, 3, 1, DARK], ['b', -5, 25, 5, 10, 1, 1, DARK]] },
+      shades: { name: 'Dark Shades', cost: 70, ops: [['m', -4, 23, 5, 3, 2, 1, '#14121a'], ['b', -5, 25, 5, 10, 1, 1, '#14121a'], ['m', -4, 24, 5, 1, 1, 1, '#6a7a9a']] },
+      bandana: { name: 'Red Bandana', cost: 70, ops: [['b', -5, 19, 5, 10, 3, 1, '#c1272d'], ['m', -6, 19, -4, 1, 3, 9, '#c1272d'], ['b', -3, 18, 5, 6, 1, 1, '#c1272d'], ['m', -4, 20, 5, 1, 1, 1, WHITE], ['b', 0, 20, 5, 1, 1, 1, WHITE]] }
     },
     boots: {
       none: { name: 'Bare Feet' },
-      brown: { name: 'Muddy Boots', cost: 3, cloth: '#5a3a20', sole: '#2e1c0e' },
-      black: { name: 'Riding Boots', cost: 5, cloth: '#2a2630', sole: '#c9c2b4' },
-      red: { name: 'Red Cowboy Boots', cost: 9, cloth: '#b3262e', sole: '#e9b44c' },
-      gold: { name: 'Golden Boots', cost: 25, cloth: '#e9b44c', sole: '#a8741c' }
+      brown: { name: 'Muddy Boots', cost: 30, cloth: '#5a3a20', sole: '#2e1c0e' },
+      black: { name: 'Riding Boots', cost: 50, cloth: '#2a2630', sole: '#c9c2b4' },
+      red: { name: 'Red Cowboy Boots', cost: 90, cloth: '#b3262e', sole: '#e9b44c' },
+      gold: { name: 'Golden Boots', cost: 250, cloth: '#e9b44c', sole: '#a8741c' }
     }
   };
   var START = { hat: 'none', jacket: 'none', legs: 'none', face: 'none', boots: 'none' };
@@ -87,13 +87,14 @@
     profile.wears = Wd.look(profile); profile.wears[slot] = id;
     return true;
   };
-  /* Pays with the journey's cash; the piece is kept forever. */
+  /* Paid from the pocket first, then from the stash; the piece is kept forever. */
   Wd.buy = function (profile, run, slot, id) {
     var it = Wd.ITEMS[slot] && Wd.ITEMS[slot][id];
     if (!it || !it.cost || Wd.has(profile, slot, id)) return { ok: false, why: 'That is not for sale.' };
-    if (!run || run.over) return { ok: false, why: 'Start a journey first: clothes are bought with its cash.' };
-    if (run.cash < it.cost) return { ok: false, why: 'You need $' + it.cost + '. You have $' + run.cash + '.' };
-    run.cash -= it.cost;
+    var pocket = run && !run.over ? run.cash : 0, stash = profile.stash || 0, now = Math.min(pocket, it.cost);
+    if (pocket + stash < it.cost) return { ok: false, why: 'You need ' + D.dollars(it.cost) + '. You have ' + D.dollars(pocket + stash) + '.' };
+    if (now) run.cash -= now;
+    profile.stash = stash - (it.cost - now);
     profile.wardrobe = profile.wardrobe || {}; profile.wardrobe[slot + '-' + id] = true;
     Wd.wear(profile, slot, id);
     return { ok: true };

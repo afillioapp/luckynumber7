@@ -1,6 +1,6 @@
 /* Screen checks: node tests/screens.mjs [label]        (Node 22+, Google Chrome; CHROME=/path/to/chrome if it lives elsewhere)
    Opens the game in throwaway browser profiles, never the player's own, on three screen sizes. Clicks every object in the room, opens every
-   screen, plays to the flop, visits every bar through developer access, loads saves written by older versions, and opens the flat version. Pictures go to tests/shots/<label>/.
+   screen, plays to the flop, visits every bar through developer access, loads saves written by older versions, and opens the flat version, and shows every world's table, shuffle and weapon. Pictures go to tests/shots/<label>/.
    Exit code 1 if anything fails. */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -60,7 +60,7 @@ const HEADING = '[...document.querySelectorAll("#modal.show h1,#screen h1")].map
 
 async function room(g) {
   // a full room: with a journey under way every object is there
-  await g.run(`(()=>{const o=${JSON.stringify(Object.values(SAVES).pop())},p=MLC.Game.state().profile;Object.assign(p,{run:o.run,bottles:o.bottles,sevens:o.sevens})})()`);
+  await g.run(`(()=>{const o=${JSON.stringify(Object.values(SAVES).pop())},p=MLC.Game.state().profile;Object.assign(p,{run:o.run,bottles:o.bottles,sevens:o.sevens,stash:1250})})()`);
   const home = async n => { await g.run(`MLC.Game.act('title');MLC.Room.visit(${n})`); await sleep(450); };
   const places = g.name === 'phone' ? 3 : 5;
   for (let n = 0; n < places; n++) {
@@ -71,7 +71,7 @@ async function room(g) {
   }
   await home(0);
   const count = await g.run(`document.querySelectorAll('#spots .spot').length`);
-  g.check(count === 16, `16 objects in the room, found ${count}`);
+  g.check(count === 17, `17 objects in the room, found ${count}`);
   for (let i = 0; i < count; i++) {
     await home(places - 1);
     const s = await g.run(`(b=>({act:b.dataset.act,p:${POINT}(b)}))(document.querySelectorAll('#spots .spot')[${i}])`);
@@ -94,15 +94,42 @@ async function screens(g) {
   for (const a of ['settings', 'achievements', 'shelf', 'decks', 'help', 'cursors', 'ladies', 'story']) { await g.run(`MLC.Game.act('title');MLC.Game.act('${a}')`); await menu(a); }
   await g.run(`MLC.Game.act('title')`); await sleep(200);
   await g.run(`document.querySelector('.spot[data-act=player]').click()`); await sleep(700); await menu('clothes');
-  await g.run(`MLC.Game.act('back');MLC.Game.jump(1,1,{cash:60})`); await menu('map');
+  await g.run(`MLC.Game.act('back');MLC.Game.jump(1,1,{cash:600,stats:Object.assign(MLC.Engine.newRun().stats,{bars:1})});MLC.Game.act('title');MLC.Game.act('stash')`); await menu('stash');
+  await g.run(`(r=>{r.value=r.min;r.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('#stash-range'))`);
+  g.check(await g.run(`(s=>s.profile.stash===600&&s.profile.run.cash===0)(MLC.Game.state())`), 'the stash does not take the money');
+  await g.run(`MLC.Game.jump(1,1,{cash:600})`); await menu('map');
   await g.run(`document.querySelector('[data-act=enter]').click()`);
   if (!await g.until(NEED + '==="order"')) return;
   await menu('table');
+  await g.run(`document.getElementById('btn-main').click()`);                                       // buy chips
+  g.check(await g.run('MLC.Game.state().bar.chips>0'), 'the button does not buy chips');
+  await sleep(300); await g.shot('blind');
+  await g.run(`document.querySelector('.menucard').click();document.querySelector('.dish[data-id=bourbon]').click();document.getElementById('btn-alt').click()`);
+  await g.until('document.getElementById("tint").className==="stay"'); await sleep(500); await g.shot('tint'); if (!await g.until(NEED + '==="order"')) return;
   await g.run(`(r=>{r.value=Math.ceil(r.max/3);r.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('#stake'))`);      // the blind
   await g.run(`document.getElementById('btn-main').click()`); if (!await g.until(NEED + '==="arrange"')) return;
   await sleep(800); await g.shot('hand');
   await g.run(`document.getElementById('btn-main').click()`); if (!await g.until(NEED + '==="discard"')) return;
   await sleep(800); await g.shot('flop');
+}
+
+/* Every world's own table, shuffle and weapon, the tricks with your chips, and the store that sells them. */
+async function worlds(g) {
+  for (let w = 1; w <= 7; w++) {
+    await g.run(`MLC.Game.jump(${w},2,{cash:99999,stage:'map'})`); await sleep(150);
+    await g.run(`document.querySelector('[data-act=enter]').click()`);
+    if (!await g.until(NEED + '==="order"')) return;
+    await g.run(`document.getElementById('btn-main').click()`); await sleep(700); await g.shot('world' + w);
+    await g.run(`document.querySelector('.menulist')||document.querySelector('.menucard').click()`); await sleep(250); await g.shot('menu' + w);
+    g.check(await g.run(`(r=>r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth)(document.querySelector('.menulist').getBoundingClientRect())`), `drinks menu ${w} does not fit`); await g.run(`document.querySelector('.menucard').click()`);
+    await g.run('void MLC.Scene.shuffleDeck()'); await sleep(1100); await g.shot('shuffle' + w); await g.run('MLC.Scene.timeScale=8'); await sleep(450); await g.run('MLC.Scene.timeScale=1');
+    await g.run(`void MLC.Scene.pullGun('you')`); await sleep(1900); await g.shot('weapon' + w); await g.run('MLC.Scene.timeScale=8'); await sleep(300); await g.run('MLC.Scene.timeScale=1');
+    const key = await g.run(`MLC.Data.TRICKS.find(t=>t.shop===${w}).key`);
+    g.check(await g.run(`MLC.Scene.chipTrick('${key}')`), key + ' does not start'); await sleep(950); await g.shot('trick' + w);
+  }
+  await g.run(`MLC.Game.jump(2,2,{cash:9999,stage:'shop'})`); await sleep(400); await g.shot('shop');
+  await g.run(`document.querySelector('[data-act=buy-trick]').click()`);
+  g.check(await g.run('!!MLC.Game.state().profile.tricks.serpent'), 'the store does not sell its trick');
 }
 
 async function oldSaves(g) {
@@ -111,7 +138,7 @@ async function oldSaves(g) {
     await g.run(`localStorage.setItem('mlc.save.v1',${JSON.stringify(JSON.stringify(save))})`);
     await g.load();
     const now = await g.run(`(()=>{const p=MLC.Game.state().profile;return p.run&&{at:[p.run.world,p.run.bar,p.run.reachW,p.run.reachB,p.run.cash,p.run.trinkets.map(t=>t.id)],bottles:Object.keys(p.bottles),sevens:p.sevens,decks:p.decks,music:p.settings.music}})()`);
-    const r = save.run, was = { at: [r.world, r.bar, r.reachW, r.reachB, r.cash, r.trinkets.map(t => t.id)], bottles: Object.keys(save.bottles), sevens: save.sevens, decks: save.decks, music: save.settings.music };
+    const r = save.run, was = { at: [r.world, r.bar, r.reachW, r.reachB, r.cash * 45, r.trinkets.map(t => t.id)], bottles: Object.keys({ ...save.bottles, ...save.held }), sevens: save.sevens, decks: save.decks, music: save.settings.music };
     if (JSON.stringify(now) !== JSON.stringify(was)) { g.fail(`save from ${from} changed\n  was ${JSON.stringify(was)}\n  now ${JSON.stringify(now)}`); continue; }
     await g.run(`document.querySelector('.spot[data-act=continue]').click()`); await sleep(400);
     await g.run(`document.querySelector('[data-act=enter]').click()`);
@@ -146,7 +173,7 @@ async function flat(g) {
   await g.shot('title');
 }
 
-const JOBS = [['dev', 'desk', dev, '?dev'], ['desk', 'desk', room], ['phone', 'phone', room], ['land', 'land', room], ['desk', 'desk', screens], ['phone', 'phone', screens], ['land', 'land', screens], ['saves', 'desk', oldSaves], ['flat', 'desk', flat, '?flat']];
+const JOBS = [['dev', 'desk', dev, '?dev'], ['desk', 'desk', worlds], ['phone', 'phone', worlds], ['land', 'land', worlds], ['desk', 'desk', room], ['phone', 'phone', room], ['land', 'land', room], ['desk', 'desk', screens], ['phone', 'phone', screens], ['land', 'land', screens], ['saves', 'desk', oldSaves], ['flat', 'desk', flat, '?flat']];
 const next = async () => {
   for (let job; (job = JOBS.shift());) {
     const [name, size, fn, query] = job, t = Date.now();

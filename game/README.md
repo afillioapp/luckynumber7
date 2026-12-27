@@ -13,11 +13,13 @@ Every saloon has its own colours (`LOOKS` in `js/data.js`: table, background lig
 
 Every hand needs a blind: slide in at least 2% of the bar's target before the deal, or more if you dare (won: that many more, lost: gone). The poker hands are a strip along the bottom that fills up to the best hand you can see; click it for the full list.
 
-The bar's prize bottle stands on the top shelf behind the dealer. Win the bar, then click the bottle to buy it with your winnings ($6 in the first world, $24 in the last, `bottlePrice` in `js/data.js`). If you leave it or cannot pay, the bar keeps it and sells it to you from the map. Bosses hand theirs over, and topping up a bottle you own is free.
+**Money.** There is one money: a coin is a chip. You buy chips from your pocket before the first deal (5% to 25% of the bottle's price), and the bar is won when your chips can pay for the prize bottle on the top shelf. The bill then takes the price off and the rest goes back in your pocket, with a little extra for spare hands, for staying sober and for beating a boss. Lose, and you lose the chips on the table but keep your pocket (passing out costs half of it). If you are too poor to sit down, the barkeeper lends you enough for one table. The safe in your room keeps money you have won, and nothing can touch it. All the numbers are in `UNIT` and `MONEY` in `js/data.js`.
 
-Order a drink, then click the glass to drink it: until then it costs nothing and has no effect. There are five stages (sober, buzzed, tipsy, drunk, hammered), and each changes what you see and hear.
+Every world has its own coins (`COINS`): dollars, cacao beans, credits, florins, pearls, obols and drachmas. Only the name and the sign change.
 
-Click your chips to shuffle them. Each world's boss teaches you one more chip trick, and every click plays the next trick you know.
+Order a drink, then click the glass to drink it: until then it costs nothing and has no effect. Once you drink it, the screen takes on a little of its colour. Every world prints its own menu, with its own paper, lettering and currency (`MENUS` in `js/data.js`, `js/menus.js`). Getting drunk has five stages (sober, buzzed, tipsy, drunk, hammered), and each changes what you see and hear.
+
+Click your chips to shuffle them. Each world's boss teaches you one more chip trick, the stores sell one more per world, and every click plays the next trick you know.
 
 At the table, the pictures at the top left are home, map, achievements, music and more (on a phone only "more", with the others inside it).
 Every world has its own mouse cursor, which you can change under "Mouse cursors" (title screen, map or pause menu).
@@ -40,14 +42,15 @@ A **time portal** glows in the corner behind a sheet that is too small to hide i
 The **endless night** is locked until you mix The Last Call: one named bottle from every world, each at least 75% full. Click the door for the recipe. The bottles are not used up, and anyone who already played an endless night keeps it.
 
 **Clothes** (`js/wardrobe.js`): hats, jackets, trousers, face and boots. You are The Drunkinator (`HERO` in `js/data.js`) and start in your lucky underpants. Each world's boss gives a hat and a
-jacket, and the rest are bought with the journey's cash and kept forever. They are looks only and never change a rule.
+jacket, and the rest are bought with the money in your pocket and kept forever. They are looks only and never change a rule.
 
 **At the table:** click the menu card to read and order drinks. Pull the slider above Deal to bet: chips move from your pile to the
-middle. Click the deck before the deal and the dealer shuffles it, twice per bar. The third time they pull a gun on you, the fourth time on Dicky, and then the deck is closed. A pair you are about to throw away turns red. At the river your last
+middle. Click the deck before the deal and the dealer shuffles it, twice per bar. Each world's dealers shuffle in their own way. The third time they point a weapon at you (a revolver in the West, a bow in the Aztec Empire, and so on), the fourth time at Dicky, and then the deck is closed. A pair you are about to throw away turns red. At the river your last
 pair turns green: click it to show it.
 
 Every world has one colour (`PALETTES` in `js/data.js`) and its seven saloons are shades of it. A boss's table has a medallion in the middle; beat the boss
 and you can change its picture, next to that world's deck. Every drink has its own burp (`BURPS` in `js/audio.js`).
+Every world also has its own table (`js/tables.js`): stone and leaves for the Aztecs, for example. The Wild West keeps the classic one.
 Every world has its own dealers (`CAST` in `js/voxels.js`, one for each of the 49 bars) and its own cards. Beating a world's boss lets you
 change its deck's colours and pictures; the pixel cards keep their own lettering.
 
@@ -55,12 +58,12 @@ change its deck's colours and pictures; the pixel cards keep their own lettering
 
 - **Face-down muck.** Discarded pairs lie face-down; remember what you threw away. The Oracle Seven turns them up while you choose one, and Abyssal Rum surfaces them by design.
 - **Bottle fill and limited editions.** Each bottle is poured as full as the clear was good (fewer hands used, bigger overshoot of the target). Clearing a bar in one hand pours a gold-ribboned limited edition. A replay can only top a bottle up, never empty it.
-- **The map.** An illustrated road through each world's seven stops, with world tabs for every world reached. Pick any beaten bar to replay it (half cash, a chance at a fuller bottle) or the next unbeaten one to push on.
+- **The map.** An illustrated road through each world's seven stops, with world tabs for every world reached. Pick any beaten bar to replay it (for money, and a chance at a fuller bottle) or the next unbeaten one to push on.
 - **The look.** Cartoon dealers for every bar and boss, who smirk, scowl and gasp as hands go, plus a speech bubble for their lines. Your portrait gets visibly drunker. Chip stacks and a printed logo sit on the felt. Buttons and panels are chunkier.
-- **The pairing clock.** From world 2 on you have a limited time to arrange your pairs: 45 seconds, falling to 20 on Olympus, a little less at bosses. When it runs out the dealer turns the flop.
+- **The pairing clock.** From world 2 on you have 10 seconds to arrange your pairs. When it runs out the dealer turns the flop.
 - **The Big Bet.** Unlocked after 10 achievements, and always available in the endless night. Before the flop, keep one pair and muck the other four. Proof ×3, a loss costs half your chips, once per bar.
 - **Achievements.** 47 achievements, including a straight flush in each of the seven worlds.
-- **Hangovers.** A 7-step difficulty ladder. Bringing THE BOTTLE home unlocks the next hangover, and each one stacks a new rule: tougher bosses, less starting cash, pricier drinks, fewer hands, pricier shops, a weaker stomach, and finally tougher bars everywhere.
+- **Hangovers.** A 7-step difficulty ladder. Bringing THE BOTTLE home unlocks the next hangover, and each one stacks a new rule: tougher bosses, less starting money, pricier drinks, fewer hands, pricier shops, a weaker stomach, and finally tougher bars everywhere.
 - **Deck customiser.** Turn each court card and ace through that world's pictures with the arrows, for all four suits at once or suit by suit, or use your own picture. Colours, the card back and the boss's table can change too.
 - **The traveller** keeps his eyes a secret: shaggy hair hangs over them. The rest is a big nose, stubble and a crooked smile, and drink turns the nose and cheeks red.
 - **World decks.** Every world has its own dedicated deck, unlocked by completing that world (beating its boss). It has the world's lettering and colours and its own characters on the Jack, Queen, King and Ace: the Cowboy, the Cowgirl Seven and the Sheriff in the West, Dracula and the Countess in the castle, Zeus and the Muse on Olympus, and so on. Until then the world plays with the classic deck. An unlocked deck can be customized under "Card decks" (title screen, map or pause menu): font, colours, which of that world's pictures goes on each card, or your own uploaded picture. Uploaded pictures are shrunk to card size and stay in this browser's save.
@@ -84,6 +87,9 @@ For every rule, drink, Seven, dealer, trinket and number in the game, see [GAME_
 | `js/art-cards.js`, `js/art-world.js`, `js/art-people.js`, `js/art-dicky.js` | All artwork, drawn in code (there are no image files): cards, rooms, bottles, the cartoon dealers, the player, and Dicky the goldfish in his seven containers |
 | `js/deck-art.js` | The seven world decks (card backs and 2–10 faces) from `../Decks/lucky_number_seven_deck_asset_pack`, embedded as SVG strings. Generated: run `node tools/build-decks.js` after changing the pack. Court cards are still drawn in code, on the pack's frame |
 | `js/room.js`, `js/wardrobe.js` | The player's room, and their clothes |
+| `js/tables.js` | The tables of worlds 2 to 7 and every world's weapon |
+| `js/menus.js` | The drawing on each world's drinks menu |
+| `css/menu-fonts.css` | The menus' lettering, embedded. Generated by `tools/build-menu-fonts.py`; licences and credits in `css/OFL.txt` |
 | `js/cursors.js` | The mouse cursors, one per world, and their options |
 | `js/achievements.js` | Which achievements a hand, drink or bar earns |
 | `js/audio.js` | Sound effects, music and each bar's own background noise (a crowd of murmuring customers per world, glasses, chairs, footsteps; only inside the bars), synthesized in code (there are no audio files) |

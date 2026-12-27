@@ -19,12 +19,14 @@
 
   /* ---------------- run state ---------------- */
 
+  /* What is in the pocket when a journey begins. */
+  function startCash(mode, hangover) { return D.UNIT[1] * (mode === 'endless' ? D.MONEY.endless : D.MONEY.start / (hangover >= 2 ? 2 : 1)); }
   function newRun(mode, seed, hangover) {
     mode = mode || 'campaign';
     hangover = mode === 'campaign' ? Math.max(0, Math.min(D.HANGOVERS.length - 1, hangover | 0)) : 0;
     return {
       mode: mode, hangover: hangover, world: 1, bar: 1, reachW: 1, reachB: 1, endlessN: 1,
-      cash: hangover >= 2 ? 6 : 12, drunk: 0, trinkets: [], levels: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], boons: [],
+      money: 2, cash: startCash(mode, hangover), debt: 0, drunk: 0, trinkets: [], levels: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], boons: [],
       seed: (seed >>> 0) || ((Math.random() * 4294967296) >>> 0),
       stage: 'map', shop: null, over: false,
       stats: { hands: 0, wins: 0, drinks: 0, bars: 0, passouts: 0, best: 0, bestHand: -1 }
@@ -54,8 +56,29 @@
   /* The journey: (world, bar) is where you stand; (reachW, reachB) is the first bar not yet beaten. */
   function migrateRun(run) {
     if (run && run.reachW === undefined) { run.reachW = run.world; run.reachB = run.bar; }
+    if (run && !run.money) {                    // from before $1 was one chip: the same purchasing power in the new money
+      var u = unit(run);
+      run.cash = Math.round((run.cash || 0) * u); run.debt = 0; run.money = 2;
+      (run.trinkets || []).forEach(function (t) { t.paid = (t.paid || D.TRINKETS[t.id].cost) * u; });
+      run.shop = null;
+    }
     return run;
   }
+  /* A whole save. Bottles that were won but not yet paid for go on the shelf: the bar's price now includes them. */
+  function migrate(profile) {
+    [profile.run, profile.endless, profile.past].forEach(migrateRun);
+    if (profile.held) {
+      profile.bottles = profile.bottles || {};
+      Object.keys(profile.held).forEach(function (k) { profile.bottles[k] = blend(profile.bottles[k], profile.held[k]); });
+      delete profile.held;
+    }
+    profile.stash = profile.stash || 0;
+    return profile;
+  }
+  /* The small change of wherever the journey is. */
+  function unit(run) { return run.mode === 'endless' ? D.endlessUnit(run.endlessN) : D.UNIT[Math.max(1, Math.min(7, run.world))]; }
+  /* What the next world's money is worth: bosses and wishes pay for the road ahead. */
+  function nextUnit(run) { return run.mode === 'endless' ? unit(run) : D.UNIT[Math.min(7, run.world + 1)]; }
   function isFrontier(run) { return run.world === run.reachW && run.bar === run.reachB; }
   function cleared(run, w, b) { return w < run.reachW || (w === run.reachW && b < run.reachB); }
   function canPlay(run, w, b) { return w >= 1 && w <= 7 && b >= 1 && b <= 7 && (cleared(run, w, b) || (w === run.reachW && b === run.reachB)); }
@@ -79,32 +102,46 @@
       b = w.bars[r.int(6)];
       info = {
         mode: 'endless', world: w, worldId: w.id, barNo: Math.min(7, 1 + Math.floor((n - 1) / 3)), endlessN: n,
-        name: b.name, dealer: bossBar ? BOSS_NAMES[gim] : b.dealer, gim: gim, gimName: g.name, gimText: g.text,
+        name: b.name, dealer: bossBar ? BOSS_NAMES[gim] : b.dealer, gim: gim, gimName: g.name, gimText: D.cash(g.text, unit(run)),
         boss: !!g.boss, worldBoss: false, finalBoss: false,
         target: D.endlessTarget(n), hands: (gim === 'zeus' ? 10 : w.hands) + extraHands - (gim === 'short' ? 1 : 0),
-        reward: 10 + n + (bossBar ? 8 : 0), bottleKey: null, bottleName: null,
-        pressure: w.pressure, drinks: w.drinks, firstClear: true, icon: bossBar ? '\u2620\ufe0f' : w.icons[r.int(6)]
+        bottleKey: null, bottleName: null,
+        pressure: priced(w.pressure, unit(run)), drinks: w.drinks, firstClear: true, icon: bossBar ? '\u2620\ufe0f' : w.icons[r.int(6)]
       };
-      info.seconds = D.arrangeSeconds(info);
-      return info;
+      return tableOf(info, run);
     }
     migrateRun(run);
     w = D.WORLDS[run.world - 1];
     b = w.bars[run.bar - 1];
     g = D.GIMMICKS[b.gim];
-    var first = !cleared(run, run.world, run.bar), full = D.barReward(w.id, run.bar);
+    var first = !cleared(run, run.world, run.bar);
     var tgt = D.barTarget(w.id, run.bar) * (g.boss && hang(run, 1) ? 1.25 : 1) * (hang(run, 7) ? 1.25 : 1);
     info = {
       mode: 'campaign', world: w, worldId: w.id, barNo: run.bar,
-      name: b.name, dealer: b.dealer, gim: b.gim, gimName: b.gimName || g.name, gimText: g.text,
+      name: b.name, dealer: b.dealer, gim: b.gim, gimName: b.gimName || g.name, gimText: D.cash(g.text, unit(run)),
       boss: !!g.boss, worldBoss: run.bar === 7, finalBoss: w.id === 7 && run.bar === 7,
       target: Math.round(tgt / 10) * 10,
       hands: Math.max(2, (b.hands || w.hands) + extraHands - (b.gim === 'short' ? 1 : 0) - (hang(run, 4) ? 1 : 0)),
-      reward: first ? full : Math.ceil(full / 2), bottleKey: w.id + '-' + run.bar, bottleName: b.bottle,
-      pressure: w.pressure, drinks: w.drinks, firstClear: first, icon: w.icons[run.bar - 1]
+      bottleKey: w.id + '-' + run.bar, bottleName: b.bottle,
+      pressure: priced(w.pressure, unit(run)), drinks: w.drinks, firstClear: first, icon: w.icons[run.bar - 1]
     };
+    return tableOf(info, run);
+  }
+  function priced(p, u) { return { id: p.id, name: p.name, text: D.cash(p.text, u) }; }
+  /* What every table has: a clock, small change, and how many chips you may buy. */
+  function tableOf(info, run) {
+    function ten(n) { return Math.max(10, Math.round(n / 10) * 10); }
     info.seconds = D.arrangeSeconds(info);
+    info.unit = unit(run);
+    info.buyMin = ten(info.target * D.MONEY.tableMin); info.buyMax = ten(info.target * D.MONEY.tableMax);
     return info;
+  }
+  /* Too poor to sit down? The barkeeper lends enough for one table. Losing again never makes the debt bigger than that. */
+  function lend(run, info) {
+    if (run.cash >= info.buyMin + 2 * info.unit) return 0;
+    var full = D.MONEY.loan * info.unit, n = full - run.cash;
+    run.cash = full; run.debt = Math.min(full, (run.debt || 0) + n);
+    return n;
   }
 
   /* ---------------- one bar ---------------- */
@@ -115,7 +152,9 @@
     this.allSevens = !!(opts && opts.allSevens) || run.mode === 'endless';
     this.rng = rng || P.makeRng((Math.random() * 4294967296) >>> 0);
     this.info = barInfo(run);
-    this.chips = Math.round(this.info.target * D.HOUSE_CHIPS);   // so there is something to bet on the first hand
+    this.loan = lend(run, this.info);
+    this.chips = 0;
+    this.bought = 0;
     this.handsTotal = this.info.hands;
     this.handsLeft = this.info.hands;
     this.handNo = 0;
@@ -158,7 +197,7 @@
     var h = this.hand, run = this.run, mult = 1, unknown = false;
     if (h) h.mults.forEach(function (m) { if (m.hidden) unknown = true; else mult *= m.m; });
     return {
-      cash: run.cash, drunk: run.drunk, limit: drunkLimit(run), chips: this.chips, target: this.info.target,
+      cash: run.cash, drunk: run.drunk, limit: drunkLimit(run), chips: this.chips, target: this.info.target, bought: this.bought, debt: run.debt || 0,
       handsLeft: this.handsLeft, handsTotal: this.handsTotal, handNo: this.handNo,
       street: h ? h.street : null, need: h ? h.need : null, drinks: h ? h.drinks.slice() : [],
       mult: mult, multUnknown: unknown, muck: this.muckValue(), raise: h ? h.raise : 0,
@@ -343,14 +382,14 @@
 
   Bar.prototype.drinkPrice = function (id) {
     var d = D.DRINKS[id];
-    if (d.tier === 0) return D.DRINK_BASE_COST[0];
-    var c = D.drinkCost(id, this.info.worldId);
+    if (d.tier === 0) return D.DRINK_BASE_COST[0] * this.info.unit;
+    var c = D.DRINK_BASE_COST[d.tier];
     if (this.info.gim === 'pricey') c *= 2;
     c -= 2 * boonCount(this.run, 'tongue');
     if (hang(this.run, 3)) c += 1;
     if (c < 1) c = 1;
     if (has(this.run, 'flask') && !this.freeDrinkUsed) c = 0;
-    return c;
+    return c * this.info.unit;
   };
   /* What a drink's multiplier is really worth at this table (trinkets and dealer tricks included). */
   Bar.prototype.effMult = function (id, base) {
@@ -371,7 +410,8 @@
     if (id !== 'water' && this.info.drinks.indexOf(id) < 0) return { ok: false, why: 'Not served here.' };
     if (h.drinks.length >= maxDrinks(this.run)) return { ok: false, why: 'That is your limit for one hand.' };
     if (d.tier === 4 && this.legendaryUsed) return { ok: false, why: 'One serving per bar.' };
-    if (this.run.cash < this.drinkPrice(id)) return { ok: false, why: 'Not enough cash.' };
+    if (this.run.cash < this.drinkPrice(id)) return { ok: false, why: 'Not enough money.' };
+    if (!this.bought && this.run.cash - this.drinkPrice(id) < this.info.buyMin) return { ok: false, why: 'Then you could not buy any chips.' };
     return { ok: true };
   };
   Bar.prototype.menu = function () {
@@ -389,6 +429,17 @@
     if (this.hand) this.hand.need = 'done';
     evs.push(this.ev('barLost', { reason: reason }));
     return { ok: true, events: evs };
+  };
+
+  /* Pocket money into chips, up to the table's maximum for the night. */
+  Bar.prototype.canBuy = function () { return Math.max(0, Math.min(this.info.buyMax - this.bought, this.run.cash)); };
+  Bar.prototype.buyChips = function (n) {
+    var h = this.hand;
+    if (!h || h.need !== 'order') return this.fail('Buy chips before the deal.');
+    n = Math.min(this.canBuy(), Math.floor(+n || 0));
+    if (n < (this.bought ? 1 : this.info.buyMin)) return this.fail(this.bought ? 'That is all the chips this table sells you.' : 'The least you can buy is ' + D.dollars(this.info.buyMin) + '.');
+    this.run.cash -= n; this.bought += n; this.chips += n;
+    return { ok: true, events: [] };
   };
 
   /* Stake your chips on the next hand: won = doubled, lost = gone, push = returned. */
@@ -482,15 +533,20 @@
     return best;
   };
 
-  /* The least you must bet before the deal: 2% of the bar's target. With fewer chips you put in what you have; with none you play for free. */
+  /* The least you must bet before the deal: 2% of the bottle's price. With fewer chips you put in what you have; with none you play for free. */
   Bar.prototype.blind = function () { return Math.min(this.chips, Math.max(1, Math.round(this.info.target * 0.02))); };
+  /* What this world charges for sitting down to a hand. */
+  Bar.prototype.tableFee = function () {
+    return this.info.unit * (this.pressure('tab') ? D.tabCost(this.info.barNo) : this.pressure('toll') ? Math.pow(2, this.handNo) : 0);
+  };
   Bar.prototype.deal = function () {
     var h = this.hand;
     if (!h || h.need !== 'order') return this.fail();
+    if (!this.bought) return this.fail('Buy some chips first.');
     if (h.bet < this.blind()) return this.fail('Put in your blind first: ' + this.blind() + ' chips.');
     var evs = [], self = this, run = this.run, rng = this.rng, i;
-    if (this.pressure('tab')) this.charge(D.tabCost(this.info.barNo), 'Bar tab', evs);
-    if (this.pressure('toll')) this.charge(Math.pow(2, this.handNo), "Charon's toll", evs);
+    if (this.pressure('tab')) this.charge(this.tableFee(), 'Bar tab', evs);
+    if (this.pressure('toll')) this.charge(this.tableFee(), "Charon's toll", evs);
 
     var fx = h.fx = this.collectFx();
     if (fx.forget) h.forget = true;
@@ -658,7 +714,7 @@
 
   Bar.prototype.streetStart = function (evs) {
     var h = this.hand;
-    if (h.fx.streetCost) this.charge(h.fx.streetCost, "Charon's Toll", evs);
+    if (h.fx.streetCost) this.charge(h.fx.streetCost * this.info.unit, "Charon's Toll", evs);
     if (this.gim('ares')) { h.raise += 30; evs.push(this.ev('toast', { msg: 'Ares raises the pot: +30', tone: 'boss' })); }
     if (h.street === 'river') return;
     if (h.street === 'flop' && this.gim('rock')) this.driftSwap('rock', evs);
@@ -700,7 +756,7 @@
   Bar.prototype.startTax = function (by, slots, then, evs) {
     var h = this.hand;
     if (!slots.length) return false;
-    h.tax = { by: by, slots: slots, cost: 3, then: then };
+    h.tax = { by: by, slots: slots, cost: 3 * this.info.unit, then: then };
     h.need = 'tax';
     evs.push(this.ev('tax', { by: by, slots: slots }));
     return true;
@@ -715,7 +771,7 @@
   Bar.prototype.payTax = function () {
     var h = this.hand;
     if (!h || h.need !== 'tax') return this.fail();
-    if (this.run.cash < h.tax.cost) return this.fail('Not enough cash. Give a card up instead.');
+    if (this.run.cash < h.tax.cost) return this.fail('Not enough money. Give a card up instead.');
     this.run.cash -= h.tax.cost;
     return this.endTax([this.ev('pay', { amount: h.tax.cost, label: h.tax.by === 'priest' ? 'Divine Tax' : "Athena's price" })]);
   };
@@ -738,7 +794,7 @@
     if (h.lockedPair === p) h.lockedPair = -1;
     evs.push(this.ev('discard', { pair: p, reason: reason }));
     if (has(this.run, 'coin')) this.rites++;
-    if (this.gim('sheriff')) this.charge(3, "The Sheriff's fine", evs);
+    if (this.gim('sheriff')) this.charge(3 * this.info.unit, "The Sheriff's fine", evs);
   };
 
   Bar.prototype.strongestPair = function () {
@@ -1081,7 +1137,7 @@
     var sc = this.score(pe, pair);
     var tiePay = has(run, 'star') ? sc.total : Math.round(sc.total / 2);
     var gained = outcome === 'win' ? sc.total : (outcome === 'tie' ? tiePay : 0);
-    var lostChips = 0, cashDelta = 0, notes = [];
+    var lostChips = 0, cashDelta = 0, notes = [], u = this.info.unit;
     if (outcome === 'tie' && has(run, 'star')) notes.push('Tin Star: the push pays in full.');
     var betWon = outcome === 'win' ? h.bet : outcome === 'lose' ? -h.bet : 0;
     this.chips += gained + betWon;
@@ -1092,28 +1148,28 @@
     }
     h.mults.forEach(function (m) { if (m.hidden) notes.push('The Snake Oil turned out to be ×' + m.m + '.'); });
     if (outcome === 'win') {
-      if (has(run, 'tooth')) { run.cash += 2; cashDelta += 2; notes.push('Gold Tooth: +$2'); }
+      if (has(run, 'tooth')) { run.cash += 2 * u; cashDelta += 2 * u; notes.push('Gold Tooth: +' + D.dollars(2 * u)); }
       var led = trinket(run, 'ledger');
       if (led && h.alcohol) { led.n = (led.n || 0) + 1; notes.push("Gambler's Ledger grows."); }
       if (this.rites) { notes.push('Last Rites paid out (+' + 25 * this.rites + ' Pot).'); this.rites = 0; }
       var fee = 0, why = '';
       if (this.gim('ferry') && h.muck.length) { fee = h.muck.length; why = "The Ferryman's Cut"; }
       if (this.gim('jealousy')) { fee = { 1: 2, 2: 4, 3: 6, 6: 8, 7: 8 }[pe.cat] || 0; why = 'The brides are jealous'; }
-      fee = Math.min(fee, run.cash);
-      if (fee) { run.cash -= fee; cashDelta -= fee; notes.push(why + ': −$' + fee + '.'); }
+      fee = Math.min(fee * u, run.cash);
+      if (fee) { run.cash -= fee; cashDelta -= fee; notes.push(why + ': ' + D.dollars(-fee) + '.'); }
     }
     if (this.pressure('blood')) {
       if (outcome === 'lose') {
-        var debt = Math.min(this.bloodDebt, run.cash);
+        var debt = Math.min(this.bloodDebt * u, run.cash);
         run.cash -= debt; cashDelta -= debt;
-        notes.push('Blood Debt: −$' + debt + '. Next loss costs $' + (this.bloodDebt + 1) + '.');
+        notes.push('Blood Debt: ' + D.dollars(-debt) + '. Next loss costs ' + D.dollars((this.bloodDebt + 1) * u) + '.');
         this.bloodDebt++;
       } else if (outcome === 'win') this.bloodDebt = 1;
     }
     if (outcome === 'lose' && this.gim('thief')) {
-      var take = Math.min(2, run.cash);
+      var take = Math.min(2 * u, run.cash);
       run.cash -= take; cashDelta -= take;
-      if (take) notes.push('The house takes $' + take + '.');
+      if (take) notes.push('The house takes ' + D.dollars(take) + '.');
     }
     var cost = 1;
     if (h.frozen) { cost = 0; notes.push('Frozen: this hand was free.'); }
@@ -1151,21 +1207,20 @@
 
   /* ---- leaving the bar ---- */
 
+  /* The bill: your chips turn back into money, the bottle comes off, and the night's extras go on top. */
   Bar.prototype.rewards = function () {
-    var run = this.run, info = this.info, lines = [];
-    var base = info.reward;
-    if (has(run, 'poster') && info.boss) { base = Math.round(base * 1.5); lines.push({ label: 'Bar cleared (Wanted Poster +50%)', v: base }); }
-    else lines.push({ label: info.firstClear === false ? 'Bar cleared again (half pay)' : 'Bar cleared', v: base });
-    var per = has(run, 'boots') ? 2 : 1;
-    if (this.handsLeft > 0) lines.push({ label: this.handsLeft + ' hand' + (this.handsLeft > 1 ? 's' : '') + ' to spare', v: this.handsLeft * per });
-    if (!this.drankAlcohol) lines.push({ label: 'Walked out sober', v: 3 });
-    if (has(run, 'deed')) {
-      var it = Math.min(5, Math.floor(run.cash / 5));
-      if (it > 0) lines.push({ label: 'Deadwood Deed', v: it });
-    }
-    var total = 0;
+    var run = this.run, info = this.info, u = info.unit, lines = [{ label: 'Your chips', v: this.chips }], total = 0;
+    function add(label, v) { if (v) lines.push({ label: label, v: v }); }
+    add(!info.bottleKey ? 'The door to the next bar' : info.firstClear ? info.bottleName : info.bottleName + ', another pour', -info.target);
+    var purse = !info.boss || !info.firstClear ? 0 : info.worldBoss && !info.finalBoss ? D.MONEY.purse * nextUnit(run) : info.mode === 'endless' ? D.MONEY.purse * u : D.MONEY.godPurse * u;
+    add(info.dealer + '\u2019s purse' + (purse && has(run, 'poster') ? ' (Wanted Poster +50%)' : ''), purse * (has(run, 'poster') ? 1.5 : 1));
+    add(this.handsLeft + ' hand' + (this.handsLeft > 1 ? 's' : '') + ' to spare', this.handsLeft * (has(run, 'boots') ? 2 : 1) * u);
+    if (!this.drankAlcohol) add('Walked out sober', D.MONEY.sober * u);
+    if (has(run, 'deed')) add('Deadwood Deed', Math.min(5, Math.floor(run.cash / (5 * u))) * u);
     lines.forEach(function (l) { total += l.v; });
-    return { lines: lines, total: total };
+    var owed = Math.min(run.debt || 0, Math.max(0, total));
+    add('Paid back to the barkeeper', -owed);
+    return { lines: lines, total: total - owed, paidBack: owed };
   };
 
   /* How full the bottle you take home is: fast clears and big overshoots pour more. */
@@ -1176,28 +1231,11 @@
     return Math.round((0.35 + 0.45 * speed + 0.2 * over) * 20) / 20;
   };
 
-  /* What the prize bottle costs. A world's boss hands theirs over, and a bottle you already own is topped up free. */
-  function bottleCost(profile, info) {
-    if (!info.bottleKey || info.worldBoss || (profile.bottles && profile.bottles[info.bottleKey])) return 0;
-    return D.bottlePrice(info.worldId);
-  }
   /* Two pours of the same bottle: the best of both. */
   function blend(a, b) {
     if (a === true) a = { fill: 0.5, ltd: false, n: 1 };
     return a ? { fill: Math.max(a.fill, b.fill), ltd: a.ltd || b.ltd, n: (a.n || 1) + b.n } : b;
   }
-  /* Pay for a bottle you have won; until then the bar keeps it for you. */
-  function buyBottle(run, profile, key) {
-    var held = profile.held && profile.held[key], price = D.bottlePrice(+key.split('-')[0]);
-    if (!held) return { ok: false, why: 'That bottle is not for sale.' };
-    if (run.cash < price) return { ok: false, why: 'You are $' + (price - run.cash) + ' short.' };
-    run.cash -= price;
-    profile.bottles = profile.bottles || {};
-    profile.bottles[key] = blend(profile.bottles[key], held);
-    delete profile.held[key];
-    return { ok: true, price: price };
-  }
-
   /* Apply the bar's outcome to the run and the profile. Returns a summary for the UI. */
   Bar.prototype.finish = function (profile) {
     var run = this.run, info = this.info, out = { won: this.over === 'won', info: info };
@@ -1207,6 +1245,7 @@
     if (this.over === 'won') {
       var rw = this.rewards();
       run.cash += rw.total;
+      run.debt = (run.debt || 0) - rw.paidBack;
       run.drunk = Math.max(0, run.drunk - 3);
       run.stats.bars++;
       out.rewards = rw;
@@ -1224,10 +1263,8 @@
         out.bestBefore = prev ? prev.fill : 0;
         out.newLtd = ltd && !(prev && prev.ltd);
         var box = profile.bottles;
-        out.price = bottleCost(profile, info);
-        if (out.price) box = profile.held = profile.held || {};      // yours to buy, not yours yet
         box[info.bottleKey] = blend(box[info.bottleKey], { fill: fill, ltd: ltd, n: 1 });
-        out.bottle = out.price ? null : box[info.bottleKey];
+        out.bottle = box[info.bottleKey];
         out.bottleKey = info.bottleKey;
         out.bottleName = info.bottleName;
       }
@@ -1271,8 +1308,9 @@
         run.stage = 'dead';
         profile.endlessBest = Math.max(profile.endlessBest || 0, run.endlessN - 1);
       } else {
-        out.cashLost = run.cash - Math.max(8, Math.floor(run.cash / 2));
-        run.cash = Math.max(8, Math.floor(run.cash / 2));
+        out.chipsLost = this.chips;                              // the chips stay on the table; your pocket is your own, unless you pass out
+        out.cashLost = this.overReason === 'passout' ? Math.ceil(run.cash / 2) : 0;
+        run.cash -= out.cashLost;
         run.drunk = 0;
         run.stage = 'map';                                       // the same bar again: losing never costs you progress
       }
@@ -1280,6 +1318,22 @@
     run.shop = null;
     return out;
   };
+
+  /* ---------------- the stash in the room ---------------- */
+
+  /* Nothing can touch it, and it outlives the journey. What you may take out is what one pocket holds, so it saves a bad night but cannot buy a journey. */
+  function pocketRoom(run) { return Math.max(0, D.MONEY.pocket * unit(run) - run.cash); }
+  /* Only money you have won can be put away: not a loan, and not what a journey starts with, or the stash would fill itself. */
+  function stashable(run) { return Math.max(0, run.cash - (run.debt || 0) - (run.stats.bars ? 0 : startCash(run.mode, run.hangover))); }
+  /* n > 0 puts money away, n < 0 takes it out. Returns what moved. */
+  function moveStash(profile, run, n) {
+    var have = profile.stash || 0;
+    if (!run || run.over || !isFinite(n)) return 0;
+    n = Math.trunc(n);
+    n = n > 0 ? Math.min(n, stashable(run)) : -Math.min(-n, have, pocketRoom(run));
+    run.cash -= n; profile.stash = have + n;
+    return n;
+  }
 
   /* ---------------- the way to the endless night ---------------- */
 
@@ -1306,7 +1360,7 @@
     if (!(w >= 1 && w <= portalReach(profile))) return false;
     if (!profile.run || profile.run.over) {
       if (!profile.campaignWon) return false;
-      profile.run = profile.past ? JSON.parse(JSON.stringify(profile.past)) : Object.assign(newRun('campaign'), { reachW: 8, won: true });
+      profile.run = profile.past ? migrateRun(JSON.parse(JSON.stringify(profile.past))) : Object.assign(newRun('campaign'), { reachW: 8, won: true });
     }
     var run = profile.run;
     if (run.stage === 'map' && run.world !== w) travel(run, w, w === run.reachW ? run.reachB : 1);
@@ -1326,7 +1380,7 @@
   }
   function applyBoon(run, id) {
     if (id === 'shark') { for (var i = 0; i < run.levels.length; i++) run.levels[i] += 2; }
-    else if (id === 'purse') run.cash += 30;
+    else if (id === 'purse') run.cash += 30 * nextUnit(run);
     run.boons.push(id);
   }
   /* After a wish, you (and Dicky) land in the next world. */
@@ -1338,15 +1392,12 @@
   }
 
   var TIP_WEIGHTS = [3, 6, 6, 3, 3, 3, 2, 1, 1, 0.5];
-  function runWorld(run) {
-    return run.mode === 'endless' ? Math.min(7, 1 + Math.floor((run.endlessN - 1) / 4)) : run.world;
-  }
   function rollShop(run, rng, rerollCost) {
     var owned = run.trinkets.map(function (t) { return t.id; });
     var pool = Object.keys(D.TRINKETS).filter(function (id) { return owned.indexOf(id) < 0; });
     rng.shuffle(pool);
-    var bump = Math.floor((runWorld(run) - 1) / 2) + (hang(run, 5) ? 1 : 0);
-    var tr = pool.slice(0, 3).map(function (id) { return { id: id, cost: D.TRINKETS[id].cost + bump, sold: false }; });
+    var u = unit(run), bump = hang(run, 5) ? 1 : 0;
+    var tr = pool.slice(0, 3).map(function (id) { return { id: id, cost: (D.TRINKETS[id].cost + bump) * u, sold: false }; });
     var tips = [], guard = 0;
     while (tips.length < 2 && guard++ < 50) {
       var total = 0, i;
@@ -1354,16 +1405,16 @@
       var roll = rng() * total, cat = 0;
       for (i = 0; i < TIP_WEIGHTS.length; i++) { roll -= TIP_WEIGHTS[i]; if (roll <= 0) { cat = i; break; } }
       if (tips.some(function (t) { return t.cat === cat; })) continue;
-      tips.push({ cat: cat, cost: 4 + 2 * (run.levels[cat] - 1) + (hang(run, 5) ? 1 : 0), sold: false });
+      tips.push({ cat: cat, cost: (4 + 2 * (run.levels[cat] - 1) + bump) * u, sold: false });
     }
-    run.shop = { trinkets: tr, tips: tips, reroll: rerollCost || 2, coffee: { cost: 2, sold: false } };
+    run.shop = { trinkets: tr, tips: tips, reroll: rerollCost || 2 * u, coffee: { cost: 2 * u, sold: false } };
     return run.shop;
   }
   function buyTrinket(run, i) {
     var it = run.shop && run.shop.trinkets[i];
     if (!it || it.sold) return { ok: false, why: 'Sold.' };
     if (run.trinkets.length >= pockets(run)) return { ok: false, why: 'Your pockets are full. Sell something first.' };
-    if (run.cash < it.cost) return { ok: false, why: 'Not enough cash.' };
+    if (run.cash < it.cost) return { ok: false, why: 'Not enough money.' };
     run.cash -= it.cost; it.sold = true;
     run.trinkets.push({ id: it.id, n: 0, paid: it.cost });
     return { ok: true };
@@ -1371,7 +1422,7 @@
   function buyTip(run, i) {
     var it = run.shop && run.shop.tips[i];
     if (!it || it.sold) return { ok: false, why: 'Sold.' };
-    if (run.cash < it.cost) return { ok: false, why: 'Not enough cash.' };
+    if (run.cash < it.cost) return { ok: false, why: 'Not enough money.' };
     run.cash -= it.cost; it.sold = true;
     run.levels[it.cat]++;
     return { ok: true };
@@ -1380,17 +1431,32 @@
     var it = run.shop && run.shop.coffee;
     if (!it || it.sold) return { ok: false, why: 'Sold.' };
     if (run.drunk <= 0) return { ok: false, why: 'You are already sober.' };
-    if (run.cash < it.cost) return { ok: false, why: 'Not enough cash.' };
+    if (run.cash < it.cost) return { ok: false, why: 'Not enough money.' };
     run.cash -= it.cost; it.sold = true; run.drunk = 0;
     return { ok: true };
+  }
+  /* Chip tricks are yours for good, like clothes. A store sells its own world's trick, or an earlier one you missed; the endless night sells them all. */
+  function knowsTrick(profile, t) { return t.boss ? !!(profile.bottles && profile.bottles[t.boss + '-7']) : t.shop ? !!(profile.tricks && profile.tricks[t.key]) : true; }
+  function trickForSale(profile, run) {
+    var left = D.TRICKS.filter(function (t) { return t.shop && !knowsTrick(profile, t) && (run.mode === 'endless' || t.shop <= run.world); });
+    var t = left[run.mode === 'endless' ? 0 : left.length - 1];
+    return t ? { key: t.key, name: t.name, text: t.text, cost: D.TRICK_COST * unit(run) } : null;
+  }
+  function buyTrick(profile, run) {
+    var t = run.shop && trickForSale(profile, run);
+    if (!t) return { ok: false, why: 'Sold.' };
+    if (run.cash < t.cost) return { ok: false, why: 'Not enough money.' };
+    run.cash -= t.cost;
+    profile.tricks = profile.tricks || {}; profile.tricks[t.key] = true;
+    return { ok: true, name: t.name };
   }
   function reroll(run, rng) {
     if (!run.shop) return { ok: false };
     var cost = run.shop.reroll;
-    if (run.cash < cost) return { ok: false, why: 'Not enough cash.' };
+    if (run.cash < cost) return { ok: false, why: 'Not enough money.' };
     run.cash -= cost;
     var coffee = run.shop.coffee;
-    rollShop(run, rng, cost + 1);
+    rollShop(run, rng, cost + unit(run));
     run.shop.coffee = coffee;
     return { ok: true };
   }
@@ -1404,7 +1470,8 @@
   }
 
   var api = {
-    bottleCost: bottleCost, buyBottle: buyBottle,
+    knowsTrick: knowsTrick, trickForSale: trickForSale, buyTrick: buyTrick,
+    migrate: migrate, unit: unit, nextUnit: nextUnit, lend: lend, pocketRoom: pocketRoom, stashable: stashable, moveStash: moveStash,
     STREET_IDX: STREET_IDX, REGULAR_GIMS: REGULAR_GIMS, BOSS_GIMS: BOSS_GIMS,
     newRun: newRun, trinket: trinket, has: has, boonCount: boonCount, pockets: pockets, maxDrinks: maxDrinks,
     drunkLimit: drunkLimit, passRisk: passRisk, sevenLevel: sevenLevel, barInfo: barInfo, Bar: Bar,

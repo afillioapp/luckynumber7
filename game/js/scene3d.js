@@ -114,7 +114,7 @@
     // table
     o.felt = new T.MeshLambertMaterial({ alphaTest: 0.5 }); o.wood = vox(); o.rail2 = vox();
     o.feltTop = new T.Mesh(o.quad, o.felt); o.feltTop.rotation.x = -Math.PI / 2; o.feltTop.receiveShadow = true; scene.add(o.feltTop);
-    o.rails = new T.Group(); scene.add(o.rails);
+    o.rails = new T.Group(); scene.add(o.rails); o.stone = vox(); o.edge = new T.MeshBasicMaterial({ vertexColors: true }); o.alive = [];
     o.rack = new T.Group(); scene.add(o.rack);
 
     // back bar with bottles; a second, see-through copy is the double vision of a drunk
@@ -156,9 +156,9 @@
     // deck
     o.deck = new T.Group(); scene.add(o.deck);
     o.slabs = []; for (i = 0; i < 12; i++) o.slabs.push(box(o.deck, CARD_W * 0.86, 0.02, CARD_W * 0.86 * RATIO, 0, i * 0.02 + 0.01, 0, mat(i % 2 ? '#f3e8d0' : '#a8936a')));
-    o.deckTop = new T.Mesh(o.quad, new T.MeshBasicMaterial({ map: texFor('B') }));
-    o.deckTop.rotation.x = -Math.PI / 2; o.deckTop.position.y = 0.245; o.deckTop.scale.set(CARD_W * 0.86, CARD_W * 0.86 * RATIO, 1);
-    o.deck.add(o.deckTop); o.deck.rotation.y = -0.12;
+    var backs = new T.MeshBasicMaterial({ map: texFor('B') });    // every slab shows a card back
+    o.slabs.forEach(function (b) { o.deckTop = new T.Mesh(o.quad, backs); o.deckTop.rotation.x = -Math.PI / 2; o.deckTop.position.y = 0.6; b.add(o.deckTop); });
+    o.deck.rotation.y = -0.12;
 
     o.chips = new T.InstancedMesh(toGeometry(V.MODELS.chip, { size: 0.05, grain: 0.03 }), new T.MeshLambertMaterial({ vertexColors: true }), 600);
     o.chips.castShadow = o.chips.receiveShadow = true; o.chips.frustumCulled = false; o.chips.count = 0; scene.add(o.chips);
@@ -200,28 +200,32 @@
     o.eyes.forEach(function (e) { e.pupil.position.set(gaze.x * 0.054, -gaze.y * 0.026, 0); });
     return on;
   }
-  /* The dealer's gun, for players who ask for one shuffle too many. Same shape everywhere, in each world's metals: [metal, dark metal, grip, trim] */
-  var GUNS = [['#9aa3ad', '#59616b', '#6b3f22', '#e9b44c'], ['#d9a52e', '#8f6415', '#1f7a5c', '#3fd0b0'], ['#dfe8f2', '#5fe07a', '#2b3440', '#7dff9a'], ['#8d8794', '#3c3644', '#4a1420', '#c1272d'],
-    ['#c08a4a', '#6e4a22', '#1f5f7a', '#7fe3e0'], ['#4a5568', '#232a38', '#d8d0bc', '#5cc4ff'], ['#ffe08a', '#d9a52e', '#fffaf0', '#ffffff']];
+  /* The dealer's weapon, for players who ask for one shuffle too many: each world has its own (V.WEAPONS). It points along z.
+     `live` is the part that moves or glows; `both` = the other hand helps. */
   var gun = null, gunAim = new T.Vector3(), gunQ = new T.Quaternion(), GUN_TIME = 3.2;
   S.pullGun = function (at) {                                      // at: 'you' or 'dicky'
     if (gun) return Promise.resolve();
-    var c = GUNS[(o.dealerWorld || 1) - 1] || GUNS[0], g = new T.Group();
+    var w = o.dealerWorld || 1, k = V.WEAPONS[w], g = new T.Group(), live = null;
     g.position.set(0, -7 * PX, 15 * PX);
-    model(g, 'gun' + c[0], PX * 1.15, vox(), 0, 0, 0, [
-      ['b', -1, -6, -3, 3, 7, 3, c[2]], ['b', -1, 0, -3, 3, 3, 9, c[0]], ['b', -3, -1, 0, 7, 5, 5, c[1]], ['b', -1, 1, 5, 3, 3, 9, c[0]],
-      ['b', -2, 0, 13, 5, 5, 3, c[1]], ['b', -1, 1, 15, 3, 3, 1, '#050505'], ['b', 0, 5, 13, 1, 1, 2, c[3]], ['b', 0, 3, -4, 1, 3, 2, c[3]], ['b', 0, -2, 0, 1, 2, 3, c[3]]]);
-    g.scale.setScalar(at === 'you' ? 1.75 : 1.1);
-    o.arms[1].add(g); gun = { g: g, at: at, start: time };
+    model(g, 'weapon' + w, PX * k.size, vox(), 0, 0, 0, k.ops);
+    if (k.live) live = model(g, 'weaponLive' + w, PX * k.size, k.glow ? new T.MeshBasicMaterial({ vertexColors: true }) : vox(), 0, 0, 0, k.live);
+    if (k.turn) g.rotation.set(k.turn[0], k.turn[1], k.turn[2]);
+    g.scale.setScalar(at === 'you' ? k.near : k.near * 0.63);
+    o.arms[1].add(g); gun = { g: g, at: at, start: time, kind: k, live: live, z: g.rotation.z };
     return S.wait(GUN_TIME);
   };
   function aimGun() {
     if (!gun) return;
     var t = (time - gun.start) / GUN_TIME, k = smooth(t / 0.1) * (1 - smooth((t - 0.88) / 0.12)), a = o.arms[1];
-    if (t >= 1) { a.remove(gun.g); gun.g.children[0].material.dispose(); gun = null; return; }
+    if (t >= 1) { a.remove(gun.g); gun.g.children.forEach(function (m) { m.material.dispose(); }); gun = null; return; }
+    var still = calm.matches ? 0 : 1, draw = smooth((t - 0.14) / 0.3);
     if (gun.at === 'dicky') gunAim.set(L.dicky[0], 0.9 * L.propS, L.dicky[1]); else { gunAim.copy(camera.position); gunAim.x -= 2.2; gunAim.y -= 1; }      // a touch off centre, so you see the whole gun and not just the hole
     gunQ.copy(a.quaternion); a.lookAt(gunAim); a.quaternion.slerpQuaternions(gunQ, a.quaternion.clone(), k);
     a.position.z = 0.25 * k; gun.g.visible = k > 0.15;
+    if (gun.kind.both) { gunQ.copy(o.arms[0].quaternion); o.arms[0].lookAt(gunAim); o.arms[0].quaternion.slerpQuaternions(gunQ, o.arms[0].quaternion.clone(), k * 0.8); }
+    if (gun.kind.draw) gun.live.position.z = -gun.kind.draw * draw * PX + 0.012 * draw * Math.sin(time * 40) * still;                     // the string is pulled back and trembles
+    if (gun.kind.glow) gun.live.material.color.set(gun.kind.glow).multiplyScalar(0.7 + 0.6 * draw * (0.6 + 0.4 * Math.sin(time * 23) * still));
+    if (gun.kind.swing) gun.g.rotation.z = gun.z + gun.kind.swing * Math.sin(time * 2.4) * still;
   }
   function updateDealer(dt) {
     var m = MOODS[(theme && theme.mood) || 'neutral'] || MOODS.neutral, k, idle = calm.matches ? 0 : 1, mad = m === MOODS.mad ? idle : 0, hands = placeDeck(), watching = updateGaze(dt);
@@ -364,7 +368,7 @@
     });
     o.wallFit = aspect < img ? [aspect / img, 1] : [1, img / aspect];
     fitWall();
-    if (L.name !== o.builtFor) buildTable();
+    buildTable();
     placeDeck();
     o.shelf.position.set(L.name === 'portrait' ? -1.75 : -3, L.name === 'portrait' ? 1.02 : 1.3, L.name === 'portrait' ? -4.65 : -5);
     o.lamp.position.set(L.lamp, 0, TABLE_BACK - 0.75); o.glowLight.position.set(L.lamp - 0.3, 1.0, TABLE_BACK - 0.35);
@@ -386,10 +390,13 @@
   }
   /* The padded rail and the ledge the community cards lean on, sized for this layout. */
   function buildTable() {
+    if (!L.name) return;
+    var world = theme ? theme.worldId : 1, own = V.TABLES[world];
+    if (o.builtFor === L.name + world) return;
     var u = 0.12, w = Math.round(L.hx / u), d = Math.round((L.front - TABLE_BACK) / u), R = Math.round(d * 0.42), r = L.board, n = Math.round(5 * r.s * 1.05 * CARD_W / 2 / 0.08) + 1, ops = [], z;
-    o.builtFor = L.name;
-    [o.rails, o.rack].forEach(function (g) { while (g.children.length) { g.children[0].geometry.dispose(); g.remove(g.children[0]); } });
-    function add(group, ops, size, x, y, z) { var b = new T.Mesh(toGeometry(ops, { size: size, grain: 0.1 }), o.wood); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; group.add(b); }
+    o.builtFor = L.name + world; o.alive = [];
+    [o.rails, o.rack].forEach(function (g) { while (g.children.length) { g.children[0].traverse(function (m) { if (m.geometry) m.geometry.dispose(); }); g.remove(g.children[0]); } });
+    function add(group, ops, size, x, y, z, m) { var b = new T.Mesh(toGeometry(ops, { size: size, grain: m === o.edge ? 0 : 0.1 }), m || o.wood); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; group.add(b); }
     /* half the table's width at row z, `off` cubes outside the felt; -1 = the row is past the end */
     function half(z, off) {
       var a = z + 0.5 < R ? R - z - 0.5 : z + 0.5 > d - R ? z + 0.5 - d + R : 0, q = R + off;
@@ -401,6 +408,8 @@
         if (inn < 0) ops.push(['b', -out, y, z, out * 2, h, 1, c]); else ops.push(['m', -out, y, z, out - inn, h, 1, c]);
       }
     }
+    if (own) { dressTable(own, u, w, d, R, half, ring, ops, add); ops = []; }
+    else {
     ring(0, 1, -2, 2, '#ffdf9a');                              // brass edge, a fat padded leather rail, and the wooden skirt
     ring(1, 7, -4, 5, '#9a8074'); ring(2, 6, 1, 1, '#b0958a'); ring(3, 5, 2, 1, '#c2a89c');
     ring(3, 6, -14, 10, '#6a5a50');
@@ -410,9 +419,56 @@
       ops.push(['b', x - 2, 1, y - 3, 4, 2, 6, '#ffe2a0'], ['b', x - 3, 1, y - 2, 6, 2, 4, '#ffe2a0'], ['b', x - 2, 2, y - 2, 4, 1, 4, '#120c0c']);
     });
     add(o.rails, ops, u, 0, 0, TABLE_BACK);
+    }
     add(o.rack, [['b', -n, 0, 0, n * 2, 1, 1, '#ffffff'], ['m', -n, 0, -3, 2, 1, 3, '#ffffff'], ['m', -n, 1, 0, 1, 1, 1, '#ffffff']], 0.08, 0, 0, r.z + Math.cos(r.tilt) * CARD_W * r.s * RATIO / 2 + 0.01);
     o.feltTop.scale.set(L.hx * 2, L.front - TABLE_BACK, 1); o.feltTop.position.set(0, 0, (L.front + TABLE_BACK) / 2);
     drawFelt();
+  }
+  /* A table from tables.js: its rail cube by cube, a glowing edge, and what lives on it. */
+  function dressTable(own, u, w, d, R, half, ring, ops, add) {
+    var x, y, z, k, c, edge = [];
+    ring(3, 6, -14, 10, own.skirt);
+    for (z = -7; z < d + 7; z++) {
+      var out = half(z, 7), inn = Math.max(0, half(z, 0)); if (out < 0) continue;
+      for (x = inn; x < out; x++) for (k = -1; k < 2; k += 2) {
+        var r = V.rim(k * (x + 0.5), z + 0.5, w, d, R), at = k > 0 ? x : -x - 1;
+        if (x < half(z, 1)) { edge.push(['b', at, -2, z, 1, 2, 1, own.edge]); continue; }
+        ops.push(['b', at, -4, z, 1, 4, 1, own.rail(r.a, r.e, 0)]);
+        for (y = 0; y < 4; y++) if ((c = own.rail(r.a, r.e, y))) ops.push(['b', at, y, z, 1, 1, 1, c]);
+      }
+    }
+    add(o.rails, ops, u, 0, 0, TABLE_BACK, o.stone); add(o.rails, edge, u, 0, 0, TABLE_BACK, o.edge);
+    own.things.forEach(function (t, i) {
+      var g = new T.Group(), a = t.at[2] * Math.PI / 180, q = R * u, cx = L.hx - q + Math.cos(a) * (q + 0.5), cz = Math.sin(a) * (q + 0.5);
+      g.position.set(t.at[0] * cx, 0.3, t.at[1] === 'b' ? TABLE_BACK + q - cz : L.front - q + cz); o.rails.add(g);
+      function part(ops, m, px) { var b = new T.Mesh(toGeometry(ops, { size: t.size }), m); b.position.x = px || 0; b.castShadow = m === o.stone; g.add(b); return b; }
+      var e = { g: g, move: t.move, n: i * 1.7, x: g.position.x, y: 0.3, z: g.position.z };
+      if (t.ops) part(t.ops, o.stone);
+      if (t.core) e.core = part(t.core, new T.MeshBasicMaterial({ vertexColors: true, color: t.glow })), e.glow = new T.Color(t.glow);
+      if (t.fish) e.tail = part([['b', -6, -2, 0, 2, 1, 1, t.fish], ['b', -6, 1, 0, 2, 1, 1, t.fish], ['b', -4, -1, 0, 2, 2, 1, t.fish]], o.stone), part([['e', 1, 0, 0.5, 3.6, 2.6, 1.6, t.fish], ['b', 0, -2, -1, 1, 5, 3, '#ffffff'], ['b', 3, 0, 1, 1, 1, 1, '#14141c'], ['b', 3, 0, -1, 1, 1, 1, '#14141c']], o.stone);
+      if (t.wings) {
+        part([['b', 0, 0, -2, 1, 1, t.bat ? 4 : 5, '#1c1418']], o.stone);
+        e.wings = [-1, 1].map(function (s) { var x0 = s < 0 ? -5 : 1; return part([['b', x0, 0, -3, 5, 1, 3, t.wings], ['b', x0 + (s < 0 ? 1 : 0), 0, 0, 4, 1, t.bat ? 1 : 3, t.wings]].concat(t.bat ? [] : [['b', s < 0 ? -5 : 5, 0, -3, 1, 1, 1, '#14141c'], ['b', s < 0 ? -3 : 3, 0, -2, 1, 1, 1, '#ffffff']]), o.stone); });
+      }
+      if (t.move) o.alive.push(e);
+    });
+  }
+  /* Leaves sway, flames lick, lamps blink, butterflies and fish go round. */
+  function updateTable() {
+    var own = theme && V.TABLES[theme.worldId]; if (!own) return;
+    var t = calm.matches ? 0 : time;
+    o.edge.color.setScalar(0.85 + 0.2 * Math.sin(t * 1.3));
+    o.alive.forEach(function (e) {
+      var g = e.g, n = e.n, k;
+      if (e.move === 'sway') { g.rotation.z = 0.07 * Math.sin(t * 1.1 + n) + 0.03 * Math.sin(t * 2.7 + n); g.rotation.x = 0.05 * Math.sin(t * 0.9 + n * 2); }
+      else if (e.move === 'flame') { e.core.scale.set(1 - 0.08 * Math.sin(t * 13 + n), 1 + 0.05 * Math.sin(t * 9 + n * 3) + 0.03 * Math.sin(t * 17), 1); e.core.material.color.copy(e.glow).multiplyScalar(1.05 + 0.15 * Math.sin(t * 11 + n)); }
+      else if (e.move === 'glow') { e.core.position.y = 0.05 * Math.sin(t * 0.9 + n); e.core.rotation.y = t * 0.4; e.core.material.color.copy(e.glow).multiplyScalar(0.85 + 0.25 * Math.sin(t * 1.7 + n)); }
+      else if (e.move === 'blink') e.core.material.color.copy(e.glow).multiplyScalar(Math.sin(t * 2.6 + n) > 0 ? 1.2 : 0.3);
+      else if (e.move === 'drift') { g.position.x = e.x + 0.16 * Math.sin(t * 0.35 + n); g.position.y = e.y + 0.03 * Math.sin(t * 0.8 + n); }
+      else { k = t * (e.move === 'fly' ? 0.55 : 0.4) + n; g.position.set(e.x + 0.7 * Math.sin(k), e.y + 0.75 + 0.16 * Math.sin(k * 3.1), e.z + 0.3 * Math.sin(k * 2)); g.rotation.y = Math.atan2(-0.6 * Math.cos(k * 2), 0.7 * Math.cos(k)) - (e.wings ? Math.PI / 2 : 0); }
+      if (e.wings) { k = 0.25 + 0.8 * Math.abs(Math.sin(t * 9 + n)); e.wings[0].rotation.z = -k; e.wings[1].rotation.z = k; }
+      if (e.tail) e.tail.rotation.y = 0.4 * Math.sin(t * 7 + n);
+    });
   }
   /* What is printed in the middle: every bar shows its world's emblem in thread; a boss's table has a big medallion, which the player can change. */
   function centre(w, size, boss) {
@@ -435,13 +491,21 @@
     function oval(e, r) { c.beginPath(); c.moveTo(e + r, e); c.arcTo(w - e, e, w - e, h - e, r); c.arcTo(w - e, h - e, e, h - e, r); c.arcTo(e, h - e, e, e, r); c.arcTo(e, e, w - e, e, r); c.closePath(); }
     theme.printed = A.deckVersion();
     c.fillStyle = theme.felt; oval(0, R); c.fill(); c.save(); c.clip();
+    var own = V.TABLES[theme.worldId], line = own ? own.line : '#ffd678';
+    if (own) {
+      var img = c.getImageData(0, 0, w, h), felt = V.tableRgb(theme.felt), p, r, v;
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) { r = V.rim(x + 0.5 - w / 2, y + 0.5, w / 2, h, R); if (r.e > 1) continue; v = own.surface({ x: x, y: y, i: -r.e, a: r.a, half: r.half, felt: felt }); p = (y * w + x) * 4; img.data[p] = v[0]; img.data[p + 1] = v[1]; img.data[p + 2] = v[2]; }
+      c.putImageData(img, 0, 0);
+    } else {
     c.fillStyle = 'rgba(0,0,0,0.26)'; c.fillRect(0, 0, w, h);
     c.fillStyle = theme.felt; oval(26, R - 26); c.fill();
     c.save(); c.clip(); c.fillStyle = 'rgba(255,255,255,0.045)';   // small diamonds woven into the cloth
     for (y = 6; y < h; y += 12) for (x = 6 + (y % 24 ? 6 : 0); x < w; x += 12) { c.fillRect(x - 1, y, 3, 1); c.fillRect(x, y - 1, 1, 3); }
     c.restore();
-    c.strokeStyle = 'rgba(255,214,120,0.75)'; c.lineWidth = 2; oval(26, R - 26); c.stroke();
-    c.strokeStyle = 'rgba(255,214,120,0.3)'; c.lineWidth = 1; oval(31, R - 31); c.stroke();
+    }
+    c.globalAlpha = 0.75;
+    c.strokeStyle = line; c.lineWidth = 2; oval(26, R - 26); c.stroke();
+    c.globalAlpha = 0.3; c.lineWidth = 1; oval(31, R - 31); c.stroke(); c.globalAlpha = 1;
     for (i = 0; i < w * h * 0.12; i++) { c.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.035)'; c.fillRect(Math.floor(Math.random() * w / 2) * 2, Math.floor(Math.random() * h / 2) * 2, 2, 2); }
     var s = Math.round((theme.boss ? 2.9 : 2.2) / q); c.imageSmoothingEnabled = false; c.globalAlpha = theme.boss ? 1 : 0.4;
     c.drawImage(centre(theme.worldId, s, theme.boss), Math.round(w / 2 - s / 2), Math.round((0.45 - TABLE_BACK) / q - s / 2));
@@ -544,7 +608,7 @@
     var pal = world.pal;
     if (!o.wall.material.map) { o.wall.material.map = o.ghost.material.map = blurredWall(); o.wall.material.needsUpdate = o.ghost.material.needsUpdate = true; fitWall(); }
     theme = { worldId: world.id, key: world.key, accent: A.rgb(pal.accent), mood: 'neutral', boss: !!(info && info.boss), dealer: !!info };
-    theme.felt = pal.felt; drawFelt(); o.wood.color.set(pal.rail).multiplyScalar(1.5); o.rail2.color.set(pal.rail2).multiplyScalar(1.3);
+    theme.felt = pal.felt; if (o.builtFor === L.name + world.id) drawFelt(); else buildTable(); o.wood.color.set(pal.rail).multiplyScalar(1.5); o.rail2.color.set(pal.rail2).multiplyScalar(1.3);
     o.lampLight.color.set(pal.light); o.sky.color.set(pal.light);
     var look = world.look;
     o.wall.material.color.set(look ? look.wall : '#ffffff'); o.ghost.material.color.copy(o.wall.material.color); o.nook.material.color.copy(o.wall.material.color).lerp(col.set('#ffffff'), 0.35).multiplyScalar(0.5);
@@ -789,22 +853,48 @@
     return c ? { uid: c.uid, zone: c.zone, idx: c.idx } : null;
   };
 
-  /* Ask for a shuffle: the dealer pulls the deck over, riffles it three times in their own hands, and puts it back. */
+  /* One round of each world's shuffle: t runs 0-1, slab i of n (f = i / n) moves from the pile and back. p and r start at rest. */
+  function inOut(t, a, b) { return smooth(t / a) * (1 - smooth((t - b) / (1 - b))); }
+  var SHUFFLES = {
+    1: function (t, i, n, f, p, r) {                             // the saloon riffle: apart and up, then card by card back into one pile
+      var half = i % 2 ? 1 : -1, w = smooth(t / 0.3) * (1 - smooth((t - 0.42 - f * 0.3) / 0.2)), y = Math.floor(i / 2) * w + i * (1 - w);
+      r.z = half * 0.42 * w; p.set(half * 0.5 * w, y * 0.02 + 0.01 + w * 0.3, 0);
+    },
+    2: function (t, i, n, f, p, r) {                             // the sun stone: a wheel of cards turns on the table
+      var w = inOut(t, 0.3, 0.7), a = f * 6.283 + smooth(t) * 6.283;
+      p.x = Math.sin(a) * 0.85 * w; p.z = Math.cos(a) * 0.62 * w; p.y += 0.12 * w; r.y = a * w; if (w < 0.02) r.y = 0;
+    },
+    3: function (t, i, n, f, p, r) {                             // no hands: the deck floats up in a twisting column
+      var w = inOut(t, 0.35, 0.72); p.y += w * (0.15 + i * 0.105); r.y = w * (f * 3.2 + t * 3); p.x = Math.sin(t * 9 + i * 0.6) * 0.06 * w;
+    },
+    4: function (t, i, n, f, p, r) {                             // the cape: one tall fan opens, and snaps shut
+      var w = smooth(t / 0.4) * (1 - smooth((t - 0.78) / 0.14)), a = (0.5 - f) * 2.5 * w, x = 1.05 * w, d = 0.75 * w;
+      r.set(x, a, 0); p.set(-Math.sin(a) * d, i * 0.02 + 0.01 + Math.cos(a) * d * Math.sin(x), -Math.cos(a) * d * Math.cos(x) + i * 0.012 * w);
+    },
+    5: function (t, i, n, f, p, r) {                             // the tide: a ribbon of cards with a wave running through it
+      var w = inOut(t, 0.3, 0.7), s = t * 13 - i * 0.75; p.x = (f - 0.46) * 2.5 * w; p.y += w * (0.32 + 0.24 * Math.sin(s)); r.z = -0.45 * Math.cos(s) * w;
+    },
+    6: function (t, i, n, f, p, r) {                             // the ferry: card after card goes over to the other side and comes back
+      var a = smooth((t - 0.5 * (1 - f - 1 / n)) / 0.48) * 6.283; p.x = -Math.sin(a) * 0.85; p.y += (1 - Math.cos(a)) * 0.42; r.z = a;
+    },
+    7: function (t, i, n, f, p, r) {                             // the thunder spring: they leap in a high arc from hand to hand
+      var u = smooth((t - 0.18 - 0.34 * (1 - f)) / 0.24), home = smooth(t / 0.16) * (1 - smooth((t - 0.84) / 0.16));
+      p.x = (-0.95 + 1.9 * u) * home; p.y += Math.sin(u * Math.PI) * 1.15 + 0.1 * home; r.z = -u * 6.283;
+    }
+  };
+  /* Ask for a shuffle: the dealer pulls the deck over, shuffles it three times in their own way, and puts it back. */
   var riffle = -1, RIFFLE = 3.4;
   function placeDeck() {
-    var p = riffle < 0 ? 0 : (time - riffle) / RIFFLE, over = smooth(p / 0.13) * (1 - smooth((p - 0.87) / 0.13)), open = 0, n = o.slabs.length;
+    var p = riffle < 0 ? 0 : (time - riffle) / RIFFLE, over = smooth(p / 0.13) * (1 - smooth((p - 0.87) / 0.13)), n = o.slabs.length;
     if (p >= 1) riffle = -1;
-    if (!o.halfTop) { o.halfTop = o.deckTop.clone(); o.halfTop.material = o.deckTop.material.clone(); o.deck.add(o.halfTop); }
     o.deck.position.set(L.deck[0] * (1 - over), Math.sin(over * Math.PI) * 0.2 + over * 0.12, L.deck[1] + (TABLE_BACK + 0.98 - L.deck[1]) * over); o.deck.rotation.y = -0.12 * (1 - over); o.deck.scale.setScalar(1 + over * 0.25);
-    var turn = p > 0.15 && p < 0.86 ? ((p - 0.15) / 0.71 * 3) % 1 : 0;      // one riffle: apart and up, then card by card back into one pile
+    var turn = p > 0.15 && p < 0.86 ? ((p - 0.15) / 0.71 * 3) % 1 : 0;      // three rounds of this dealer's own shuffle
+    var way = SHUFFLES[o.dealerWorld] || SHUFFLES[1];
     o.slabs.forEach(function (b, i) {
-      var half = i % 2 ? 1 : -1, w = smooth(turn / 0.3) * (1 - smooth((turn - 0.42 - i / n * 0.3) / 0.2)), y = Math.floor(i / 2) * w + i * (1 - w);
-      b.rotation.z = half * 0.42 * w; b.position.set(half * 0.5 * w, y * 0.02 + 0.01 + w * 0.3, 0); open = Math.max(open, w);
+      b.position.set(0, i * 0.02 + 0.01, 0); b.rotation.set(0, 0, 0);
+      if (turn) way(turn, i, n, i / n, b.position, b.rotation);
     });
-    [[o.deckTop, n - 1], [o.halfTop, n - 2]].forEach(function (q) {          // both halves show the back of their top card
-      var b = o.slabs[q[1]]; q[0].position.set(b.position.x - Math.sin(b.rotation.z) * 0.012, b.position.y + 0.012, b.position.z); q[0].rotation.set(-Math.PI / 2, 0, b.rotation.z, 'ZYX'); setMap(q[0], texFor('B'));
-    });
-    o.halfTop.visible = open > 0.02;
+    setMap(o.deckTop, texFor('B'));
     return over;
   }
   S.shuffleDeck = function () { riffle = time; return S.wait(RIFFLE); };
@@ -882,7 +972,7 @@
   S.setChips = function (ratio) {
     dropExtras(function (e) { return e.kind !== 'mine' && e.kind !== 'bank' && (e.kind !== 'stake' || e.dying) && (ratio >= 0 || e.kind !== 'pot'); });
     if (st.mode !== 'table' || ratio < 0) return;
-    var stacks = Math.max(1, Math.min(5, Math.ceil(ratio * 5)));   // a small pile is always there, even before the first win
+    var stacks = Math.min(5, Math.ceil(ratio * 5));   // nothing bought, nothing there
     for (var i = 0; i < stacks; i++) (function (i) {
       addExtra('mine', function () { return [L.mine[0] + (i % 3 - 1) * 0.42, L.mine[1] + Math.floor(i / 3) * 0.42]; }, { n: Math.round(6 + Math.min(1, ratio * 5 - i) * 4), color: CHIP_COLORS[i], s: 1 });
     })(i);
@@ -952,6 +1042,30 @@
     bats: function (p, i, n, j) {
       var w = smooth((p - 0.2 * i / n) / 0.3) * (1 - smooth((p - 0.55 - 0.2 * i / n) / 0.25)), a = p * 13 + i * 2.4 + j;
       off.x = Math.cos(a) * 0.6 * w; off.z = Math.sin(a) * 0.4 * w; off.y = w * (0.5 + (i % 4) * 0.16 + Math.sin(p * 50 + i) * 0.07); off.flip = Math.sin(p * 45 + i) * 0.7 * w;
+    },
+    lasso: function (p, i, n, j, count, h, e, mid) {             // sold in the stores, one per world
+      var w = inOut(p, 0.3, 0.72), a = p * 14 + (i / n + j / (count * n)) * 6.283;
+      off.x = (mid[0] + Math.cos(a) * 0.7 - e.x) * w; off.y = (0.95 + Math.sin(a) * 0.62 - i * h) * w; off.z = (mid[1] - e.z) * w; off.flip = 1.2 * w;
+    },
+    serpent: function (p, i, n, j, count, h, e, mid) {
+      var w = inOut(p, 0.28, 0.75), k = (j + i / n) / count - 0.5;
+      off.x = (mid[0] + k * 2.1 - e.x) * w; off.z = (mid[1] + Math.sin(p * 16 + k * 8) * 0.3 - e.z) * w; off.y = (0.6 + Math.sin(p * 12 + k * 7) * 0.26 - i * h) * w;
+    },
+    abduction: function (p, i, n, j) {
+      var u = smooth((p - 0.35 * (1 - (i + 1) / n)) / 0.3), fall = p < 0.78 ? 1 : 1 - Math.pow((p - 0.78) / 0.16, 2);
+      off.y = Math.max(0, u * (0.75 + 0.03 * Math.sin(p * 40 + j)) * Math.max(0, fall)); off.x = Math.sin(p * 30 + i) * 0.05 * u * Math.max(0, fall);
+    },
+    cape: function (p, i, n, j, count) {
+      var w = inOut(p, 0.35, 0.7), a = ((i + 0.5) / n - 0.5) * 2.4; off.x = Math.sin(a) * 0.75 * w; off.y = (Math.cos(a) * 0.85 - i * 0.105 + 0.1) * w; off.z = j * 0.04 * w; off.flip = 1.35 * w;
+    },
+    whirlpool: function (p, i, n, j, count) {
+      var w = inOut(p, 0.35, 0.68), a = p * 20 + i * 0.6 + j * 6.283 / count, q = 0.08 + 0.075 * i; off.x = Math.cos(a) * q * w; off.z = Math.sin(a) * q * w; off.y = i * 0.05 * w; off.flip = 0.35 * Math.sin(a) * w;
+    },
+    souls: function (p, i, n, j, count, h, e) {
+      var u = Math.max(0, Math.min(1, (p - 0.55 * (n - 1 - i) / n - 0.02 * j) / 0.42)), a = u * 6.283; off.x = Math.sin(a) * 0.45 * (j % 2 ? 1 : -1); off.y = (1 - Math.cos(a)) * 0.6; off.flip = a;
+    },
+    thunder: function (p, i, n, j) {
+      var w = p < 0.62 ? smooth(p / 0.35) : 1 - smooth((p - 0.62) / 0.1), z = Math.abs((i + j) % 6 - 3) / 3 - 0.5; off.y = i * 0.1 * w + (p > 0.72 ? Math.abs(Math.sin((p - 0.72) * 22)) * 0.16 * (1 - p) * 3 : 0); off.x = z * 0.62 * w;
     },
     wave: function (p, i, n, j) { var w = Math.sin(p * Math.PI); off.x = Math.sin(p * 14 - i * 0.55) * 0.18 * w; off.y = Math.max(0, Math.sin(p * 14 - j * 1.1)) * 0.3 * w; },
     coins: function (p, i, n) { var u = Math.max(0, Math.min(1, (p - 0.5 * (n - 1 - i) / n) / 0.5)); off.y = Math.sin(u * Math.PI) * (0.9 + i * 0.03); off.flip = smooth(u) * Math.PI * 4; },
@@ -1031,7 +1145,7 @@
     for (var i = 0; i < 3; i++) st.flash[i] *= Math.exp(-6 * dt);
     st.shake *= Math.exp(-7 * dt); st.dealerPulse *= Math.exp(-3 * dt);
     st.dealerShow = ease(st.dealerShow, st.dealerShowT, 3, dt);
-    updateDealer(dt); updateDicky(dt); updateCards(dt); updateExtras(dt); updateParticles(dt);
+    updateDealer(dt); updateDicky(dt); updateCards(dt); updateExtras(dt); updateParticles(dt); updateTable();
   }
   function render() {
     if (!theme) return;
