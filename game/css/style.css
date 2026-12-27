@@ -942,6 +942,7 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 #coach img { width: 100%; image-rendering: pixelated; align-self: start; } #coach p { margin: 0; line-height: 1.35; } #coach b { color: #a33c00; }
 #coach footer { grid-column: 1 / -1; display: flex; gap: 0.6em; align-items: center; justify-content: flex-end; } #coach footer span { margin-right: auto; font-size: 0.8em; opacity: 0.75; } #coach .btn.ghost { color: #5a3a20; background: none; box-shadow: none; border-color: transparent; }
 .voxel #coach { border-radius: 0; } html:not(.voxel) #coach { right: 13em; }
+#dark { position: fixed; inset: 0; z-index: 8; pointer-events: none; opacity: 0; transition: opacity 0.35s; } #dark.on { opacity: 0.68; } #dark svg { display: block; }
 .ring { position: absolute; box-sizing: border-box; border: 4px solid #ff8a2a; border-radius: 10px; z-index: 8; pointer-events: none; animation: ringpulse 1s ease-in-out infinite; } .voxel .ring { border-radius: 0; }
 @keyframes ringpulse { 50% { box-shadow: 0 0 0 7px rgba(255, 138, 42, 0.4), 0 0 26px #ff8a2a; } }
 @media (prefers-reduced-motion: reduce) { .ring { animation: none; } }
@@ -949,3 +950,7 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 .ready ul { list-style: none; margin: 1em 0; padding: 0; display: grid; gap: 0.7em; } .ready li { display: grid; grid-template-columns: 3em 1fr; gap: 0.9em; align-items: center; } .ready li img { width: 3em; height: 3em; object-fit: contain; image-rendering: pixelated; }
 @media (orientation: landscape) and (max-height: 599px) { #coach { right: 0.6em; top: 4em; width: 25em; font-size: 0.85em; padding: 0.5em 0.7em; grid-template-columns: 2.6em 1fr; } }
 @media (orientation: portrait) and (max-width: 999px) { #coach { left: 0.8em; right: 0.8em; width: auto; top: auto; bottom: 2.4em; } [data-lesson] #score-box, [data-lesson] #score-sub { visibility: hidden; } .voxel [data-need="done"] #coach { bottom: auto; top: 8.4em; } html:not(.voxel) [data-lesson] #tally { bottom: 28.5em; } html:not(.voxel) #coach { right: 0.8em; bottom: 15em; } }
+[data-lesson="talk"] :is(#actions, .menucard) { visibility: hidden; }
+#dark.shield { pointer-events: auto; }
+.voxel #coach[data-corner] { inset: auto; } #coach[data-corner~="top"] { top: 1em !important; } #coach[data-corner~="bottom"] { bottom: 1em !important; } #coach[data-corner~="left"] { left: 1em !important; } #coach[data-corner~="right"] { right: 1em !important; }
+#coach:is([data-corner="top"], [data-corner="bottom"]) { left: 0.8em !important; right: 0.8em !important; }

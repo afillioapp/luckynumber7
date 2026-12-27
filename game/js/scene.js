@@ -128,6 +128,8 @@
   };
   S.pairAnchor = function (p) { return S.project((p - 1) * 2.7, 0, PLAYER_Z + 0.86); };
   S.prizeSpot = function () { var p = S.project(-2.3, 1.5, -3.2); return { x: p.x, y: p.y, size: p.y - S.project(-2.3, 2.7, -3.2).y }; };
+  /* Where the five shared cards lie, on screen. */
+  S.boardBox = function () { var w = 2.65, a = S.project(-w, 0, BOARD_Z - CARD_H / 2), b = S.project(w, 0, BOARD_Z + CARD_H / 2), c = S.project(-w, 0, BOARD_Z + CARD_H / 2); return { left: c.x, top: a.y, width: b.x - c.x, height: b.y - a.y }; };
   S.slotBox = function (slot) { var x = playerPos(slot).x, a = S.project(x - CARD_W / 2, 0, PLAYER_Z - CARD_H / 2), b = S.project(x + CARD_W / 2, 0, PLAYER_Z + CARD_H / 2); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, w: b.x - a.x, h: b.y - a.y }; };
   S.pairBox = function (p) { var x = (p - 1) * 2.7, a = S.project(x, 0, PLAYER_Z - CARD_H / 2), b = S.project(x, 0, PLAYER_Z + CARD_H / 2); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, size: b.y - a.y }; };
   S.anchor = function (name) {

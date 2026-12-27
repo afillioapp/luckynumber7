@@ -563,6 +563,8 @@
   S.pairAnchor = function (p) { return { x: (slotX(p * 2) + slotX(p * 2 + 1)) / 2, y: hand.y + hand.w * RATIO / 2 + 5 }; };
   /* Where this bar's prize bottle stands: on the top shelf, above the back bar. */
   S.prizeSpot = function () { var q = o.shelf.position, p = project(q.x, q.y, q.z); return { x: p.x, y: p.y + 1, size: p.y - project(q.x, q.y + (L.name === 'desktop' ? 1.05 : 0.8), q.z).y }; };
+  /* Where the five shared cards lie, on screen. */
+  S.boardBox = function () { var r = L.board, w = CARD_W * r.s * 1.05 * 2.5, h = CARD_W * RATIO * r.s, a = S.project(-w, h * Math.sin(r.tilt), r.z - h / 2 * Math.cos(r.tilt)), b = S.project(w, 0, r.z + h / 2 * Math.cos(r.tilt)), c = S.project(-w, 0, r.z + h / 2 * Math.cos(r.tilt)); return { left: c.x, top: a.y, width: b.x - c.x, height: b.y - a.y }; };
   S.slotBox = function (slot) { return { x: slotX(slot), y: hand.y, w: hand.w, h: hand.w * RATIO }; };
   S.pairBox = function (p) { return { x: (slotX(p * 2) + slotX(p * 2 + 1)) / 2, y: hand.y, size: hand.w * RATIO }; };
   S.anchor = function (name) {

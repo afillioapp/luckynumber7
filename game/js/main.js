@@ -179,6 +179,8 @@
     if (S.hasCards()) S.clearTable();
     S.titleCards(true);
     drawPlace();
+    M.Lesson.endTour();
+    if (M.Room && !DEV && !profile.seenRoom && place === 'menu') { profile.seenRoom = true; M.Lesson.startTour(); }   // written to the save when the player closes it
   }
 
   /* Developer access: straight to a bar (world 0 = that bar of the endless night), with the Sevens of the worlds before it. */
@@ -1216,8 +1218,9 @@
       case 'help':
         if (busy) UI.toast('One moment: the cards are still moving.'); else startLesson();
         break;
-      case 'lesson-next': if (lesson && M.Lesson.STEPS[lesson.at].next) { Au.sfx('click'); lesson.at++; } break;
-      case 'lesson-end': if (lesson) lesson.quit = true; break;
+      case 'lesson-next': if (lesson && M.Lesson.STEPS[lesson.at].next) { Au.sfx('click'); lesson.at++; } else if (!lesson) { Au.sfx('click'); M.Lesson.nextTour(); save(); } break;
+      case 'lesson-end': if (lesson) lesson.quit = true; else { M.Lesson.endTour(); save(); } break;
+      case 'tour': Au.sfx('click'); place = 'menu'; goTitle(); M.Lesson.startTour(); break;
       case 'back': if (backFn) backFn(); break;
       case 'after-win': showStage(); break;
       case 'after-lose':
@@ -1342,6 +1345,7 @@
     window.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
         if (lesson) lesson.quit = true;
+        else if (M.Lesson.endTour()) save();
         else if (target) cancelTarget();
         else if (UI.modalOpen()) UI.modal(null);
         else if (bar) UI.pause(profile);
@@ -1364,7 +1368,7 @@
           UI.toast('Graphics error: ' + String((e && e.message) || e).replace(/[<>&]/g, '') + '. Try reloading the page.', 'bad');
         }
       }
-      try { tickTimer(dt); markFolds(); UI.frame(); tickLesson(); } catch (e) { console.error(e); }
+      try { tickTimer(dt); markFolds(); UI.frame(); tickLesson(); M.Lesson.tour(); } catch (e) { console.error(e); }
     })(last);
     goTitle();
   }

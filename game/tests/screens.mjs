@@ -240,7 +240,27 @@ async function lesson(g) {
   g.check(await g.until(`!document.getElementById('coach')&&${NEED}==='order'`) && await g.run(state) === before, 'Skip does not lead back');
 }
 
-const JOBS = [['desk', 'desk', lesson], ['phone', 'phone', lesson], ['land', 'land', lesson], ['flat', 'desk', lesson, '?flat'], ['flatphone', 'phone', lesson, '?flat'], ['dev', 'desk', dev, '?dev'], ['desk', 'desk', worlds], ['phone', 'phone', worlds], ['land', 'land', worlds], ['desk', 'desk', clock], ['phone', 'phone', clock], ['land', 'land', clock], ['flat', 'desk', clock, '?flat'], ['desk', 'desk', maps], ['phone', 'phone', maps], ['land', 'land', maps], ['desk', 'desk', room], ['phone', 'phone', room], ['land', 'land', room], ['desk', 'desk', screens], ['phone', 'phone', screens], ['land', 'land', screens], ['saves', 'desk', oldSaves], ['flat', 'desk', flat, '?flat']];
+/* The tour of the room: it comes by itself once, points at everything, and hides nothing it points at. */
+async function tour(g) {
+  if (!await g.until(`!!(document.querySelector('#coach p')||{}).textContent`)) return;
+  await g.click(5, 5); await sleep(200); g.check(await g.run(`!!document.getElementById('coach')`), 'a click beside his box ends the tour');
+  await g.run(`(()=>{const o=${JSON.stringify(Object.values(SAVES).pop())},p=MLC.Game.state().profile;Object.assign(p,{run:o.run,bottles:o.bottles,sevens:o.sevens,stash:1250});MLC.Game.act('title');MLC.Game.act('tour')})()`); await sleep(500);
+  const seen = new Set(), all = await g.run(`[...document.querySelectorAll('#spots .spot')].map(b=>b.dataset.act)`);
+  for (let i = 0; i < 20; i++) {
+    const s = await g.run(`(()=>{const R=e=>e.getBoundingClientRect(),c=document.getElementById('coach');if(!c)return null;const k=R(c),v=[...document.querySelectorAll('.ring:not(.hidden)')].map(R),b=R(c.querySelector('[data-act=lesson-next]')),bad=[];
+      if(k.left<0||k.top<0||k.right>innerWidth||k.bottom>innerHeight)bad.push('his box leaves the screen');if(!v.length)bad.push('no ring');v.forEach((r,n)=>{if(Math.min(k.right,r.right)-Math.max(k.left,r.left)>2&&Math.min(k.bottom,r.bottom)-Math.max(k.top,r.top)>2)bad.push('his box covers ring '+n)});
+      return {n:c.querySelector('footer span').textContent,p:[b.x+b.width/2,b.y+b.height/2],bad,acts:[...document.querySelectorAll('#spots .spot')].filter(e=>v.some(r=>Math.abs(R(e).left-5-r.left)<3&&Math.abs(R(e).top-5-r.top)<3)).map(e=>e.dataset.act)}})()`);
+    if (!s) break;
+    s.acts.forEach(a => seen.add(a)); if (s.bad.length) g.fail(`tour ${s.n}: ${s.bad.join(', ')}`);
+    await sleep(400); await g.shot('tour' + String(i).padStart(2, '0')); await g.click(...s.p); await sleep(200);
+  }
+  g.check(!await g.run(`!!document.querySelector('#coach,.ring,#dark')`), 'the tour does not end');
+  g.check(all.every(a => seen.has(a)), 'the tour leaves out ' + all.filter(a => !seen.has(a)));
+  await g.load(); g.check(!await g.run(`!!document.getElementById('coach')`), 'the tour comes again at the next visit');
+  await g.run(`MLC.Game.act('settings')`); await sleep(300); await g.shot('tour-settings');
+}
+
+const JOBS = [['desk', 'desk', tour], ['phone', 'phone', tour], ['land', 'land', tour], ['desk', 'desk', lesson], ['phone', 'phone', lesson], ['land', 'land', lesson], ['flat', 'desk', lesson, '?flat'], ['flatphone', 'phone', lesson, '?flat'], ['dev', 'desk', dev, '?dev'], ['desk', 'desk', worlds], ['phone', 'phone', worlds], ['land', 'land', worlds], ['desk', 'desk', clock], ['phone', 'phone', clock], ['land', 'land', clock], ['flat', 'desk', clock, '?flat'], ['desk', 'desk', maps], ['phone', 'phone', maps], ['land', 'land', maps], ['desk', 'desk', room], ['phone', 'phone', room], ['land', 'land', room], ['desk', 'desk', screens], ['phone', 'phone', screens], ['land', 'land', screens], ['saves', 'desk', oldSaves], ['flat', 'desk', flat, '?flat']];
 if (process.argv[3]) JOBS.splice(0, JOBS.length, ...JOBS.filter(j => j[2].name === process.argv[3]));                        // node tests/screens.mjs now maps
 const next = async () => {
   for (let job; (job = JOBS.shift());) {

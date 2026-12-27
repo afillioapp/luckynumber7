@@ -554,7 +554,7 @@
   }
   UI.settings = function (profile) {
     UI.screen('<div class="center veil"><div class="sheet narrow settings"><h1>Settings</h1>' + toggles(profile).replace(/<button /g, '<button class="btn ghost" ') +
-      '<button class="btn ghost" data-act="cursors">Mouse cursors</button><button class="btn ghost" data-act="decks">Card decks</button>' + (M.Room ? '<button class="btn ghost" data-act="player">Your clothes</button>' : '') + '<button class="btn ghost" data-act="achievements">Achievements</button><button class="btn ghost" data-act="help">How to play</button><button class="btn big" data-act="title">Back to the menu</button></div></div>');
+      '<button class="btn ghost" data-act="cursors">Mouse cursors</button><button class="btn ghost" data-act="decks">Card decks</button>' + (M.Room ? '<button class="btn ghost" data-act="player">Your clothes</button>' : '') + '<button class="btn ghost" data-act="achievements">Achievements</button><button class="btn ghost" data-act="help">How to play</button>' + (M.Room ? '<button class="btn ghost" data-act="tour">Tour of your room</button>' : '') + '<button class="btn big" data-act="title">Back to the menu</button></div></div>');
   };
   function placeSpots() {
     var el = $('spots'); if (!el) return;
