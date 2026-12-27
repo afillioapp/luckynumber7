@@ -1,5 +1,5 @@
 /* My Lucky Card — the player's clothes: what there is, who owns it, and how it looks in voxels.
-   Clothes are looks only; they never change a rule. A piece is there from the start, won from a world's boss, or bought with journey cash.
+   Clothes are looks only; they never change a rule. You start in your underpants: every piece is won from a world's boss or bought with journey cash.
    Shapes use the notation of voxels.js. Hats stand on the head at y = 0; everything else is placed on the whole figure. */
 (function (root) {
   'use strict';
@@ -9,10 +9,10 @@
 
   function brim(c, w, d) { return ['b', -w, 0, -d, w * 2, 1, d * 2, c]; }
   function star(y, z) { return [['b', -1, y, z, 2, 3, 1, GOLD], ['b', -2, y + 1, z, 4, 1, 1, GOLD]]; }
-  Wd.SLOTS = [['hat', 'Hats'], ['jacket', 'Jackets'], ['face', 'Face'], ['boots', 'Boots']];
+  Wd.SLOTS = [['hat', 'Hats'], ['jacket', 'Jackets'], ['legs', 'Trousers'], ['face', 'Face'], ['boots', 'Boots']];
   Wd.ITEMS = {
     hat: {
-      bowler: { name: 'Old Bowler', ops: [brim('#3a2a1e', 7, 6), ['b', -5, 1, -4, 10, 4, 9, '#4a3626'], ['b', -4, 5, -3, 8, 1, 7, '#4a3626'], ['b', -5, 1, -4, 10, 1, 9, '#9a2626']] },
+      bowler: { name: 'Old Bowler', cost: 3, ops: [brim('#3a2a1e', 7, 6), ['b', -5, 1, -4, 10, 4, 9, '#4a3626'], ['b', -4, 5, -3, 8, 1, 7, '#4a3626'], ['b', -5, 1, -4, 10, 1, 9, '#9a2626']] },
       none: { name: 'No Hat', ops: [] },
       cap: { name: 'Newsboy Cap', cost: 5, ops: [['b', -6, 0, -5, 12, 2, 10, '#6a7a86'], ['b', -5, 2, -4, 10, 1, 8, '#7d8d99'], ['b', -5, 0, 5, 10, 1, 3, '#53616b'], ['b', -1, 3, -1, 2, 1, 2, '#53616b']] },
       stetson: { name: 'Dusty Stetson', cost: 8, ops: [brim('#b07a42', 10, 7), ['m', -11, 1, -5, 2, 1, 10, '#b07a42'], ['b', -5, 1, -4, 10, 5, 9, '#c08a50'], ['b', -5, 1, -4, 10, 1, 9, DARK], ['b', -1, 5, -4, 2, 1, 9, null]] },
@@ -26,7 +26,8 @@
       laurel: { name: 'Golden Laurel', world: 7, ops: [['m', -6, -2, -4, 1, 2, 8, GOLD], ['m', -6, -1, 4, 3, 2, 1, GOLD], ['m', -7, 0, -2, 1, 1, 2, '#ffe28a'], ['m', -7, 0, 2, 1, 1, 2, '#ffe28a'], ['m', -4, 1, 4, 1, 1, 1, '#ffe28a'], ['b', -5, -2, -5, 10, 2, 1, GOLD]] }
     },
     jacket: {
-      coat: { name: 'Worn Brown Coat', cloth: '#6b4a30', trim: '#4a3220', tie: '#b3261c' },
+      none: { name: 'Bare Chest', cloth: SKIN },
+      coat: { name: 'Worn Brown Coat', cost: 4, cloth: '#6b4a30', trim: '#4a3220', tie: '#b3261c' },
       denim: { name: 'Denim Jacket', cost: 6, cloth: '#3f6a9a', trim: '#e0a24a', tie: '#e9dcc0' },
       vest: { name: 'Red Waistcoat', cost: 9, cloth: '#a3242c', trim: GOLD, sleeve: '#efe6d2', tie: DARK },
       dinner: { name: 'White Dinner Jacket', cost: 18, cloth: '#f4efe4', trim: '#c9bfa8', tie: DARK, more: [['b', -4, 15, 3, 2, 2, 1, '#d4343f']] },
@@ -38,6 +39,13 @@
       robe: { name: 'Ferryman\u2019s Robe', world: 6, cloth: '#2c3048', trim: '#54d6ff', shirt: '#1d2033', tie: '#54d6ff', robe: '#2c3048' },
       toga: { name: 'Toga of Olympus', world: 7, cloth: '#fbf6e6', trim: GOLD, sleeve: SKIN, shirt: '#fbf6e6', tie: '#fbf6e6', robe: '#fbf6e6', more: [['b', -5, 16, 3, 3, 2, 1, GOLD], ['b', -3, 14, 3, 3, 2, 1, GOLD], ['b', -1, 12, 3, 3, 2, 1, GOLD], ['b', 1, 10, 3, 3, 2, 1, GOLD]] }
     },
+    legs: {
+      none: { name: 'Lucky Underpants' },
+      grey: { name: 'Patched Trousers', cost: 3, cloth: '#4a4438' },
+      denim: { name: 'Blue Jeans', cost: 6, cloth: '#35557f' },
+      red: { name: 'Red Long Johns', cost: 8, cloth: '#b3262e' },
+      gold: { name: 'Golden Trousers', cost: 20, cloth: GOLD }
+    },
     face: {
       none: { name: 'Bare Face', ops: [] },
       moustache: { name: 'Fine Moustache', cost: 3, ops: [['b', -3, 21, 5, 6, 1, 1, HAIR], ['m', -4, 20, 5, 2, 1, 1, HAIR]] },
@@ -47,13 +55,20 @@
       bandana: { name: 'Red Bandana', cost: 7, ops: [['b', -5, 19, 5, 10, 3, 1, '#c1272d'], ['m', -6, 19, -4, 1, 3, 9, '#c1272d'], ['b', -3, 18, 5, 6, 1, 1, '#c1272d'], ['m', -4, 20, 5, 1, 1, 1, WHITE], ['b', 0, 20, 5, 1, 1, 1, WHITE]] }
     },
     boots: {
-      brown: { name: 'Muddy Boots', cloth: '#5a3a20', sole: '#2e1c0e' },
+      none: { name: 'Bare Feet' },
+      brown: { name: 'Muddy Boots', cost: 3, cloth: '#5a3a20', sole: '#2e1c0e' },
       black: { name: 'Riding Boots', cost: 5, cloth: '#2a2630', sole: '#c9c2b4' },
       red: { name: 'Red Cowboy Boots', cost: 9, cloth: '#b3262e', sole: '#e9b44c' },
       gold: { name: 'Golden Boots', cost: 25, cloth: '#e9b44c', sole: '#a8741c' }
     }
   };
-  var START = { hat: 'bowler', jacket: 'coat', face: 'none', boots: 'brown' };
+  var START = { hat: 'none', jacket: 'none', legs: 'none', face: 'none', boots: 'none' };
+  /* A save from before the underpants keeps the clothes it started in. */
+  Wd.keepOld = function (profile) {
+    var had = { hat: 'bowler', jacket: 'coat', legs: 'grey', boots: 'brown' }, k;
+    profile.wardrobe = profile.wardrobe || {}; profile.wears = profile.wears || {};
+    for (k in had) { profile.wardrobe[k + '-' + had[k]] = true; if (!profile.wears[k]) profile.wears[k] = had[k]; }
+  };
 
   Wd.has = function (profile, slot, id) {
     var it = Object.prototype.hasOwnProperty.call(Wd.ITEMS[slot] || {}, id) && Wd.ITEMS[slot][id];
@@ -85,9 +100,15 @@
   };
 
   Wd.lift = function (ops, dy) { return ops.map(function (p) { p = p.slice(); p[2] += dy; return p; }); };
-  Wd.bootOps = function (id) { var b = Wd.ITEMS.boots[id]; return [['m', -5, 0, -2, 4, 1, 7, b.sole], ['m', -5, 1, -2, 4, 2, 7, b.cloth], ['m', -5, 3, -2, 4, 3, 4, b.cloth], ['m', -5, 5, -2, 4, 1, 4, b.sole]]; };
+  Wd.legOps = function (id) {
+    var c = Wd.ITEMS.legs[id].cloth;
+    if (c) return [['b', -4, 6, -2, 8, 3, 4, c], ['m', -4, 3, -2, 3, 4, 4, c]];
+    return [['m', -4, 2, -2, 3, 5, 4, SKIN], ['b', -4, 6, -2, 8, 3, 4, WHITE], ['m', -4, 5, -2, 3, 1, 4, WHITE], ['b', -4, 8, -2, 8, 1, 4, '#c1272d'], ['m', -3, 6, 1, 1, 1, 1, '#e0485a'], ['m', -4, 7, -2, 1, 1, 1, '#e0485a']];   // white, with little red hearts
+  };
+  Wd.bootOps = function (id) { var b = Wd.ITEMS.boots[id]; if (!b.cloth) return [['m', -4, 0, -2, 3, 2, 6, SKIN], ['m', -4, 0, 3, 3, 1, 1, SKIN2], ['m', -4, 2, -2, 3, 2, 4, SKIN]]; return [['m', -5, 0, -2, 4, 1, 7, b.sole], ['m', -5, 1, -2, 4, 2, 7, b.cloth], ['m', -5, 3, -2, 4, 3, 4, b.cloth], ['m', -5, 5, -2, 4, 1, 4, b.sole]]; };
   Wd.jacketOps = function (id) {
     var j = Wd.ITEMS.jacket[id], sl = j.sleeve || j.cloth, o = [];
+    if (id === 'none') return [['b', -5, 9, -3, 10, 9, 6, SKIN], ['b', -4, 14, 2, 8, 1, 1, SKIN2], ['b', 0, 11, 2, 1, 1, 1, SKIN2], ['m', -8, 10, -2, 3, 8, 4, SKIN]];
     if (j.cape) o.push(['b', -8, 3, -5, 16, 15, 1, j.cloth], ['b', -7, 3, -4, 14, 15, 1, j.cape]);
     o.push(['b', -5, 9, -3, 10, 9, 6, j.cloth], ['b', -2, 9, 2, 4, 9, 1, j.shirt || '#e9dcc0'], ['m', -3, 9, 2, 1, 9, 1, j.trim], ['b', -5, 9, -3, 10, 1, 6, j.trim], ['b', -1, 13, 3, 2, 4, 1, j.tie], ['m', -2, 16, 3, 1, 1, 1, j.tie],
       ['m', -8, 10, -2, 3, 8, 4, sl], ['m', -8, 10, -2, 3, 1, 4, j.trim]);
@@ -103,9 +124,20 @@
     if (level > 1) o.push(['b', -1, 21, 5, 2, 1 + (level > 2), 1, level > 3 ? '#ff4a34' : '#c8402f']);
     return o.concat(Wd.ITEMS.face[look.face].ops, Wd.lift(Wd.ITEMS.hat[look.hat].ops, 28));
   };
+  /* The body is drawn larger than the head, so the head does not outgrow it: every edge moves out to the next whole voxel. */
+  var GROW = [1.4, 1.55, 1.25];
+  function edge(v, k) { return Math.sign(v) * Math.round(Math.abs(v) * k); }
+  function grow(ops) {
+    return ops.map(function (p) {
+      p = p.slice();
+      for (var i = 0; i < 3; i++) { var a = edge(p[1 + i], GROW[i]); p[4 + i] = edge(p[1 + i] + p[4 + i], GROW[i]) - a; p[1 + i] = a; }
+      return p;
+    });
+  }
+  Wd.SIZE = 0.066;                                             // one voxel of the figure in the room and on the main menu
   Wd.figure = function (look, level) {
-    var j = Wd.ITEMS.jacket[look.jacket];
-    return [['b', -4, 6, -2, 8, 3, 4, j.legs || '#4a4438'], ['m', -4, 3, -2, 3, 4, 4, j.legs || '#4a4438']].concat(Wd.bootOps(look.boots), [['m', -8, 8, -2, 3, 2, 4, SKIN], ['b', -2, 18, -2, 4, 1, 4, SKIN2]], Wd.jacketOps(look.jacket), Wd.headOps(look, level || 0));
+    var suit = Wd.ITEMS.jacket[look.jacket].legs, legs = suit ? [['b', -4, 6, -2, 8, 3, 4, suit], ['m', -4, 3, -2, 3, 4, 4, suit]] : Wd.legOps(look.legs);
+    return grow(legs.concat(Wd.bootOps(look.boots), [['m', -8, 8, -2, 3, 2, 4, SKIN], ['b', -2, 18, -2, 4, 1, 4, SKIN2]], Wd.jacketOps(look.jacket))).concat(Wd.lift(Wd.headOps(look, level || 0), edge(19, GROW[1]) - 19));
   };
   if (isNode) module.exports = Wd; else root.MLC.Wardrobe = Wd;
 })(typeof window !== 'undefined' ? window : globalThis);

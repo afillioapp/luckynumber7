@@ -318,6 +318,8 @@
   function barReward(world, barNo) {
     return 8 + 4 * (world - 1) + (barNo === 7 ? 8 : 0);
   }
+  /* What the house asks for its bottle: about three quarters of a first win there. */
+  function bottlePrice(world) { return 6 + 3 * (world - 1); }
   function drinkCost(id, world) {
     var d = DRINKS[id];
     if (d.tier === 0) return DRINK_BASE_COST[0];
@@ -392,7 +394,7 @@
     A('w6', '\ud83d\udd6f\ufe0f', 'Cheated Death', 'Beat Hades.', 'The road'),
     A('w7', '\ud83c\udf7e', 'The Bottle', 'Beat Zeus and win THE BOTTLE.', 'The road'),
     A('brimming', '\ud83e\uddc9', 'To the Brim', 'Fill any bottle to 100%.', 'The shelf'),
-    A('limited1', '\ud83c\udf96\ufe0f', 'Limited Edition', 'Earn your first limited-edition bottle.', 'The shelf'),
+    A('limited1', '\ud83c\udf96\ufe0f', 'Limited Edition', 'Own your first limited-edition bottle.', 'The shelf'),
     A('limited7', '\ud83c\udfc5', 'Private Collection', 'Own 7 limited-edition bottles.', 'The shelf'),
     A('fullshelf', '\ud83c\udfc6', 'The Full Shelf', 'Collect all 49 bottles.', 'The shelf'),
     A('sevensevens', '\ud83d\udc96', 'Seven Sevens', 'Collect all seven Sevens of Hearts.', 'The shelf'),
@@ -413,7 +415,7 @@
     win: ['Read \u2019em and weep.', 'House wins.', 'Better luck next hand.', 'That one is mine.', 'Too slow, friend.', 'The house thanks you.'],
     lose: ['Hmph.', 'Beginner\u2019s luck.', 'Deal again.', 'You got lucky.', 'I am watching you.', 'Not bad. Not bad at all.'],
     tie: ['We split it. For now.', 'A push. Bah.'],
-    beaten: ['Take the bottle and go.', 'The bar is yours. Tonight.', 'Well played, drunk.'],
+    beaten: ['Pay for the bottle and go.', 'The bar is yours. Tonight.', 'Well played, drunk.'],
     out: ['Last call. Out you go.', 'Come back when you can pay.', 'Somebody carry him out.']
   };
   /* Dicky, financial advisor and intellectual: the best-read mind in the room, and he knows it. Dry, precise, sarcastic. He talks after every lost hand and
@@ -484,7 +486,7 @@
       'Descartes: I think, therefore I am. By that logic, you were gone for a while.'
     ]
   };
-  /* Your toast, every time you drink: glass against Dicky's bowl, then down it goes. */
+  /* Your toast, every time you drink (never with water): glass against Dicky's bowl, then down it goes. */
   var TOASTS = {
     any: [
       'To Dicky: the only one at this table who drinks more than I do.', 'To my financial advisor. May he never learn to count.', 'To good friends, bad cards and worse ideas!',
@@ -494,7 +496,6 @@
       'To the fish who believed in me. He had no choice, but still.', 'To tomorrow\u2019s headache. Let us earn it.', 'Here is to swimming with sharks. No offence, Dicky.',
       'To seven bottles, seven worlds and zero regrets. Fine, nine regrets.', 'Bottoms up, Dicky! Not you. You stay the right way up.', 'To honest dealers! Ha. Good one. Drink.'
     ],
-    water: ['To Dicky\u2019s home cooking.', 'Water. So this is what you see in it, Dicky.', 'To responsibility! Never again.'],
     beer: ['To beer: bread for people in a hurry.', 'To suits! I will miss being able to see them.'],
     bourbon: ['To bourbon. It has read more books than I have.', 'To numbers! Who needs them?'],
     tequila: ['It is on fire, Dicky. That is how you know it is fresh.', 'To my eyebrows. It has been an honour.'],
@@ -512,6 +513,7 @@
   /* s: { over: 'hands'|'passout' } for a lost bar, or { dealer, bet, high, close, strong, drunk, last } for a lost hand. */
   /* What he says when you pet him. The second list is for people who do not stop. */
   var PETS = [
+    'In the film they send a killing machine from the future. We got a man in underpants.',
     'I have a doctorate in thermodynamics, and you are scratching my chin. Left a bit.',
     'This is beneath my dignity. Continue.',
     'Pavlov rang a bell. You just use your thumb.',
@@ -545,6 +547,9 @@
     return pickFresh(pool, rnd).replace('{bet}', s.bet);
   }
 
+  /* The traveller: a wink at a certain film about a man who also arrives through time without his clothes. */
+  var HERO = { name: 'The Tabminator', exit: ['“I’ll be back. I left my trousers.”', '“I’ll be back. Keep the stool warm.”', '“I’ll be back. Put it on the tab.”'], bare: ['I need your boots, your coat and your whiskey? Get in line, pal.', 'Another one from the future with no trousers.', 'No shirt, no shoes, no credit, Tabminator.'] };
+
   var STORY = {
     /* One page at a time. art: a picture key for UI.url. */
     intro: [
@@ -552,8 +557,8 @@
       { lines: ['It is about love.', 'A divine love.'] },
       { lines: ['They say luck only ever loves you once.', 'If the cards adore you, your heart will always lose.'] },
       { lines: ['The cards adored our hero.', 'You can guess the rest.'] },
-      { art: 'hero', lines: ['“I am a traveller. A time traveller.”', 'That is you. Broke, thirsty, and never once on time.'] },
-      { lines: ['“Others travel by machine. I travel by bottle.”', '“One drink, one wish, and I wake up in another century.”'] },
+      { art: 'hero', lines: ['“I am THE TABMINATOR. I come from the future. I have never paid a tab.”', 'That is you. Time travel burns off your clothes. The lucky underpants survived.'] },
+      { lines: ['“It was love that carried me here. Not love for a face. Love for a glass with the last of the evening sun in it.”', '“Others cross the centuries by machine. I take one sip, make one wish, and wake where the night is still young.”'] },
       { art: 'dicky', lines: ['And this is DICKY: goldfish, intellectual, financial advisor, only friend.', 'Whatever century you land in, he lands with you. He has already read about it.'] },
       { art: 'bottle:7:7:1:1:0', lines: ['Somewhere out there is THE BOTTLE, the drink of the gods.', 'They say whoever opens it may ask heaven for anything. Even love.'] },
       { lines: ['Every bar you beat is one step closer. Every drink you take is a bet.', 'So. Are you feeling lucky?'] }
@@ -598,12 +603,12 @@
   var COCKTAIL = { name: 'The Last Call', need: 0.75, bottles: ['1-5', '2-3', '3-5', '4-3', '5-3', '6-4', '7-5'] };
 
   var api = {
-    COCKTAIL: COCKTAIL,
+    COCKTAIL: COCKTAIL, HERO: HERO,
     saloonWorld: saloonWorld, saloonLook: saloonLook,
     HANDS: HANDS, GIMMICKS: GIMMICKS, ZEUS_BORROWS: ZEUS_BORROWS, DRINKS: DRINKS, DRINK_BASE_COST: DRINK_BASE_COST,
     SNAKE_OIL_TABLE: SNAKE_OIL_TABLE, TRINKETS: TRINKETS, POCKETS: POCKETS, BOONS: BOONS, SEVENS: SEVENS,
     SEVEN_ORDER: SEVEN_ORDER, SEVEN_XP: SEVEN_XP, WORLDS: WORLDS, STORY: STORY,
-    barTarget: barTarget, endlessTarget: endlessTarget, barReward: barReward, drinkCost: drinkCost, tabCost: tabCost,
+    barTarget: barTarget, endlessTarget: endlessTarget, barReward: barReward, bottlePrice: bottlePrice, drinkCost: drinkCost, tabCost: tabCost,
     arrangeSeconds: arrangeSeconds, HOUSE_CHIPS: 0.1, BIG_BET: BIG_BET, HANGOVERS: HANGOVERS, ACHIEVEMENTS: ACHIEVEMENTS, QUIPS: QUIPS, DICKY: DICKY, dickyLine: dickyLine, PETS: PETS, PETS_ENOUGH: PETS_ENOUGH, TOASTS: TOASTS, toastLine: toastLine
   };
   root.MLC = root.MLC || {};

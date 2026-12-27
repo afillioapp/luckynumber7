@@ -68,7 +68,7 @@
   };
   U.frame = function (renderer, dt, w, h) {
     if (!scene) init();
-    if (o.clothes) { if (o.body) o.me.remove(o.body); o.body = add(o.me, 'me' + look, Wd.figure(o.clothes, 0), 0.085, 0, 0, 0); o.clothes = null; }
+    if (o.clothes) { if (o.body) o.me.remove(o.body); o.body = add(o.me, 'me' + look, Wd.figure(o.clothes, 0), Wd.SIZE, 0, 0, 0); o.clothes = null; }
     time += dt;
     var tall = w / h < 0.8, still = calm.matches, view = tall ? 12.5 : Math.max(8.6, 14 * h / w);
     o.saloon.position.set(tall ? 0.6 : 3.4, 0, tall ? -5.5 : -3.6); o.saloon.rotation.y = tall ? -0.12 : -0.32; o.saloon.scale.setScalar(tall ? 0.72 : 1);

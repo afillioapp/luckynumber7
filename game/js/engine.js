@@ -1176,6 +1176,28 @@
     return Math.round((0.35 + 0.45 * speed + 0.2 * over) * 20) / 20;
   };
 
+  /* What the prize bottle costs. A world's boss hands theirs over, and a bottle you already own is topped up free. */
+  function bottleCost(profile, info) {
+    if (!info.bottleKey || info.worldBoss || (profile.bottles && profile.bottles[info.bottleKey])) return 0;
+    return D.bottlePrice(info.worldId);
+  }
+  /* Two pours of the same bottle: the best of both. */
+  function blend(a, b) {
+    if (a === true) a = { fill: 0.5, ltd: false, n: 1 };
+    return a ? { fill: Math.max(a.fill, b.fill), ltd: a.ltd || b.ltd, n: (a.n || 1) + b.n } : b;
+  }
+  /* Pay for a bottle you have won; until then the bar keeps it for you. */
+  function buyBottle(run, profile, key) {
+    var held = profile.held && profile.held[key], price = D.bottlePrice(+key.split('-')[0]);
+    if (!held) return { ok: false, why: 'That bottle is not for sale.' };
+    if (run.cash < price) return { ok: false, why: 'You are $' + (price - run.cash) + ' short.' };
+    run.cash -= price;
+    profile.bottles = profile.bottles || {};
+    profile.bottles[key] = blend(profile.bottles[key], held);
+    delete profile.held[key];
+    return { ok: true, price: price };
+  }
+
   /* Apply the bar's outcome to the run and the profile. Returns a summary for the UI. */
   Bar.prototype.finish = function (profile) {
     var run = this.run, info = this.info, out = { won: this.over === 'won', info: info };
@@ -1201,9 +1223,11 @@
         out.ltd = ltd;
         out.bestBefore = prev ? prev.fill : 0;
         out.newLtd = ltd && !(prev && prev.ltd);
-        out.bottle = profile.bottles[info.bottleKey] = {
-          fill: Math.max(fill, prev ? prev.fill : 0), ltd: ltd || !!(prev && prev.ltd), n: (prev ? (prev.n || 1) : 0) + 1
-        };
+        var box = profile.bottles;
+        out.price = bottleCost(profile, info);
+        if (out.price) box = profile.held = profile.held || {};      // yours to buy, not yours yet
+        box[info.bottleKey] = blend(box[info.bottleKey], { fill: fill, ltd: ltd, n: 1 });
+        out.bottle = out.price ? null : box[info.bottleKey];
         out.bottleKey = info.bottleKey;
         out.bottleName = info.bottleName;
       }
@@ -1380,6 +1404,7 @@
   }
 
   var api = {
+    bottleCost: bottleCost, buyBottle: buyBottle,
     STREET_IDX: STREET_IDX, REGULAR_GIMS: REGULAR_GIMS, BOSS_GIMS: BOSS_GIMS,
     newRun: newRun, trinket: trinket, has: has, boonCount: boonCount, pockets: pockets, maxDrinks: maxDrinks,
     drunkLimit: drunkLimit, passRisk: passRisk, sevenLevel: sevenLevel, barInfo: barInfo, Bar: Bar,

@@ -387,7 +387,7 @@
     return fishTexs[mood];
   }
   /* win | big | lose | shock | happy */
-  /* His lasting mood: 'happy' = you are winning, 'sad' = losing, 'neutral'; tipsy = how drunk you are, 0-4. */
+  /* His lasting mood: 'happy', 'sad' or 'neutral', set by how much you drank; tipsy = how drunk you are, 0-4. */
   S.setDickyMood = function (mood, tipsy) { fish.base = mood; fish.tipsy = tipsy; };
   S.dickyReact = function (kind) {
     if (kind === 'win') { fish.mood = 'happy'; fish.moodT = 2.6; fish.jump = 1; fish.next = null; }

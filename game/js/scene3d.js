@@ -120,7 +120,8 @@
     // back bar with bottles; a second, see-through copy is the double vision of a drunk
     o.bar = new T.Group(); o.bar.position.set(0, 0, -5); scene.add(o.bar);
     model(o.bar, 'counter', 0.16, o.rail2, 0, -0.1, 0, [['b', -95, -7, -3, 190, 6, 6, '#c8c8c8'], ['b', -95, -1, -4, 190, 1, 8, '#ffffff'], ['b', -95, -4, 3, 190, 1, 1, '#8a8a8a']]);
-    o.rows = [new T.Mesh(o.cube, vox())]; o.rows[0].position.set(0, -0.1, 0.1); o.bar.add(o.rows[0]);
+    var dim = vox(); dim.color.setScalar(0.5);                 // the stock stays in the shade: the light belongs to the prize
+    o.rows = [new T.Mesh(o.cube, dim)]; o.rows[0].position.set(0, -0.1, 0.1); o.bar.add(o.rows[0]);
     o.barGhost = o.bar.clone(); o.barGhost.position.z -= 0.05; scene.add(o.barGhost); o.ghostMats = [];
     o.barGhost.children.forEach(function (m) { m.material = m.material.clone(); m.material.transparent = true; m.material.depthWrite = false; m.castShadow = m.receiveShadow = false; m.renderOrder = 5; o.ghostMats.push(m.material); });
     o.ghostMats[0].color = o.rail2.color;
@@ -128,7 +129,7 @@
     o.shelf = new T.Group(); scene.add(o.shelf);
     for (var i = 0; i < 4; i++) {                              // four shelves; the prize stands in the gap on the first
       model(o.shelf, 'topShelf', 0.08, o.rail2, 0, i * SHELF_UP, 0, [['b', -160, -2, -17, 320, 2, 20, '#ffffff'], ['b', -160, -2, 3, 320, 1, 1, '#e9b44c']]);
-      var row = new T.Mesh(o.cube, vox()); row.position.y = i * SHELF_UP; row.receiveShadow = true; o.shelf.add(row); o.rows.push(row);
+      var row = new T.Mesh(o.cube, dim); row.position.y = i * SHELF_UP; row.receiveShadow = true; o.shelf.add(row); o.rows.push(row);
     }
     var posts = []; for (i = -6; i <= 6; i++) posts.push(['b', i * 28 + 13, -20, -17, 2, 76, 18, '#b8b8b8']);
     model(o.shelf, 'shelfPosts', 0.08, o.rail2, 0, 0, -0.1, posts);
@@ -147,6 +148,7 @@
     var gc = smallCanvas(64, 64), g2 = gc.getContext('2d'), rg = g2.createRadialGradient(32, 32, 2, 32, 32, 32);
     rg.addColorStop(0, 'rgba(255,190,100,0.85)'); rg.addColorStop(0.35, 'rgba(255,150,60,0.28)'); rg.addColorStop(1, 'rgba(255,120,40,0)'); g2.fillStyle = rg; g2.fillRect(0, 0, 64, 64);
     o.glow = new T.Mesh(o.quad, new T.MeshBasicMaterial({ map: canvasTex(gc), transparent: true, depthWrite: false, blending: T.AdditiveBlending })); o.glow.position.set(0, 0.62, 0.1); o.glow.renderOrder = 11; o.lamp.add(o.glow);
+    o.halo = new T.Mesh(o.quad, o.glow.material.clone()); o.halo.scale.set(3.6, 3, 1); o.halo.position.set(0, 0.5, -0.9); o.shelf.add(o.halo);      // behind the prize
 
     buildDealer();
     buildDicky();
@@ -239,7 +241,6 @@
     o.dealer.scale.setScalar(s);
     o.dealer.position.set(0, -(1 - st.dealerShow) * 2.6, TABLE_BACK - 1.2);       // clear of the rail
     aimGun();
-    if (!calm.matches && o.shelfX !== undefined) { o.shelf.position.x = o.shelfX - gaze.x * 0.14; o.bar.position.x = -gaze.x * 0.06; }      // look around and the far things move the most
   }
   S.setDealerMood = function (mood) {
     if (!theme || !theme.dealer || theme.mood === mood) return;
@@ -277,7 +278,7 @@
     d.traverse(function (m) { m.castShadow = m.receiveShadow = false; });                   // he stays bright; the soft patch under the bag is his shadow
   }
   /* win | big | lose | shock | happy */
-  /* His lasting mood: 'happy' = you are winning, 'sad' = losing, 'neutral'; tipsy = how drunk you are, 0-4. */
+  /* His lasting mood: 'happy', 'sad' or 'neutral', set by how much you drank; tipsy = how drunk you are, 0-4. */
   S.setDickyMood = function (mood, tipsy) { fish.base = mood; fish.tipsy = tipsy; };
   var SKINS = { happy: '#fff0c0', sad: '#8fa6d8', shock: '#ffffff', neutral: '#ffffff', drunk: '#ff9fb4' };
   function dickyFace(dt) {
@@ -296,7 +297,7 @@
       b.position.x = dizzy ? Math.cos(a) * 0.22 : 0.12; b.position.y = dizzy ? Math.sin(a) * 0.22 - 0.1 : mood === 'sad' ? -0.2 : mood === 'happy' ? 0.1 : 0;
       b.scale.x = b.scale.y = mood === 'shock' ? 0.35 : mood === 'happy' ? 0.7 : 0.55;
     });
-    F.tears.forEach(function (b, i) { var t = still ? 0.4 : (time * 0.7 + i * 0.5) % 1; b.visible = mood === 'sad' && !dizzy; b.position.y = 0 - t * 0.24; b.scale.setScalar(0.075 * (1 - t * 0.4)); });
+    F.tears.forEach(function (b, i) { var t = still ? 0.4 : (time * 0.7 + i * 0.5) % 1; b.visible = mood === 'sad'; b.position.y = 0 - t * 0.24; b.scale.setScalar(0.075 * (1 - t * 0.4)); });
     F.hics.forEach(function (b, i) { var t = still ? 0.3 + i * 0.2 : (time * 0.55 + i / 3) % 1; b.visible = tipsy > 0 && i < tipsy; b.position.set(0.27 + Math.sin(t * 9 + i) * 0.04, -0.02 + t * 0.32, 0); b.scale.setScalar(0.03 + t * 0.035); });
     var tint = col.set(dizzy ? SKINS.drunk : SKINS[mood]); o.fishSkin.color.lerp(tint, Math.min(1, dt * 4)); o.fishSkin.emissiveIntensity = ease(o.fishSkin.emissiveIntensity, mood === 'sad' && !dizzy ? 0.12 : 0.55, 4, dt);
     if (still) return;
@@ -366,21 +367,20 @@
     if (L.name !== o.builtFor) buildTable();
     placeDeck();
     o.shelf.position.set(L.name === 'portrait' ? -1.75 : -3, L.name === 'portrait' ? 1.02 : 1.3, L.name === 'portrait' ? -4.65 : -5);
-    o.shelfX = o.shelf.position.x;
     o.lamp.position.set(L.lamp, 0, TABLE_BACK - 0.75); o.glowLight.position.set(L.lamp - 0.3, 1.0, TABLE_BACK - 0.35);
     o.glow.scale.setScalar(3.4);
     for (var uid in cards) if (cards[uid].home) cards[uid].home();   // slide the cards to the new layout
     extras.forEach(function (e) { if (e.home) { var p = e.home(); e.x = e.tx = p[0]; e.z = e.tz = p[1]; } });
   };
-  /* Bottles for one shelf as a single mesh: two rows deep, half of them this world's own drinks. */
+  /* Bottles for one shelf as a single mesh: small groups with air between them, two rows deep, half of them this world's own drinks. */
   function stock(w, n) {
     var key = 'stock' + w + '-' + n; if (geo[key]) return geo[key];
     var ops = [], own = A.SHELF[w];
-    for (var back = n ? 2 : 1; back >= 0; back--) for (var i = -16; i <= 16; i++) {
+    for (var back = 1; back >= 0; back--) for (var i = -16; i <= 16; i++) {
       var r = (i * 7 + n * 11 + back * 5 + w * 3 + 700) % 14, sh = r < 7 ? own : A.SHELF[(r + i + n + 70) % 7 + 1], k = (r * 3 + i + n + 140) % 7, x = i * 10 + (back % 2) * 5, post = ((x / 38.62 - 0.5) % 1 + 1) % 1;
       if (n && Math.min(post, 1 - post) < 0.14) continue;          // room for the uprights
-      if (Math.abs(x) < (n < 2 ? 15 : 0)) continue;
-      V.vessel(sh.shapes[k], sh.colors[k], 1).forEach(function (q) { q = q.slice(); q[1] += x; q[3] -= back * 8; if (back && q[7] && q[7][0] === '#') q[7] = '#' + col.set(q[7]).multiplyScalar(back > 1 ? 0.3 : 0.62).getHexString(); if (q[0] === 'm') { ops.push(['b', q[1], q[2], q[3], q[4], q[5], q[6], q[7]], ['b', 2 * x - q[1] - q[4], q[2], q[3], q[4], q[5], q[6], q[7]]); } else ops.push(q); });
+      if (Math.abs(x) < (n < 2 ? 15 : 0) || (i + n * 2 + 32) % 5 < 2) continue;
+      V.vessel(sh.shapes[k], sh.colors[k], 1).forEach(function (q) { q = q.slice(); q[1] += x; q[3] -= back * 8; if (back && q[7] && q[7][0] === '#') q[7] = '#' + col.set(q[7]).multiplyScalar(0.62).getHexString(); if (q[0] === 'm') { ops.push(['b', q[1], q[2], q[3], q[4], q[5], q[6], q[7]], ['b', 2 * x - q[1] - q[4], q[2], q[3], q[4], q[5], q[6], q[7]]); } else ops.push(q); });
     }
     return (geo[key] = toGeometry(ops, { size: 0.058, grain: 0.05 }));
   }
@@ -537,7 +537,8 @@
     theme.felt = pal.felt; drawFelt(); o.wood.color.set(pal.rail).multiplyScalar(1.5); o.rail2.color.set(pal.rail2).multiplyScalar(1.3);
     o.lampLight.color.set(pal.light); o.sky.color.set(pal.light);
     var look = world.look;
-    o.wall.material.color.set(look ? look.wall : '#ffffff'); o.ghost.material.color.copy(o.wall.material.color); o.nook.material.color.copy(o.wall.material.color).lerp(col.set('#ffffff'), 0.35);
+    o.wall.material.color.set(look ? look.wall : '#ffffff'); o.ghost.material.color.copy(o.wall.material.color); o.nook.material.color.copy(o.wall.material.color).lerp(col.set('#ffffff'), 0.35).multiplyScalar(0.5);
+    o.halo.visible = !!(info && info.bottleKey);
     if (look) {
       dressDealer(look);
       o.rail2.color.lerp(col.set(pal.felt), 0.45); o.wood.color.lerp(col.set(pal.felt).multiplyScalar(1.6), 0.25);
@@ -810,19 +811,20 @@
   /* Your hand reaches in, lifts the full glass, clinks it on Dicky's bag, takes it to your mouth, tips it, and puts it back empty. Resolves when the hand has gone. */
   var sip = null, sleeve = '#6b3f22';
   S.setSleeve = function (color) { sleeve = color; };
-  S.drinkUp = function () {
+  /* plain: no toast and no clink, straight down. */
+  S.drinkUp = function (plain) {
     var e = fullGlass();
     if (!e || sip) return Promise.resolve();
     var arm = new T.Group(); model(arm, 'grip' + sleeve, 0.055, vox(), 0, 0, 0, V.MODELS.grip.map(function (q) { q = q.slice(); if (q[7] === '#6b3f22') q[7] = sleeve; return q; })); scene.add(arm);
-    return new Promise(function (done) { sip = { e: e, arm: arm, start: time, done: done }; });
+    return new Promise(function (done) { sip = { e: e, arm: arm, start: time, done: done, plain: plain }; });
   };
   function drawSip() {
-    var e = sip.e, raw = time - sip.start, t = raw - 1.5, reach = smooth(raw / 0.5), cheers = smooth((raw - 0.5) / 0.55) * (1 - smooth((raw - 1.8) / 0.6)), knock = Math.max(0, 1 - Math.abs(raw - 1.1) / 0.14), up = smooth((t - 0.6) / 0.7) * (1 - smooth((t - 2.3) / 0.6)), tip = smooth((t - 1.15) / 0.4) * (1 - smooth((t - 2.15) / 0.35)), away = smooth((t - 3) / 0.45);
+    var e = sip.e, raw = time - sip.start, t = raw - (sip.plain ? 0 : 1.5), reach = smooth(raw / 0.5), cheers = sip.plain ? 0 : smooth((raw - 0.5) / 0.55) * (1 - smooth((raw - 1.8) / 0.6)), knock = sip.plain ? 0 : Math.max(0, 1 - Math.abs(raw - 1.1) / 0.14), up = smooth((t - 0.6) / 0.7) * (1 - smooth((t - 2.3) / 0.6)), tip = smooth((t - 1.15) / 0.4) * (1 - smooth((t - 2.15) / 0.35)), away = smooth((t - 3) / 0.45);
     var k = L.drinkS, far = Math.max(1.6, 0.7 * k * focal / (H * 0.42));                 // close enough to fill about 40% of the screen height
     v1.set(e.x, 0, e.z); camPoint(v2, W / 2, H * 0.72, far); camera.localToWorld(v2);
     v3.set(L.dicky[0] - (0.8 - knock * 0.12) * L.propS, 0.3 * L.propS + 0.1, L.dicky[1] + 0.15);
     v1.lerp(v3, cheers); v1.y += Math.sin(cheers * Math.PI) * 0.35;
-    o.dicky.position.x = L.dicky[0] + (raw > 1.1 ? Math.sin((raw - 1.1) * 22) * 0.07 * Math.max(0, 1 - (raw - 1.1) / 0.7) : 0);
+    o.dicky.position.x = L.dicky[0] + (raw > 1.1 && !sip.plain ? Math.sin((raw - 1.1) * 22) * 0.07 * Math.max(0, 1 - (raw - 1.1) / 0.7) : 0);
     v1.lerp(v2, up); v1.y += Math.sin(up * Math.PI) * 0.25;
     eu.set(0.25 * up + 0.95 * tip, 0, -0.3 * cheers); q1.setFromEuler(eu);
     eu.set(0, 2.75, 0); q2.setFromEuler(eu).premultiply(q1);
@@ -990,7 +992,7 @@
   function render() {
     if (!theme) return;
     if (theme.boss && theme.printed !== A.deckVersion()) drawFelt();   // the player changed the table's centre, or its picture has just loaded
-    var d = st.drunk, sway = calm.matches ? 0 : 0.03 + d * 0.22, sh = calm.matches ? 0 : st.shake * 0.12;
+    var d = st.drunk, sway = calm.matches ? 0 : d * 0.22, sh = calm.matches ? 0 : st.shake * 0.12;
     aim(Math.sin(time * 0.5) * sway + Math.sin(time * 71) * sh, Math.sin(time * 0.73) * sway * 0.5 + Math.cos(time * 59) * sh, calm.matches ? 0 : Math.sin(time * 0.61) * d * 0.045);
     drawCards(); drawExtras();
     o.ghost.material.opacity = calm.matches ? 0 : Math.max(0, d - 0.35) * 0.7;

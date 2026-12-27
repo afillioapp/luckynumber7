@@ -11,7 +11,7 @@
 
   /* ---------------- save ---------------- */
   function freshProfile() {
-    return { v: 1, settings: { sound: true, music: true, ambience: true }, bottles: {}, sevens: {}, theBottle: 0, campaignWon: false, endlessBest: 0, run: null, endless: null, ach: {}, tried: {}, decks: {}, cursors: {}, wardrobe: {}, wears: {} };
+    return { v: 1, settings: { sound: true, music: true, ambience: true }, bottles: {}, sevens: {}, theBottle: 0, campaignWon: false, endlessBest: 0, run: null, endless: null, ach: {}, tried: {}, decks: {}, cursors: {}, wardrobe: {}, wears: {}, bare: true };
   }
   function load() {
     try {
@@ -19,6 +19,7 @@
       if (raw) {
         var p = JSON.parse(raw), f = freshProfile();
         if (p && p.v === 1) {
+          if (!p.bare) M.Wardrobe.keepOld(p);
           for (var k in f) if (p[k] === undefined) p[k] = f[k];
           Object.keys(p.bottles || {}).forEach(function (bk) { if (p.bottles[bk] === true) p.bottles[bk] = { fill: 0.5, ltd: false, n: 1 }; });
           if (p.run) E.migrateRun(p.run);
@@ -117,16 +118,17 @@
   }
   async function drinkIt() {
     if (busy || !poured) return;
-    var id = poured, b = bar;
+    var id = poured, b = bar, plain = !D.DRINKS[id].tier, early = plain ? 1500 : 0;      // nobody toasts with water
     poured = null; busy = true;
     UI.drinkMenu(null); UI.mainBtn('', false); UI.altBtn(null);
-    UI.dickySay(null); UI.youSay(D.toastLine(id));
-    setTimeout(function () { Au.sfx('glass'); S.dickyReact('happy'); }, 1050);      // the clink against Dicky's bowl
+    UI.dickySay(null);
+    if (!plain) UI.youSay(D.toastLine(id));
+    if (!plain) setTimeout(function () { Au.sfx('glass'); S.dickyReact('happy'); }, 1050);      // the clink against Dicky's bowl
     if (S.drinkUp) {
-      setTimeout(function () { Au.sfx('glass'); }, 550);
-      [2850, 3200, 3550].forEach(function (ms) { setTimeout(function () { Au.sfx('drink'); }, ms); });
-      await S.drinkUp();
-    } else { await wait(2.6); Au.sfx('drink'); }
+      if (!plain) setTimeout(function () { Au.sfx('glass'); }, 550);
+      [2850, 3200, 3550].forEach(function (ms) { setTimeout(function () { Au.sfx('drink'); }, ms - early); });
+      await S.drinkUp(plain);
+    } else { await wait(plain ? 0.6 : 2.6); Au.sfx('drink'); }
     UI.youSay(null); Au.burp(id);
     busy = false;
     if (b === bar && bar.hand) await play(bar.orderDrink(id));
@@ -157,6 +159,7 @@
   /* What the player sees between journeys: 'menu', 'room' or 'settings'. Screens opened from one of them come back to it. */
   var place = 'menu';
   function drawPlace() { if (place === 'room') UI.room(profile); else if (place === 'settings') UI.settings(profile); else UI.title(profile); }
+  function redrawSettings() { if (!bar) drawPlace(); else { UI.menuBar(profile); if (UI.modalOpen()) UI.pause(profile); } }
   function goTitle() {
     bar = null; run = null; target = null; runBackup = null;
     UI.showHud(false); UI.modal(null);
@@ -211,13 +214,14 @@
     UI.screen(null);
     await setWorld(info.world, info);
     S.setMode('table');
-    UI.setBar(info);
+    UI.setBar(info); UI.menuBar(profile);
     UI.resetChips();
     UI.banner(null); UI.tally(null); UI.pairLabels(null); UI.floatLabel('muck-label', '');
     UI.showHud(true);
     if (info.boss) { Au.sfx('boss'); S.dealerPulse(); UI.toast('<b>' + info.dealer + '</b>: ' + info.gimName, 'boss'); }
     S.setChips(0);
-    UI.say(D.QUIPS.start[info.gim] || pick(GENERIC_START), 3.4);
+    var worn = M.Room && M.Wardrobe.look(profile), bare = worn && worn.jacket === 'none' && worn.legs === 'none';
+    UI.say(bare && Math.random() < 0.5 ? pick(D.HERO.bare) : D.QUIPS.start[info.gim] || pick(GENERIC_START), 3.4);
     busy = false;
     nextHand();
   }
@@ -247,14 +251,13 @@
     if (h.bet) S.potShow(1 + 3 * h.bet / bar.chips); else S.potTo('player');
     if (!live) { Au.sfx('chip'); showGuide(h); }
   }
-  /* Dicky feels how the bar is going: are your chips ahead of, or behind, the hands you have used? */
-  function dickyMood(hud) {
-    var got = hud.chips / hud.target, used = 1 - hud.handsLeft / hud.handsTotal;
-    if (bar.over) return bar.over === 'won' ? 'happy' : 'sad';
-    return got > 0 && got >= used ? 'happy' : got < used * 0.7 ? 'sad' : 'neutral';
-  }
+  /* Dicky feels every drink you take. Sober: calm. Tipsy: dances. Drunk: giddy. Very drunk or worse: in tears. Hands won and lost only pass over his face. */
+  var DICKY_MOOD = ['neutral', 'happy', 'happy', 'sad', 'sad'];
+  /* Click the bottle to pay for it out of tonight's winnings; free when the boss hands it over or you own one already. */
   async function takePrize() {
     if (busy || !bar || bar.over !== 'won') return;
+    var short = E.bottleCost(profile, bar.info) - run.cash - bar.rewards().total;
+    if (short > 0) { Au.sfx('deny'); UI.toast('You are $' + short + ' short. The bar will keep the bottle for you.', 'bad'); return; }
     if (bar.info.bottleKey) {
       busy = true;
       UI.prize(bar.info, 'taken'); UI.mainBtn('', false);
@@ -262,10 +265,16 @@
       await S.wait(0.8);
       busy = false;
     }
-    finishBar();
+    finishBar(true);
+  }
+  function buyBottle(key) {
+    var r = E.buyBottle(run, profile, key);
+    if (!r.ok) { Au.sfx('deny'); UI.toast(r.why, 'bad'); return false; }
+    Au.sfx('bottle'); announce(Ach.onShelf(profile));
+    return true;
   }
 
-  async function finishBar() {
+  async function finishBar(buy) {
     if (busy) return;
     busy = true;
     var out = bar.finish(profile);
@@ -275,6 +284,7 @@
     S.setChips(-1);
     announce(Ach.onBarEnd(profile, out));
     bar = null; runBackup = null;
+    if (buy && out.price) out.bought = buyBottle(out.bottleKey);
     save();
     UI.showHud(false);
     UI.banner(null); UI.tally(null);
@@ -286,7 +296,7 @@
       Au.sfx('bottle');
       if (run.stage === 'wish') { run.wishOpts = E.wishOptions(run, rng); save(); UI.wish(out, run.wishOpts); }
       else if (run.stage === 'final') UI.finale(out);
-      else UI.win(out);
+      else UI.win(out, run.cash);
     } else {
       Au.sfx('passout');
       UI.lose(out, run);
@@ -601,9 +611,9 @@
   function refresh() {
     if (!bar || !bar.hand) return;
     var h = bar.hand, hud = bar.hud(), snap = bar.snap();
-    UI.prize(bar.info, bar.over === 'won' ? 'won' : 'stand');
+    UI.prize(bar.info, bar.over === 'won' ? 'won' : 'stand', E.bottleCost(profile, bar.info));
     lastSnap = snap;
-    S.setDickyMood(dickyMood(hud), UI.drunkLevel(hud.drunk, hud.limit));
+    var tipsy = UI.drunkLevel(hud.drunk, hud.limit); S.setDickyMood(DICKY_MOOD[tipsy], tipsy);
     UI.hud(hud, { keepScore: h.need === 'done' });
     UI.sevens(D.SEVEN_ORDER.map(function (id) { return bar.sevenState(id); }));
     UI.trinkets(run);
@@ -650,7 +660,7 @@
     } else if (h.need === 'done') {
       UI.drinkMenu(null);
       UI.altBtn(null);
-      UI.mainBtn(bar.over === 'won' ? 'Take the bottle' : (bar.over === 'lost' ? 'Stagger out' : 'Next hand'), true);
+      UI.mainBtn(bar.over === 'won' ? (E.bottleCost(profile, bar.info) || !bar.info.bottleKey ? 'Collect your winnings' : 'Take the bottle') : (bar.over === 'lost' ? 'Stagger out' : 'Next hand'), true);
       S.setInteract({ mode: 'none' });
     } else {
       UI.mainBtn('', false); UI.altBtn(null);
@@ -675,7 +685,7 @@
     } else if (h.need === 'showdown') await play(bar.showdown());
     else if (h.need === 'tax') await play(bar.payTax());
     else if (h.need === 'done') {
-      if (bar.over === 'won') { takePrize(); return; }
+      if (bar.over === 'won' && !E.bottleCost(profile, bar.info)) { takePrize(); return; }
       if (bar.over) { finishBar(); return; }
       busy = true;
       UI.banner(null); UI.tally(null);
@@ -928,29 +938,31 @@
       case 'rank': rankChosen(+data.r); break;
       case 'cancel-target': cancelTarget(); break;
       case 'menu': if (bar) UI.pause(profile); break;
+      case 'home': case 'to-map': if (bar) UI.leaveBar(name === 'to-map' ? 'map' : 'home'); break;
       case 'resume': UI.modal(null); break;
       case 'quit':
         if (bar && runBackup) { profile[slot] = JSON.parse(runBackup); }
         bar = null; runBackup = null;
         save(); goTitle();
+        if (data.to === 'map') { run = profile[slot]; showStage(); }
         break;
       case 'sound':
         profile.settings.sound = !profile.settings.sound;
         Au.setEnabled(profile.settings.sound);
         save();
-        if (UI.modalOpen()) UI.pause(profile); else drawPlace();
+        redrawSettings();
         break;
       case 'music':
         profile.settings.music = profile.settings.music === false;
         Au.setMusic(profile.settings.music);
         save();
-        if (UI.modalOpen()) UI.pause(profile); else drawPlace();
+        redrawSettings();
         break;
       case 'ambience':
         profile.settings.ambience = profile.settings.ambience === false;
         Au.setAmbience(profile.settings.ambience);
         save();
-        if (UI.modalOpen()) UI.pause(profile); else drawPlace();
+        redrawSettings();
         break;
       case 'continue': slot = 'run'; run = profile.run; Au.sfx('click'); showStage(); break;
       case 'new':
@@ -1065,6 +1077,11 @@
         break;
       case 'back': if (backFn) backFn(); break;
       case 'after-win': showStage(); break;
+      case 'buy-bottle':                                                      // on the win screen, or later from the bar's card on the map
+        if (!buyBottle(data.key)) break;
+        save();
+        if (run.stage === 'shop' && lastOut && lastOut.bottleKey === data.key) { lastOut.bought = true; UI.win(lastOut, run.cash); } else showStage();
+        break;
       case 'after-lose':
         if (run && run.mode === 'endless') { profile.endless = null; save(); goTitle(); }
         else showStage();

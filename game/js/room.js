@@ -4,12 +4,12 @@
   'use strict';
   var T = root.THREE, D = root.MLC.Data, A = root.MLC.Art, V = root.MLC.Voxels, X = root.MLC.Pixel, S = root.MLC.Scene, Wd = root.MLC.Wardrobe, K = S.kit;
   var R = root.MLC.Room = {}, scene, camera, o = {}, L = null, built = null, state = null, dirty = true, time = 0, zoom = 0, hot = null, hop = 0, mx = 0, W = 1, H = 1, spots = [], calm = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  var WOOD = '#7a4a28', WOOD2 = '#5a3319', WOOD3 = '#9a6438', GOLD = '#e9b44c', DARK = '#1a1014', U = 0.085;
+  var WOOD = '#7a4a28', WOOD2 = '#5a3319', WOOD3 = '#9a6438', GOLD = '#e9b44c', DARK = '#1a1014';
 
   /* Where things are, [x, y, z]; the back wall is z = 0 and the floor y = 0. `see` = the part of the wall that must fit the screen. */
   var LAYOUTS = {
-    wide: { see: [13.6, 8.7], eye: 5.2, look: 3.05, wall: 7.7, logo: [0, 6.35, 0.1, 0.1], shelf: [-5.25, 0], ladies: [0, 4.75], map: [-0.95, 3.05], cups: [4.75, 5.15], desk: [-1.35, 0, 1.0], rack: [3.95, 0], door: [5.95, 0], me: [3.0, 0, 2.6], portal: [1.85, 0.15, 0.5, 0.98, 1.72], rug: [1.2, 2.6] },
-    tall: { see: [6.9, 14.4], eye: 8, look: 4.2, wall: 12.6, logo: [0, 10.3, 0.1, 0.062], shelf: [-1.8, 0], ladies: [0, 9.35], map: [-1.05, 7.35], cups: [2.05, 7.0], desk: [-0.72, 0, 3.6], rack: [1.0, 0], door: [2.65, 0], me: [2.0, 0, 3.2], rug: [0.6, 3.4], portal: [1.85, 4.4, 0.3, 1.2, 1.0] }
+    wide: { see: [13.6, 8.7], eye: 5.2, look: 3.05, wall: 7.7, logo: [0, 6.35, 0.1, 0.1], shelf: [-5.25, 0], ladies: [0, 4.75], map: [-0.95, 3.05], cups: [4.75, 5.15], desk: [-1.35, 0, 1.0], rack: [2.75, 0], door: [4.45, 0], me: [1.3, 0, 2.6], portal: [5.88, 0.1, 0.35, 0.78, 1.7], rug: [1.2, 2.6] },
+    tall: { see: [6.9, 14.4], eye: 8, look: 4.2, wall: 12.6, logo: [0, 10.3, 0.1, 0.062], shelf: [-1.8, 0], ladies: [0, 9.35], map: [-1.05, 7.35], cups: [2.05, 7.0], desk: [-0.72, 0, 3.6], rack: [1.0, 0], door: [2.65, 0], me: [2.0, 0, 3.2], rug: [0.6, 3.4], portal: [2.62, 4.25, 0.3, 0.72, 1.12] }
   };
   var LETTER = { M: '#...# ##.## #.#.# #.#.# #...# #...# #...#', Y: '#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..', L: '#.... #.... #.... #.... #.... #.... #####', U: '#...# #...# #...# #...# #...# #...# .###.',
     C: '.#### #.... #.... #.... #.... #.... .####', K: '#...# #..#. #.#.. ##... #.#.. #..#. #...#', A: '.###. #...# #...# ##### #...# #...# #...#', R: '####. #...# #...# ####. #.#.. #..#. #...#', D: '####. #...# #...# #...# #...# #...# ####.', S: '.#### #.... #.... .###. ....# ....# ####.', O: '.###. #...# #...# #...# #...# #...# .###.', N: '#...# ##..# #.#.# #..## #...# #...# #...#' };
@@ -129,12 +129,12 @@
     // the hanger, with everything you own on it; the boots under it
     g = thing('player', 'Clothes', L.rack[0], 0, 0.5, 1.9, 4.1, 'jacket');
     add(g, 'rack', [['m', -13, 0, -4, 2, 1, 8, WOOD2], ['m', -13, 0, -1, 2, 40, 2, WOOD], ['b', -13, 38, -1, 26, 2, 2, WOOD3], ['b', -14, 47, -5, 28, 1, 8, WOOD3], ['m', -13, 40, -5, 1, 7, 1, WOOD2]], 0.075, 0, 0, 0);
-    var mine = Object.keys(Wd.ITEMS.jacket).filter(function (id) { return Wd.has(state, 'jacket', id) && id !== look.jacket; }), hats = Object.keys(Wd.ITEMS.hat).filter(function (id) { return id !== 'none' && Wd.has(state, 'hat', id) && id !== look.hat; });
+    var mine = Object.keys(Wd.ITEMS.jacket).filter(function (id) { return id !== 'none' && Wd.has(state, 'jacket', id) && id !== look.jacket; }), hats = Object.keys(Wd.ITEMS.hat).filter(function (id) { return id !== 'none' && Wd.has(state, 'hat', id) && id !== look.hat; });
     mine.slice(-6).forEach(function (id, k, all) { add(g, 'hung' + id, Wd.lift(Wd.jacketOps(id), -18).concat([['b', 0, 0, 0, 1, 2, 1, GOLD]]), 0.075, (k - (all.length - 1) / 2) * 0.27, 2.75, 0, all.length > 1 ? 1.05 : 0.25); });
     if (!mine.length) add(g, 'hook', [['b', 0, -2, 0, 1, 3, 1, GOLD], ['b', -5, -3, 0, 11, 1, 1, WOOD3]], 0.075, 0, 2.85, 0);
     hats.slice(-3).forEach(function (id, k, all) { add(g, 'hat' + id, Wd.ITEMS.hat[id].ops, 0.05, (k - (all.length - 1) / 2) * 0.66, 3.6, 0); });
     g = thing('player', 'Boots', L.rack[0], 0, 1.35, 1.7, 0.55, 'boots');
-    var boots = Object.keys(Wd.ITEMS.boots).filter(function (id) { return Wd.has(state, 'boots', id) && id !== look.boots; });
+    var boots = Object.keys(Wd.ITEMS.boots).filter(function (id) { return id !== 'none' && Wd.has(state, 'boots', id) && id !== look.boots; });
     if (!boots.length) add(g, 'mat', [['b', -9, 0, -3, 18, 1, 6, '#4a5a48']], 0.07, 0, -0.03, 0);
     boots.forEach(function (id, k) { add(g, 'boots' + id, Wd.bootOps(id), 0.055, (k - (boots.length - 1) / 2) * 0.62, 0, 0, 0.3); });
 
@@ -146,7 +146,7 @@
 
     if (shut) add(g, 'lock', [['b', -9, 19, 3, 18, 2, 1, '#8a8a92'], ['b', -3, 14, 3, 6, 7, 3, GOLD], ['b', -2, 21, 4, 1, 3, 1, '#c9c9d2'], ['b', 1, 21, 4, 1, 3, 1, '#c9c9d2'], ['b', -2, 24, 4, 4, 1, 1, '#c9c9d2'], ['b', -1, 16, 6, 1, 3, 1, DARK]], 0.075, 0, 0, 0);
 
-    // the portal you hold open: a ring, two swirls turning against each other, and sparks running to it from your hand
+    // the portal, tucked in the corner behind a sheet that is too small for it: a ring, two swirls turning against each other, and sparks that get out
     var pt = L.portal, rx = pt[3], ry = pt[4], q = 0.09, ring = [], seen = {};
     g = thing('portal', 'Time portal', pt[0], pt[1], pt[2], rx * 2, ry * 2);
     for (i = 0; i < 240; i++) {
@@ -158,11 +158,22 @@
       var hold = new T.Group(), m = new T.Mesh(o.quad, new T.MeshBasicMaterial({ map: K.canvasTex(swirl(n), true), transparent: true, depthWrite: false }));
       hold.position.set(0, ry, 0.05 + n * 0.06); hold.scale.set(rx * 2, ry * 2, 1); hold.add(m); g.add(hold); return m;
     });
+    var hung = [], cols = Math.round(rx * 1.75 / 0.07), long = Math.round(ry * 1.5 / 0.07), x0 = -Math.round(cols * 0.36);
+    for (i = 0; i < cols; i++) {                               // folds, a torn hem, and patches where it has burned through before
+      var fold2 = [0, 1, 1, 0, -1][i % 5], end = long - [0, 2, 1, 3, 0, 4, 2][i % 7] - Math.round(i * 0.35), tone = ['#8f7f6a', '#a8977e', '#bbaa90', '#a8977e', '#7d6e5c'][i % 5];
+      hung.push(['b', x0 + i, -end, 1 + fold2, 1, end, 1, tone], ['b', x0 + i, -end, 1 + fold2, 1, 1, 1, '#6b5c4c']);
+      if (i > 2 && i < 8) hung.push(['b', x0 + i, -12, 1 + fold2, 1, 6, 1, i % 2 ? '#8d2230' : '#a3323e']);
+      if (i > cols - 8 && i < cols - 3) hung.push(['b', x0 + i, -long + 9, 1 + fold2, 1, 5, 1, i % 2 ? '#3f6a7a' : '#4f7d8d']);
+    }
+    hung.push(['b', x0 - 1, -1, 0, 2, 2, 4, GOLD], ['b', x0 + cols - 2, -1, 0, 2, 2, 4, GOLD]);
+    o.cloth = new T.Group(); o.cloth.position.set(0, ry * 2 + 0.12, 0.28); o.cloth.rotation.z = -0.07; g.add(o.cloth); add(o.cloth, 'cloth' + rx, hung, 0.07, 0, 0, 0);
+    var leak = new T.PointLight(0x6a8cff, 9, 5, 1.6); leak.position.set(-rx * 0.7, ry * 0.7, 0.9); g.add(leak);
+    if (L === LAYOUTS.wide) { var side = flat(f, planks(200, 200, '#5c3531', '#3d211e', true), 20, 20, 7.0, 10, 10); side.rotation.y = -Math.PI / 2; }      // the wall that makes it a corner
     o.sparks = []; for (i = 0; i < 14; i++) { var sp = add(f, 'spark' + i % 2, [['b', 0, 0, 0, 1, 1, 1, i % 2 ? '#9fe8ff' : '#c9a4ff']], 0.09, 0, 0, 0); sp.material = o.signMat; sp.castShadow = false; o.sparks.push(sp); }
 
     // you
-    g = thing('player', 'You', L.me[0], L.me[1], L.me[2], 1.5, 3.3); o.me = new T.Group(); g.add(o.me);
-    add(o.me, 'me' + JSON.stringify(look), Wd.figure(look, 0), U, 0, 0, 0);
+    g = thing('player', D.HERO.name, L.me[0], L.me[1], L.me[2], 1.5, 3.3); o.me = new T.Group(); g.add(o.me);
+    add(o.me, 'me' + JSON.stringify(look), Wd.figure(look, 0), Wd.SIZE, 0, 0, 0);
 
     o.sun.position.set(L.look > 3.5 ? 1 : 1.5, L.wall + 1, 9); o.sun.target.position.set(0, L.look * 0.7, 0); o.sun.target.updateMatrixWorld();
   }
@@ -225,9 +236,10 @@
     spots.forEach(function (s, i) { var up = hot === i && !o.focus ? 1.05 + Math.sin(time * 6) * 0.012 * idle : 1, k = s.g.scale.x + (up - s.g.scale.x) * Math.min(1, dt * 14); s.g.scale.setScalar(k); });
     o.me.rotation.y = o.focus ? (idle ? Math.sin(time * 0.7) * 0.75 : 0.3) : -0.25 + mx * 0.4 * idle; o.me.position.y = Math.abs(Math.sin(time * 1.4)) * 0.03 * idle;
     var near2 = spots[hot] && spots[hot].act === 'portal' ? 3 : 1; o.swirl[0].rotation.z -= dt * 0.5 * near2 * idle; o.swirl[1].rotation.z -= dt * 1.1 * near2 * idle;
+    o.cloth.rotation.x = -(0.05 + Math.sin(time * 1.3) * 0.03 + (near2 > 1 ? 0.3 + Math.sin(time * 9) * 0.04 : 0)) * idle; o.cloth.rotation.y = Math.sin(time * 0.9) * 0.05 * idle;      // it breathes; point at it and it blows open
     var pt = L.portal; o.sparks.forEach(function (m, i) {
-      var k = (i / o.sparks.length + time * 0.22 * near2 * idle) % 1, hx = me[0] - 0.75, hy = 1.2, a = i * 2.4 + k * 5, wob = Math.sin(k * Math.PI) * 0.28;
-      m.position.set(hx + (pt[0] - hx) * k + Math.cos(a) * wob, hy + (pt[1] + pt[4] - hy) * k + Math.sin(a) * wob, me[2] + (pt[2] + 0.3 - me[2]) * k); m.scale.setScalar(o.focus ? 0 : Math.sin(k * Math.PI) * 1.1 + 0.05);
+      var k = (i / o.sparks.length + time * 0.16 * near2 * idle) % 1, a = Math.PI * (0.62 + (i * 0.37 % 1) * 0.85), far = 0.9 + k * 0.55;
+      m.position.set(pt[0] + Math.cos(a) * pt[3] * far, pt[1] + pt[4] + Math.sin(a) * pt[4] * far + k * 0.35, pt[2] + 0.35 + k * 0.5); m.scale.setScalar(o.focus ? 0 : Math.sin(k * Math.PI) * 0.8 + 0.02);
     });
     hop = Math.max(0, hop - dt * 1.2);
     o.fish.position.set(Math.sin(time * 0.8) * 0.16 * idle, 0.42 + Math.sin(time * 1.7) * 0.04 * idle + Math.sin(hop * Math.PI) * 0.75, 0); o.fish.rotation.set(0, Math.cos(time * 0.8) > 0 || !idle ? 0 : Math.PI, hop > 0 ? Math.sin(hop * 6.28) * 0.8 : 0); o.tail.rotation.y = Math.sin(time * 8) * 0.4 * idle;

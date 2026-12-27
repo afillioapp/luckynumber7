@@ -334,7 +334,7 @@ t('the Siren and the Trident redraw the flop', function () {
   after.forEach(function (u) { assert.ok(before.indexOf(u) < 0); });
 });
 
-t('winning a bar pays out, awards the bottle and moves on', function () {
+t('winning a bar pays out, puts its bottle up for sale and moves on', function () {
   const run = runAt(1, 1, 10);
   const profile = {};
   const bar = new E.Bar(run, {}, P.makeRng(5));
@@ -344,7 +344,15 @@ t('winning a bar pays out, awards the bottle and moves on', function () {
   assert.strictEqual(out.rewards.total, 8 + 2 + 3, 'reward + hands to spare + sober bonus');
   assert.strictEqual(run.cash, 23);
   assert.strictEqual(run.bar, 2);
-  assert.ok(profile.bottles['1-1'].fill > 0);
+  const key = '1-1', price = D.bottlePrice(1);
+  assert.strictEqual(out.price, price);
+  assert.ok(!profile.bottles[key] && profile.held[key].fill > 0, 'won, not yet owned');
+  assert.ok(!E.buyBottle({ cash: price - 1 }, profile, key).ok && profile.held[key], 'too poor: the bar keeps it');
+  assert.ok(E.buyBottle(run, profile, key).ok);
+  assert.strictEqual(run.cash, 23 - price);
+  assert.ok(profile.bottles[key].fill > 0 && !profile.held[key]);
+  assert.ok(!E.buyBottle(run, profile, key).ok, 'sold once');
+  assert.strictEqual(E.bottleCost(profile, bar.info), 0, 'a refill is free');
   assert.strictEqual(run.reachB, 2);
   assert.strictEqual(run.stage, 'shop');
 });
@@ -356,6 +364,7 @@ t('beating a world boss awards the Seven and a wish; beating Zeus ends the game'
   let out = bar.finish(profile);
   assert.strictEqual(out.newSeven, 'cowgirl');
   assert.ok(profile.sevens.cowgirl.owned);
+  assert.ok(!out.price && profile.bottles['1-7'], 'a boss hands the bottle over');
   assert.strictEqual(run.stage, 'wish');
   const opts = E.wishOptions(run, P.makeRng(3));
   assert.strictEqual(opts.length, 3);
@@ -543,6 +552,8 @@ t('bottles fill with how well you cleared the bar; one-hand clears are limited e
   out = bar.finish(profile);
   assert.strictEqual(out.fill, 1, 'one hand, double the target');
   assert.ok(out.ltd && out.newLtd);
+  assert.ok(E.buyBottle(run, profile, '1-1').ok, 'the best pour of both wins');
+  assert.ok(Ach.onShelf(profile).indexOf('brimming') >= 0);
   assert.strictEqual(profile.bottles['1-1'].fill, 1);
   assert.ok(profile.bottles['1-1'].ltd);
   // a worse clear later never empties the bottle
@@ -726,7 +737,7 @@ t('the portal reaches the worlds you have reached, and lets a winner back in', f
   const old = { run: null, campaignWon: true };
   assert.ok(E.portal(old, 5));
   const bar = new E.Bar(old.run, {}, P.makeRng(3)); bar.over = 'won'; bar.chips = bar.info.target; bar.handNo = 1; bar.finish(old);
-  assert.strictEqual(old.run.stage, 'shop'); assert.strictEqual(old.run.reachW, 8); assert.ok(old.bottles['5-1'].fill >= 0.75);
+  assert.strictEqual(old.run.stage, 'shop'); assert.strictEqual(old.run.reachW, 8); assert.ok(old.held['5-1'].fill >= 0.75);
 });
 
 t('fuzz: endless mode keeps going and ends on a loss', function () {
@@ -910,10 +921,13 @@ t('a bet pays even money: won, lost, or returned on a push; never more than your
   assert.ok(seen.win && seen.lose && seen.tie);
 });
 
-t('clothes: starters are free, boss pieces are won, the rest is bought once with journey cash', function () {
+t('clothes: you start in your underpants, boss pieces are won, the rest is bought once with journey cash', function () {
   const Wd = require('../js/wardrobe.js');
   const p = { sevens: {}, wardrobe: {}, wears: {} }, run = { cash: 10, over: false };
-  assert.deepStrictEqual(Wd.look(p), { hat: 'bowler', jacket: 'coat', face: 'none', boots: 'brown' });
+  assert.deepStrictEqual(Wd.look(p), { hat: 'none', jacket: 'none', legs: 'none', face: 'none', boots: 'none' });
+  const old = { wears: { hat: 'cap' }, wardrobe: { 'hat-cap': true } }; Wd.keepOld(old);
+  assert.deepStrictEqual(Wd.look(old), { hat: 'cap', jacket: 'coat', legs: 'grey', face: 'none', boots: 'brown' }, 'an older save stays dressed');
+  assert.ok(Wd.has(old, 'hat', 'bowler'));
   assert.ok(!Wd.wear(p, 'hat', 'top') && !Wd.wear(p, 'hat', 'constructor') && !Wd.wear(p, 'hat', 'sheriff'));
   assert.ok(!Wd.buy(p, null, 'hat', 'cap').ok && !Wd.buy(p, run, 'hat', 'top').ok && !Wd.buy(p, run, 'hat', 'sheriff').ok);
   assert.strictEqual(run.cash, 10);
@@ -923,7 +937,7 @@ t('clothes: starters are free, boss pieces are won, the rest is bought once with
   p.sevens[D.SEVEN_ORDER[0]] = { owned: true };
   assert.ok(Wd.wear(p, 'jacket', 'sheriff'));
   p.wears.boots = 'nonsense';
-  assert.strictEqual(Wd.look(p).boots, 'brown');
+  assert.strictEqual(Wd.look(p).boots, 'none');
   Object.keys(Wd.ITEMS).forEach(function (s) { Object.keys(Wd.ITEMS[s]).forEach(function (id) { const on = Object.assign(Wd.look({}), { [s]: id }); assert.ok(Wd.figure(on, 4).length > 20); }); });
 });
 

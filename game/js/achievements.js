@@ -69,11 +69,7 @@
       if (info.mode === 'campaign' && info.worldBoss) earn(profile, 'w' + info.worldId, got);
       if (out.bottle && out.bottle.fill >= 1) earn(profile, 'brimming', got);
     }
-    var keys = Object.keys(profile.bottles || {}), ltd = 0;
-    keys.forEach(function (k) { if (profile.bottles[k] && profile.bottles[k].ltd) ltd++; });
-    if (ltd >= 1) earn(profile, 'limited1', got);
-    if (ltd >= 7) earn(profile, 'limited7', got);
-    if (keys.length >= 49) earn(profile, 'fullshelf', got);
+    got = got.concat(onShelf(profile));
     var sv = 0;
     D.SEVEN_ORDER.forEach(function (id) { if (profile.sevens && profile.sevens[id] && profile.sevens[id].owned) sv++; });
     if (sv >= 7) earn(profile, 'sevensevens', got);
@@ -81,6 +77,17 @@
       if (info.endlessN >= 10) earn(profile, 'endless10', got);
       if (info.endlessN >= 20) earn(profile, 'endless20', got);
     }
+    return got;
+  }
+
+  /* Call whenever a bottle joins the shelf. */
+  function onShelf(profile) {
+    var got = [], keys = Object.keys(profile.bottles || {}), ltd = 0;
+    keys.forEach(function (k) { if (profile.bottles[k] && profile.bottles[k].ltd) ltd++; });
+    if (keys.some(function (k) { return profile.bottles[k].fill >= 1; })) earn(profile, 'brimming', got);
+    if (ltd >= 1) earn(profile, 'limited1', got);
+    if (ltd >= 7) earn(profile, 'limited7', got);
+    if (keys.length >= 49) earn(profile, 'fullshelf', got);
     return got;
   }
 
@@ -93,7 +100,7 @@
   }
   function onSeven(profile) { var out = []; earn(profile, 'seven_use', out); return out; }
 
-  var api = { BY_ID: BY_ID, count: count, bigBetUnlocked: bigBetUnlocked, onDrink: onDrink, onShowdown: onShowdown, onBarEnd: onBarEnd, onState: onState, onSeven: onSeven };
+  var api = { BY_ID: BY_ID, count: count, bigBetUnlocked: bigBetUnlocked, onDrink: onDrink, onShowdown: onShowdown, onBarEnd: onBarEnd, onShelf: onShelf, onState: onState, onSeven: onSeven };
   root.MLC = root.MLC || {};
   root.MLC.Ach = api;
   if (isNode) module.exports = api;

@@ -115,7 +115,7 @@ All hands start at level 1. You level them up by buying "tips" in the shop, or w
   - −1 extra per hand with the Canteen.
   - −3 when you clear a bar.
   - The shop's coffee ($2) makes you fully sober.
-- Your portrait on the HUD looks visibly drunker as the meter rises, and Dicky looks worried.
+- Your portrait on the HUD looks visibly drunker as the meter rises, and Dicky's mood follows it: calm, dancing, giddy, in tears, belly up.
 
 ### Drink rules
 
@@ -482,7 +482,9 @@ Notes:
 
 ## 14. Bottles (collectibles)
 
-- Every bar you clear gives its bottle: 49 in all, one per bar, shown on the Bottle Shelf.
+- Every bar you clear lets you **buy** its bottle: 49 in all, one per bar, shown on the Bottle Shelf. Price: `6 + 3 × (world − 1)`, so $6 in world 1 and $24 in world 7, paid from your cash.
+- If you leave it or cannot pay, the bar keeps your best pour and sells it from that bar's card on the map. Progress never waits for a purchase.
+- World bosses hand their bottle over for free, and a fuller pour of a bottle you already own is free.
 - **Fill level** shows how well you did. It runs from 35% to 100%:
 
   `fill = 0.35 + 0.45 × speed + 0.20 × overshoot`, rounded to the nearest 5%
@@ -524,7 +526,7 @@ Reaching **10 achievements unlocks the Big Bet**.
 
 ## 17. Dicky, your goldfish
 
-Dicky is your pet goldfish and your only friend. You carry him to every world, and he sits on the table beside your hand. He sits beside your chips, because he considers himself your financial advisor. He is an intellectual: well read, dry, and sarcastic. After every lost hand and every lost bar he answers with a learned jab and tough love, often straight back at the dealer's gloat. He never hints at hidden cards. Every time you drink, you raise a funny toast and clink your glass on his container first.
+Dicky is your pet goldfish and your only friend. You carry him to every world, and he sits on the table beside your hand. He sits beside your chips, because he considers himself your financial advisor. He is an intellectual: well read, dry, and sarcastic. After every lost hand and every lost bar he answers with a learned jab and tough love, often straight back at the dealer's gloat. He never hints at hidden cards. Every time you drink, you raise a funny toast and clink your glass on his container first (water goes straight down, with no toast). His mood follows how drunk you are.
 
 Each world gives him a new container:
 
@@ -549,7 +551,7 @@ He has no effect on the rules yet; he is a companion.
 
 ## 18. Story beats
 
-- **Intro:** (nine short pages, one at a time, can be skipped) A legend, about a divine love. They say that if the cards adore you, your heart will always lose; the cards adored our hero. The hero introduces themself: "I am a traveller. A time traveller." Others travel by machine, you travel by bottle: one drink, one wish, and you wake up in another century. You are broke, thirsty, and never once on time. You have one friend in the world: Dicky, a goldfish in a plastic bag. Wherever you go, he goes. Somewhere out there is THE BOTTLE.
+- **Intro:** (nine short pages, one at a time, can be skipped) A legend, about a divine love. They say that if the cards adore you, your heart will always lose; the cards adored our hero. The hero introduces themself: "I am a traveller. A time traveller." It was love that carried them here: not for a face, but for a glass with the last of the evening sun in it. Others cross the centuries by machine; one sip, one wish, and the hero wakes where the night is still young. You are broke, thirsty, and never once on time. You have one friend in the world: Dicky, a goldfish in a plastic bag. Wherever you go, he goes. Somewhere out there is THE BOTTLE.
 - **Moving between worlds:** after each boss, a drunken wish carries you (and Dicky) to the next world:
   - Wild West → Aztec Empire: "a drink no living man has ever tasted"
   - → Area 51: "something truly out of this world"
