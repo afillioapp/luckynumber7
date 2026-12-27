@@ -17,7 +17,7 @@
   function graph() {
     master = ctx.createGain(); master.gain.value = enabled ? 1 : 0; master.connect(ctx.destination);
     sfxGain = ctx.createGain(); sfxGain.gain.value = 0.5; sfxGain.connect(master);
-    musicGain = ctx.createGain(); musicGain.gain.value = musicOn ? 0.16 : 0; musicGain.connect(master);
+    musicGain = ctx.createGain(); musicGain.gain.value = musicOn ? 0.13 : 0; musicGain.connect(master);
     delay = ctx.createDelay(1.0); delay.delayTime.value = 0.33;
     var fb = ctx.createGain(); fb.gain.value = 0.32;
     var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
@@ -69,7 +69,7 @@
   var musicOn = true;
   Au.setMusic = function (on) {
     musicOn = !!on;
-    if (musicGain) musicGain.gain.setTargetAtTime(musicOn ? 0.16 : 0, ctx.currentTime, 0.2);
+    if (musicGain) musicGain.gain.setTargetAtTime(musicOn ? 0.13 : 0, ctx.currentTime, 0.2);
   };
 
   function tone(freq, t0, dur, type, vol, dest, slideTo) {
@@ -112,6 +112,7 @@
     magic: function (t) { for (var i = 0; i < 7; i++) tone(700 + i * 210, t + i * 0.045, 0.3, 'sine', 0.13); },
     thunder: function (t) { noise(t, 1.3, 140, 0.4, 1.0, 'lowpass'); noise(t, 0.12, 3000, 0.5, 0.6); },
     boss: function (t) { [55, 82.4, 110].forEach(function (f) { tone(f, t, 1.4, 'sawtooth', 0.14); }); },
+    cock: function (t) { noise(t, 0.05, 2600, 3, 0.6); tone(420, t, 0.05, 'square', 0.12); noise(t + 0.16, 0.07, 1500, 3, 0.8); tone(210, t + 0.16, 0.08, 'square', 0.16); },
     whoosh: function (t) { noise(t, 0.4, 700, 0.6, 0.3); },
     passout: function (t) { tone(700, t, 1.1, 'sine', 0.3, null, 90); },
     bottle: function (t) { [392, 523, 659, 784, 1047].forEach(function (f, i) { tone(f, t + i * 0.12, 0.5, 'triangle', 0.24); }); tone(1568, t + 0.6, 0.9, 'sine', 0.12); }
@@ -182,46 +183,69 @@
     try { Au.burpInto(ctx, sfxGain, ctx.currentTime + 0.02, id); } catch (e) { /* audio is never worth a crash */ }
   };
 
-  /* ---- the theme song: one short hook, re-arranged for every world ----
-     The melody is written in scale degrees (0 = the key note, 7 = an octave up), so each world's
-     scale turns the same tune major, minor, eerie or dreamy. 4 bars of eighth notes: a 2-bar motif,
-     then the same motif landing home. Every second time round a harmony joins in. */
+  /* ---- the theme song: one slow tune, re-arranged for every world ----
+     Written in scale degrees (0 = the key note, 7 = an octave up), so each world's scale turns the same tune
+     major, minor, eerie or dreamy. One round: the theme (8 bars of eighth notes), the world's own tune (4 bars),
+     then 4 bars where the band plays alone, so that nothing nags. Every second round a quiet harmony joins in. */
   var _ = null;
   var SONG = {
     mel: [
-      4, _, 4, 5, 4, _, 2, _,   3, _, 2, _, 1, _, _, _,
-      4, _, 4, 5, 4, _, 2, _,   1, _, 2, _, 0, _, _, _
+      4, _, _, 2, 0, _, _, _,   _, _, 0, 2, 5, _, 4, _,   3, _, _, _, 1, _, _, _,   _, _, 1, 3, 4, _, _, _,
+      4, _, _, 2, 0, _, _, _,   _, _, 3, 5, 7, _, 5, _,   4, _, _, 3, 1, _, _, _,   0, _, _, _, _, _, _, _
     ],
-    chords: [0, 4, 5, 0]
+    chords: [0, 5, 1, 4, 0, 3, 4, 0]
+  };
+  var OWN = {
+    west: { mel: [4, _, 5, 4, 2, _, 0, _, 2, _, _, _, 0, _, _, _, 3, _, 5, _, 3, _, 1, _, 2, _, 1, _, 0, _, _, _], chords: [0, 5, 3, 0] },                   // a porch at sundown
+    aztec: { mel: [0, _, 2, 3, 4, _, _, _, 6, _, 4, 3, 4, _, _, _, 7, _, 6, 4, 3, _, 2, _, 0, _, 2, _, 0, _, _, _], chords: [0, 0, 3, 0] },                  // five notes, like a clay flute
+    area51: { mel: [0, _, _, _, 4, _, _, _, 6, _, _, _, 5, _, _, _, 3, _, _, _, 7, _, _, _, 6, _, _, _, _, _, _, _], chords: [0, 1, 0, 1] },                 // slow glides, never landing
+    castle: { mel: [7, _, _, 6, 4, _, 2, _, 3, _, _, 5, 3, _, _, _, 4, _, _, 3, 1, _, -1, _, 0, _, _, _, _, _, _, _], chords: [0, 3, 4, 0] },                // a tired waltz for one
+    atlantis: { mel: [0, 2, 4, _, 7, _, 4, _, 1, 3, 5, _, 8, _, 5, _, 7, _, 6, _, 4, _, 2, _, 4, _, _, 2, 0, _, _, _], chords: [0, 1, 4, 0] },               // waves rising
+    underworld: { mel: [0, _, _, _, 1, _, _, _, 0, _, _, _, -1, _, _, _, 4, _, _, _, 3, _, 1, _, 0, _, _, _, _, _, _, _], chords: [0, -1, 3, 0] },           // a slow toll
+    olympus: { mel: [0, _, _, 2, 4, _, _, _, 5, _, _, 4, 2, _, _, _, 3, _, _, 5, 7, _, _, _, 4, _, _, _, _, _, _, _], chords: [0, 5, 3, 4] }                 // morning on the mountain
   };
   var MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 10], HARMONIC = [0, 2, 3, 5, 7, 8, 11],
     LYDIAN = [0, 2, 4, 6, 7, 9, 11], LYD_AUG = [0, 2, 4, 6, 8, 9, 11], PHRYGIAN = [0, 1, 3, 5, 7, 8, 10];
 
   /* key = pitch of degree 0 of the melody, in Hz; gain evens out loudness between worlds (measured with renderSong) */
   var STYLES = {
-    west: { gain: 1.4, bpm: 116, swing: 0.17, key: 293.7, scale: MAJOR, lead: 'fiddle', comp: 'boomchick', drums: 'train' },
-    aztec: { gain: 0.65, bpm: 96, swing: 0, key: 440, scale: MINOR, lead: 'flute', comp: 'drone', drums: 'log' },
-    area51: { gain: 0.62, bpm: 84, swing: 0, key: 392, scale: LYD_AUG, lead: 'theremin', comp: 'arp', drums: 'blip' },
-    castle: { gain: 2.6, bpm: 96, swing: 0, key: 293.7, scale: HARMONIC, lead: 'harpsichord', comp: 'organ', drums: 'none' },
-    atlantis: { gain: 0.85, bpm: 88, swing: 0.08, key: 349.2, scale: LYDIAN, lead: 'marimba', comp: 'arp', drums: 'bubbles' },
-    underworld: { gain: 0.8, bpm: 70, swing: 0, key: 220, scale: PHRYGIAN, lead: 'bell', comp: 'choir', drums: 'toms' },
-    olympus: { gain: 1.6, bpm: 100, swing: 0, key: 392, scale: MAJOR, lead: 'brass', comp: 'harp', drums: 'timpani' }
+    west: { gain: 1.2, bpm: 90, swing: 0.17, key: 220, scale: MAJOR, lead: 'fiddle', comp: 'boomchick', drums: 'train' },
+    aztec: { gain: 0.65, bpm: 78, swing: 0, key: 330, scale: MINOR, lead: 'flute', comp: 'drone', drums: 'log' },
+    area51: { gain: 0.62, bpm: 70, swing: 0, key: 261.6, scale: LYD_AUG, lead: 'theremin', comp: 'arp', drums: 'blip' },
+    castle: { gain: 2.6, bpm: 78, swing: 0, key: 220, scale: HARMONIC, lead: 'harpsichord', comp: 'organ', drums: 'none' },
+    atlantis: { gain: 0.85, bpm: 76, swing: 0.08, key: 261.6, scale: LYDIAN, lead: 'marimba', comp: 'arp', drums: 'bubbles' },
+    underworld: { gain: 0.8, bpm: 60, swing: 0, key: 196, scale: PHRYGIAN, lead: 'bell', comp: 'choir', drums: 'toms' },
+    olympus: { gain: 2, bpm: 82, swing: 0, key: 261.6, scale: MAJOR, lead: 'brass', comp: 'harp', drums: 'timpani' }
   };
   var LEADS = {
-    fiddle: { wave: 'sawtooth', vol: 0.2, a: 0.03, cut: 2600, vib: [5.5, 0.012], bend: 0.96, send: true },
-    flute: { parts: [[1, 1], [2, 0.12], [3, 0.05]], vol: 0.34, a: 0.06, cut: 5000, vib: [5, 0.008], breath: true, send: true },
-    theremin: { wave: 'sine', vol: 0.3, a: 0.09, cut: 5000, vib: [6.5, 0.03], bend: 0.92, send: true },
-    harpsichord: { parts: [[1, 1, 'sawtooth'], [2, 0.35, 'sawtooth']], vol: 0.1, cut: 3800, pluck: 0.6, send: true },
-    marimba: { parts: [[1, 1], [4, 0.1]], vol: 0.38, pluck: 0.5, cut: 6000, send: true },
-    bell: { parts: [[1, 1], [2.76, 0.28], [5.4, 0.08]], vol: 0.26, pluck: 1.6, cut: 6000, send: true },
-    brass: { wave: 'sawtooth', vol: 0.17, a: 0.05, cut: 1700, vib: [5, 0.006], bend: 0.98, send: true }
+    fiddle: { parts: [[1, 1, 'triangle'], [2, 0.22, 'sine'], [3, 0.08, 'sine']], vol: 0.26, a: 0.07, cut: 1700, vib: [4.6, 0.006], bend: 0.985, send: true },
+    flute: { parts: [[1, 1], [2, 0.12], [3, 0.05]], vol: 0.3, a: 0.09, cut: 1800, vib: [4.4, 0.006], breath: true, send: true },
+    theremin: { wave: 'sine', vol: 0.26, a: 0.14, cut: 1600, vib: [5, 0.014], bend: 0.95, send: true },
+    harpsichord: { parts: [[1, 1, 'sawtooth'], [2, 0.35, 'sawtooth']], vol: 0.1, cut: 1700, pluck: 1.1, send: true },
+    marimba: { parts: [[1, 1], [4, 0.1]], vol: 0.34, pluck: 0.9, cut: 2400, send: true },
+    bell: { parts: [[1, 1], [2, 0.2], [2.76, 0.1]], vol: 0.26, pluck: 2.2, cut: 2200, send: true },
+    brass: { wave: 'sawtooth', vol: 0.17, a: 0.12, cut: 750, vib: [4.4, 0.004], bend: 0.99, send: true }
   };
+
+  /* ---- what drink does to the band ----
+     The drink in you this hand changes how they play, by its strength: [key up or down in semitones, speed, extra swing, lead instrument, sing-along].
+     How drunk you are changes how well they play, sober to hammered: [speed, pitch drift in semitones, late by up to s, wrong notes 0-1]. */
+  var TIPPLE = [[0, 1, 0, null, 0], [2, 1.14, 0.07, null, 1], [-3, 0.88, 0.12, null, 0], [-5, 0.74, 0.16, null, 1], [5, 1, 0, 'theremin', 1]];
+  var BAND = [[1, 0, 0, 0], [1.05, 0.12, 0.008, 0], [0.94, 0.35, 0.025, 0.06], [0.84, 0.7, 0.05, 0.14], [0.7, 1.2, 0.08, 0.25]];
+  var tipple = 0, sipAt = -99, SWOON = 3.5;
+  /* tier 0 = nothing (or water) in you this hand. Each new drink makes the whole tune sag and climb back, like a record under a thumb. */
+  Au.setDrink = function (tier) { tier = TIPPLE[tier] ? tier : 0; if (tier !== tipple && tier && ctx) sipAt = ctx.currentTime; tipple = tier; };
+  function pitchAt(t) {
+    var age = (t - sipAt) / SWOON;
+    return Math.pow(2, (TIPPLE[tipple][0] + Math.sin(t * 1.7) * BAND[earLevel][1] - (age > 0 && age < 1 ? 7 * Math.sin(age * Math.PI) : 0)) / 12);
+  }
 
   var songGain = 1;
   function deg2f(d, base, sc) { var o = Math.floor(d / 7); return base * Math.pow(2, (sc[d - o * 7] + 12 * o) / 12); }
 
   /* One synth note on the music bus. o: wave|parts, vol, a(ttack), pluck (fixed decay), cut, vib [rate, depth], bend, bendT, send */
   function voice(f, t, dur, o, vol) {
+    f *= pitchAt(t);
     var len = o.pluck || dur, a = o.a || 0.008, v = (vol === undefined ? o.vol : vol) * songGain;
     var g = ctx.createGain(), lp = ctx.createBiquadFilter();
     lp.type = 'lowpass'; lp.frequency.value = o.cut || 4000;
@@ -254,7 +278,7 @@
   var COMP = {
     boomchick: function (st, c, pos, t, beat) { // country: bass on 1 and 3, a banjo "chick" on 2 and 4
       if (pos === 0 || pos === 4) voice(deg2f(c + (pos ? 4 : 0), st.key / 4, st.scale), t, 0, BASS);
-      if (pos === 2 || pos === 6) triad(c, st.key / 2, st.scale).forEach(function (f) { voice(f, t, 0, { wave: 'sawtooth', vol: 0.05, pluck: 0.13, cut: 2400 }); });
+      if (pos === 2 || pos === 6) triad(c, st.key / 2, st.scale).forEach(function (f) { voice(f, t, 0, { wave: 'sawtooth', vol: 0.035, pluck: 0.22, cut: 1300 }); });
     },
     drone: function (st, c, pos, t, beat) { // a held root and fifth, like a clay-pipe drone
       if (pos !== 0) return;
@@ -282,17 +306,17 @@
   var DRUMS = {
     none: function () {},
     train: function (st, c, pos, t) { // kick, brush snare on the backbeat, hi-hat on the off-beats
-      if (pos % 4 === 0) voice(45, t, 0, { wave: 'sine', vol: 0.5, pluck: 0.18, bend: 2.4, bendT: 0.08 });
-      if (pos === 2 || pos === 6) noise(t, 0.12, 2200, 0.7, 0.22, 'bandpass', MG());
-      if (pos % 2) noise(t, 0.03, 8000, 1, 0.06, 'highpass', MG());
+      if (pos % 4 === 0) voice(45, t, 0, { wave: 'sine', vol: 0.28, pluck: 0.18, bend: 2, bendT: 0.08 });
+      if (pos === 2 || pos === 6) noise(t, 0.16, 1700, 0.7, 0.09, 'bandpass', MG());
+      if (pos % 2) noise(t, 0.03, 7000, 1, 0.02, 'highpass', MG());
     },
     log: function (st, c, pos, t) { // hollow log drums and a seed shaker
       if (pos === 0 || pos === 3 || pos === 6) voice(pos ? 147 : 196, t, 0, { wave: 'triangle', vol: 0.3, pluck: 0.18, bend: 1.3 });
       if (pos === 4) voice(98, t, 0, { wave: 'sine', vol: 0.4, pluck: 0.25, bend: 1.5 });
       noise(t, 0.04, 6000, 1, pos % 2 ? 0.03 : 0.05, 'highpass', MG());
     },
-    blip: function (st, c, pos, t) { // radar pings
-      if (pos % 4 === 2) voice(1760, t, 0, { wave: 'sine', vol: 0.05, pluck: 0.12, send: true });
+    blip: function (st, c, pos, t, beat, bar) { // radar pings
+      if (bar % 2 && pos === 2) voice(880, t, 0, { wave: 'sine', vol: 0.04, pluck: 0.12, send: true });
     },
     bubbles: function (st, c, pos, t) {
       if (Math.random() < 0.25) voice(500 + Math.random() * 600, t, 0, { wave: 'sine', vol: 0.05, pluck: 0.1, bend: 0.6, bendT: 0.09 });
@@ -303,27 +327,31 @@
       if (pos === 0 && bar % 2 === 0) noise(t, 1.0, 200, 0.5, 0.15, 'lowpass', MG());
     },
     timpani: function (st, c, pos, t, beat, bar) { // timpani on each new chord, a cymbal swell in the last bar
-      if (pos === 0) voice(deg2f(c, st.key / 8, st.scale), t, 0, { wave: 'triangle', vol: 0.45, pluck: 0.9, bend: 1.1 });
+      if (pos === 0) voice(deg2f(c, st.key / 4, st.scale), t, 0, { wave: 'triangle', vol: 0.3, pluck: 0.9, bend: 1.1 });
       if (bar === SONG.chords.length - 1 && pos === 4) noise(t, 1.2, 6000, 0.5, 0.06, 'highpass', MG());
     }
   };
 
   function scheduleUntil(until) {
-    var st = STYLES[musicKey], beat = 60 / st.bpm / 2, n = SONG.mel.length, lead = LEADS[st.lead];
+    var st = STYLES[musicKey], sip = TIPPLE[tipple], band = BAND[earLevel], beat = 60 / st.bpm / 2 / (sip[1] * band[0]), swing = Math.min(0.3, st.swing + sip[2]), n = SONG.mel.length, half = n / 2, own = OWN[musicKey],
+      lead = LEADS[sip[3] ? (st.lead === sip[3] ? 'bell' : sip[3]) : st.lead];
+    if (sip[3]) lead = Object.assign({}, lead, { vol: lead.vol * 0.7 / st.gain });          // a guest player, at the same loudness in every world
     songGain = st.gain;
     while (nextTime < until) {
-      var s = step % n, pos = s % 8, bar = s >> 3, t = nextTime, c = SONG.chords[bar];
+      var at = step % (n * 2), theme = at < n, s = theme ? at : at % half, pos = s % 8, bar = s >> 3, t = nextTime, tune = theme ? SONG : own, c = tune.chords[bar];
       COMP[st.comp](st, c, pos, t, beat, bar);
       DRUMS[st.drums](st, c, pos, t, beat, bar);
-      var d = SONG.mel[s];
+      var d = at < n + half ? tune.mel[s] : null;                 // the last 4 bars belong to the band
       if (d !== null) {
         var len = 1;
-        while (len < 4 && SONG.mel[(s + len) % n] === null) len++;
+        while (len < 6 && s + len < tune.mel.length && tune.mel[s + len] === null) len++;
+        if (Math.random() < band[3]) d += Math.random() < 0.5 ? 1 : -1;
+        t += Math.random() * band[2];
         voice(deg2f(d, st.key, st.scale), t, len * beat * 0.95, lead);
         if (lead.breath) noise(t, 0.08, 3000, 0.6, 0.05, 'bandpass', musicGain);
-        if (Math.floor(step / n) % 2) voice(deg2f(d + 2, st.key, st.scale), t, len * beat * 0.95, lead, lead.vol * 0.45);
+        if (sip[4] || Math.floor(step / n) % 4 > 1) voice(deg2f(d + 2, st.key, st.scale), t, len * beat * 0.95, lead, lead.vol * 0.3);
       }
-      nextTime += beat * (1 + (pos % 2 ? -st.swing : st.swing));
+      nextTime += beat * (1 + (pos % 2 ? -swing : swing));
       step++;
     }
   }
@@ -341,23 +369,23 @@
     if (ctx && ctx.state === 'running') startMusic();
   };
   /* Render `seconds` of a world's tune offline (for checking levels and for the gallery). Resolves to an AudioBuffer. */
-  Au.renderSong = function (key, seconds) {
+  Au.renderSong = function (key, seconds, tier, level) {
     var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OAC || !STYLES[key]) return Promise.reject(new Error('cannot render ' + key));
-    var keep = [ctx, master, sfxGain, musicGain, delay, noiseBuf, musicKey, step, nextTime, enabled, musicOn];
+    var keep = [ctx, master, sfxGain, musicGain, delay, noiseBuf, musicKey, step, nextTime, enabled, musicOn, tipple, sipAt, earLevel];
     var off = ctx = new OAC(2, Math.ceil(44100 * seconds), 44100);
-    enabled = true; musicOn = true;
+    enabled = true; musicOn = true; tipple = tier || 0; sipAt = -99; earLevel = level || 0;
     try { graph(); musicKey = key; step = 0; nextTime = 0.05; scheduleUntil(seconds); }
     finally {
       ctx = keep[0]; master = keep[1]; sfxGain = keep[2]; musicGain = keep[3]; delay = keep[4]; noiseBuf = keep[5];
-      musicKey = keep[6]; step = keep[7]; nextTime = keep[8]; enabled = keep[9]; musicOn = keep[10];
+      musicKey = keep[6]; step = keep[7]; nextTime = keep[8]; enabled = keep[9]; musicOn = keep[10]; tipple = keep[11]; sipAt = keep[12]; earLevel = keep[13];
     }
     return off.startRendering();
   };
 
   /* ---------------- background noise: every bar has its own ----------------
      A mix is 'bed bed | event event ...'. Beds run all the time; events come at random, about every `gap` seconds. */
-  var ambGain = null, ambOn = true, ambMix = '', ambTimer = null, ambBed = null, ambNext = {}, ambLoop = null, AMB_LEVEL = 0.5;
+  var ambGain = null, ambOn = true, ambMix = '', ambFolk = null, ambTimer = null, ambBed = null, ambNext = {}, ambLoop = null, AMB_LEVEL = 0.85;
   /* Bed layers: filtered noise [filter, frequency, Q, volume, swell speed, swell depth 0-1] or a hum ['hum', frequency, wave, volume]. */
   var BEDS = {
     crowd: [['bandpass', 380, 1.4, 0.2, 0.31, 0.45], ['bandpass', 760, 2.2, 0.11, 0.47, 0.7], ['bandpass', 1450, 2.5, 0.035, 0.83, 0.8]],
@@ -454,6 +482,49 @@
     shovel: [8, function (t) { hush(t, 0.45, 2200, 0.8, 0.12); tick(t + 0.75, 0.16, 300, 1, 0.24, 'lowpass'); }],
     oar: [5, function (t) { hush(t, 1.2, 620, 0.8, 0.22); swell([180, 145], t + 0.2, 0.4, 'sawtooth', 0.02, 500); }]
   };
+  /* The customers. Nobody says real words: each voice is a throat (sawtooth) through a mouth that moves between vowels.
+     One row per world: [voices in Hz, seconds per syllable, highest pitch let through, warble 0-1]. The first two sit closest. */
+  var FOLK = [
+    [[92, 178, 104, 118, 210, 86, 135], 0.17, 1900, 0],                 // ranch hands
+    [[125, 205, 110, 145, 230, 132, 100], 0.14, 2100, 0],               // a market crowd
+    [[112, 390, 128, 330, 98, 450, 190], 0.11, 2300, 0.8],              // agents, and visitors who are not from here
+    [[74, 165, 88, 98, 215, 80, 110], 0.21, 1500, 0.1],                 // old blood, slow talk
+    [[140, 235, 118, 170, 260, 128, 200], 0.18, 950, 0.5],              // heard through water
+    [[70, 128, 82, 94, 150, 64, 105], 0.3, 850, 0.25],                  // the dead are in no hurry
+    [[96, 225, 112, 138, 265, 104, 180], 0.19, 2700, 0.05]              // gods, clear as bells
+  ];
+  var VOWELS = [[730, 1090], [530, 1840], [320, 2200], [570, 840], [340, 870], [640, 1190]];
+  /* One person says one sentence. Returns how long it takes. */
+  function talk(folk, who, t) {
+    var syl = folk[1] * r(0.85, 1.2), n = 3 + Math.floor(r(0, 9)), len = n * syl, vol = who < 2 ? 0.17 : 0.085, f0 = folk[0][who] * r(0.94, 1.08), ask = Math.random() < 0.3, i, k, at, v;
+    var o = ctx.createOscillator(), throat = ctx.createGain(), lp = ctx.createBiquadFilter(), mouth = [0, 1].map(function (m) {
+      var f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'bandpass'; f.Q.value = m ? 7 : 4; g.gain.value = m ? 0.6 : 1.5;
+      o.connect(f); f.connect(g); g.connect(throat); return f;
+    });
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); throat.gain.setValueAtTime(0, t);
+    lp.type = 'lowpass'; lp.frequency.value = folk[2] * (who < 2 ? 1 : 0.65);
+    throat.connect(lp);
+    if (ctx.createStereoPanner) { var pan = ctx.createStereoPanner(); pan.pan.value = [-0.5, 0.55, -0.85, 0.85, 0.2, -0.25, 0.65][who]; lp.connect(pan); pan.connect(ambGain); } else lp.connect(ambGain);
+    for (i = 0; i < n; i++) {
+      at = t + i * syl; k = i / n; v = VOWELS[Math.floor(r(0, VOWELS.length))];
+      mouth[0].frequency.setTargetAtTime(v[0], at, 0.03); mouth[1].frequency.setTargetAtTime(v[1], at, 0.03);
+      o.frequency.setTargetAtTime(f0 * (1.1 - 0.22 * k + r(-0.07, 0.09) + (ask && i === n - 1 ? 0.35 : 0)), at, 0.04);
+      throat.gain.setTargetAtTime(vol * r(0.55, 1), at + 0.015, 0.02); throat.gain.setTargetAtTime(Math.random() < 0.2 ? 0 : vol * 0.12, at + syl * 0.68, 0.025);
+    }
+    throat.gain.setTargetAtTime(0, t + len, 0.03);
+    if (folk[3]) { var w = ctx.createOscillator(), d = ctx.createGain(); w.frequency.value = 9; d.gain.value = f0 * 0.12 * folk[3]; w.connect(d); d.connect(o.frequency); w.start(t); w.stop(t + len + 0.2); }
+    o.start(t); o.stop(t + len + 0.2);
+    return len;
+  }
+  function glug(t, f) { swell([f, f * 1.5, f * 0.8], t, 0.13, 'sine', 0.16); }
+  EVENTS.gulp = [6, function (t) { var f = r(170, 240); times(3 + Math.floor(r(0, 3)), function (i) { glug(t + i * 0.24, f * (1 - i * 0.04)); }); hush(t + 1.4, 0.5, 1100, 1.2, 0.07); }];      // a long drink, then "aah"
+  EVENTS.pour = [10, function (t) { hush(t, 1.5, 1500, 1, 0.06); times(12, function (i) { ping(420 + i * 45 + r(-30, 30), t + i * 0.11, 0.08, 'sine', 0.035, 620 + i * 60); }); }];         // the glass fills, the pitch climbs
+  EVENTS.mug = [7, function (t) { tick(t, 0.09, 240, 1, 0.4, 'lowpass'); tick(t, 0.03, 1700, 2, 0.1); }];                                                                                    // down on the bar
+  EVENTS.cheers = [19, function (t, folk) {                                                                                                                                                 // the whole table: "heeey!" and glasses
+    folk[0].slice(0, 5).forEach(function (f, i) { swell([f * 1.2, f * 1.7, f * 1.5, f * 1.1], t + i * 0.03, 0.9, 'sawtooth', 0.04, Math.min(1100, folk[2])); });
+    times(4, function (i) { var g = r(1900, 2900); ping(g, t + 0.55 + i * 0.07, 0.3, 'sine', 0.05); ping(g * 1.34, t + 0.56 + i * 0.07, 0.2, 'sine', 0.03); });
+  }];
+  var AT_THE_BAR = 'gulp pour mug cheers clink laugh';
   /* One line per bar, in the order of data.js. */
   var AMBIENCE = [
     ['crowd|clink piano horse creak laugh', 'water crowd|boat frog piano clink', 'blizzard fire|crackle wolf creak clink', 'crowd rain|sax siren clink laugh', 'crowd|parrot drums clink chips', 'hush|roulette chips clink piano', 'crowd|slots roulette chips laugh'],
@@ -466,6 +537,8 @@
   ];
   function ambienceFor(world, bar) { return (AMBIENCE[world - 1] || AMBIENCE[0])[bar - 1] || AMBIENCE[world - 1][0]; }
 
+  function folkFor(world) { return FOLK[world - 1] || FOLK[0]; }
+
   function ambSetup() {
     ambGain = ctx.createGain(); ambGain.gain.value = ambOn ? AMB_LEVEL : 0; ambGain.connect(master);
     ambLoop = ctx.createBuffer(1, ctx.sampleRate * 5, ctx.sampleRate);          // long enough that nobody hears it repeat
@@ -474,7 +547,7 @@
   }
   function startBed(mix, t) {
     var out = ctx.createGain(), nodes = [];
-    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + 1.8); out.connect(ambGain);
+    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(0.5, t + 1.8); out.connect(ambGain);
     function run(n, at) { n.start(t, at || 0); nodes.push(n); }
     mix.split('|')[0].split(' ').forEach(function (name) {
       BEDS[name].forEach(function (l) {
@@ -491,11 +564,18 @@
     });
     return { mix: mix, out: out, nodes: nodes };
   }
-  function ambEvents(mix, from, until) {
-    mix.split('|')[1].split(' ').forEach(function (name) {
-      var ev = EVENTS[name];
-      if (ambNext[name] === undefined) ambNext[name] = from + r(0.2, 1) * ev[0];
-      while (ambNext[name] < until) { ev[1](Math.max(ambNext[name], from)); ambNext[name] += ev[0] * r(0.6, 1.5); }
+  /* The people come first; the sounds of the place itself are now and then. */
+  function ambEvents(mix, folk, from, until) {
+    var bar = AT_THE_BAR.split(' ');
+    bar.concat(mix.split('|')[1].split(' ').filter(function (n) { return bar.indexOf(n) < 0; })).forEach(function (name, i) {
+      var ev = EVENTS[name], gap = ev[0] * (i < bar.length ? 1 : 1.7);
+      if (ambNext[name] === undefined) ambNext[name] = from + r(0.2, 1) * gap;
+      while (ambNext[name] < until) { ev[1](Math.max(ambNext[name], from), folk); ambNext[name] += gap * r(0.6, 1.5); }
+    });
+    folk[0].forEach(function (f, who) {
+      var k = 'talk' + who;
+      if (ambNext[k] === undefined) ambNext[k] = from + r(0, 2.5);
+      while (ambNext[k] < until) { var at = Math.max(ambNext[k], from); ambNext[k] = at + talk(folk, who, at) + (Math.random() < 0.25 ? r(2, 5) : r(0.3, 1.4)); }
     });
   }
   function ambRun() {
@@ -509,11 +589,11 @@
     }
     if (want && !document.hidden) {
       for (var k in ambNext) if (ambNext[k] < t - 1) delete ambNext[k];         // back from a hidden tab: no pile-up of missed sounds
-      ambEvents(want, t + 0.05, t + 0.6);
+      ambEvents(want, ambFolk, t + 0.05, t + 0.6);
     }
   }
   Au.ambience = function (world, bar) {
-    ambMix = ambienceFor(world, bar);
+    ambMix = ambienceFor(world, bar); ambFolk = folkFor(world);
     if (!ambTimer) ambTimer = setInterval(ambRun, 300);
   };
   Au.setAmbience = function (on) {
@@ -526,7 +606,7 @@
     var keep = [ctx, master, sfxGain, musicGain, delay, noiseBuf, enabled, ambGain, ambLoop, ambNext, ambOn];
     var off = ctx = new OAC(1, Math.ceil(22050 * seconds), 22050);
     enabled = ambOn = true; ambNext = {};
-    try { graph(); ambSetup(); startBed(mix, 0); ambEvents(mix, 0.05, seconds); }
+    try { graph(); ambSetup(); startBed(mix, 0); ambEvents(mix, folkFor(world), 0.05, seconds); }
     finally { ctx = keep[0]; master = keep[1]; sfxGain = keep[2]; musicGain = keep[3]; delay = keep[4]; noiseBuf = keep[5]; enabled = keep[6]; ambGain = keep[7]; ambLoop = keep[8]; ambNext = keep[9]; ambOn = keep[10]; }
     return off.startRendering();
   };

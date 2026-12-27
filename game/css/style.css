@@ -144,24 +144,6 @@ b { font-weight: 700; }
 
 #drink-menu { position: absolute; left: 50%; bottom: 6.6em; transform: translateX(-50%); display: none; gap: 0.6em; align-items: stretch; pointer-events: auto; max-width: 96vw; }
 #drink-menu.show { display: flex; }
-.drink {
-  width: 10.6em; padding: 0.6em 0.6em 0.55em; border-radius: 0.7em; background: var(--panel); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
-  display: flex; flex-direction: column; align-items: center; text-align: center; cursor: var(--cur-hand, pointer); transition: transform 0.12s, border-color 0.12s, background 0.12s;
-  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-}
-.drink:hover { transform: translateY(-0.4em); border-color: var(--accent); background: rgba(30, 18, 10, 0.92); }
-.drink.no { opacity: 0.45; cursor: var(--cur, default); }
-.drink.no:hover { transform: none; }
-.drink img { height: 3.6em; margin-bottom: 0.1em; filter: drop-shadow(0 3px 5px #000); }
-.drink .nm { font-weight: 700; font-size: 0.86em; line-height: 1.15; min-height: 2.3em; display: flex; align-items: center; }
-.drink .mult { font-family: var(--display); font-size: 1.7em; color: #ff9a6a; line-height: 1.1; }
-.drink .fx { font-size: 0.72em; color: var(--dim); line-height: 1.25; min-height: 3.7em; }
-.drink .row { display: flex; justify-content: space-between; width: 100%; font-size: 0.8em; margin-top: 0.25em; align-items: center; }
-.drink .price { font-family: var(--display); color: #b9f0a0; font-size: 1.15em; }
-.drink .risk { color: #fff; background: #c1272d; border-radius: 0.3em; padding: 0 0.4em; font-size: 0.9em; }
-.drink .dr { color: #ffd76a; }
-.drink.legend { border-color: #ffd76a; box-shadow: 0 0 1.2em rgba(255, 215, 106, 0.25); }
-.drink .tag { font-family: var(--display); font-size: 0.6em; letter-spacing: 0.14em; color: #ffd76a; }
 
 #banner { position: absolute; left: 50%; top: 26.5%; transform: translate(-50%, -50%) scale(0.6); opacity: 0; text-align: center; transition: transform 0.35s cubic-bezier(.2,1.6,.4,1), opacity 0.25s; white-space: nowrap; }
 #banner.show { transform: translate(-50%, -50%) scale(1); opacity: 1; }
@@ -349,7 +331,6 @@ b { font-weight: 700; }
   .boons.hangs { grid-template-columns: repeat(2, 1fr); }
   .cols { grid-template-columns: 1fr; }
   #dealer-panel, #pressure-panel { width: 44vw; font-size: 0.85em; }
-  .drink { width: 8.2em; }
 }
 
 /* =====================================================================
@@ -378,19 +359,17 @@ b { font-weight: 700; }
 .iconbtn { border-radius: 0.4em; border: 1px solid var(--hair); background: linear-gradient(#3a1214, #140607); color: #f1dcae; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); }
 #topbar { background: linear-gradient(180deg, rgba(22, 8, 8, 0.97), rgba(10, 4, 4, 0.9)); border-bottom: 1px solid var(--hair); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.9), 0 12px 30px rgba(0, 0, 0, 0.6); }
 /* every panel: lacquered black-cherry with a double gold hairline */
-#dealer-panel, #pressure-panel, #tally, #score-box, .drink, .sheet, .nextbar, .item, .boon {
+#dealer-panel, #pressure-panel, #tally, #score-box, .sheet, .nextbar, .item, .boon {
   border: 1px solid var(--hair); border-radius: 0.55em;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 0 4px rgba(232, 186, 98, 0.07), inset 0 1px 0 rgba(255, 220, 160, 0.1), 0 14px 34px rgba(0, 0, 0, 0.6);
 }
-.sheet, #dealer-panel, #pressure-panel, #tally, #score-box, .drink { background: var(--lacquer); }
+.sheet, #dealer-panel, #pressure-panel, #tally, #score-box { background: var(--lacquer); }
 .item, .boon, .nextbar { background: linear-gradient(180deg, rgba(60, 22, 20, 0.55), rgba(12, 5, 5, 0.7)); }
 .boon:hover { background: linear-gradient(180deg, rgba(90, 34, 28, 0.7), rgba(20, 8, 6, 0.85)); border-color: #f0c463; }
 .sheet h1 { font-family: var(--title); letter-spacing: 0.06em; background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #2a1604) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
 .sheet h2, .panel-kicker, #tally .hd { color: color-mix(in srgb, var(--accent) 55%, #f0c463); }
 .panel-title { font-family: var(--title); font-size: 1.2em; letter-spacing: 0.02em; }
 .boss-tag { background: linear-gradient(#d83a3a, #7a0e10); border: 1px solid #ffb0a0; }
-.drink { border-radius: 0.7em; }
-.drink:hover { transform: translateY(-0.5em); }
 #goal-bar, #drunk-bar { border: 1px solid var(--hair); height: 0.8em; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7); background: rgba(0, 0, 0, 0.65); }
 #goal-fill { background: linear-gradient(90deg, #8f5a17, #e6b454 60%, #fff4cc); box-shadow: 0 0 12px rgba(255, 190, 90, 0.6); }
 #cash { color: #c8f0a0; text-shadow: 0 0 12px rgba(140, 230, 110, 0.35), 0 2px 0 #000; }
@@ -556,9 +535,6 @@ b { font-weight: 700; }
   .voxel #banner { font-size: 0.85em; }
   .voxel .side { top: auto; bottom: 9.8em; transform: none; flex-direction: row; align-items: center; font-size: 0.72em; }
   .voxel #trinkets { bottom: 11.5em; }
-  .voxel #drink-menu { bottom: 11em; width: 94vw; gap: 0.35em; }
-  .voxel .drink { flex: 1 1 0; width: auto; min-width: 0; padding: 0.4em 0.3em; }
-  .voxel .drink .row { flex-direction: column; }
 }
 @media (max-height: 519px) {
   .voxel .panel-kicker, .voxel .panel-text { display: none; }
@@ -640,18 +616,10 @@ body:not(.voxel) #prize.stand::after { content: ""; position: absolute; left: 50
 
 /* ---------- wide screens: the drinks menu is a list on the left, beside the trinket circles, so the table stays clear ---------- */
 @media (orientation: landscape) {
-  #drink-menu, .voxel #drink-menu { left: 4.6em; top: 14.6em; bottom: auto; transform: none; width: 15.5em; flex-direction: column; gap: 0.35em; }
-  .drink, .voxel .drink { display: grid; grid-template-columns: 2.7em 1fr auto; column-gap: 0.6em; align-items: center; width: 100%; flex: none; padding: 0.35em 0.7em; text-align: left; }
-  .drink:hover { transform: translateX(0.35em); } .drink.no:hover { transform: none; }
-  .drink > img { grid-column: 1; grid-row: 1 / 4; height: 2.9em; margin: 0 auto; }
-  .drink > .tag { grid-column: 2 / 4; grid-row: 1; line-height: 1.2; }
-  .drink > .nm { grid-column: 2; grid-row: 2; min-height: 0; } .drink > .mult { grid-column: 3; grid-row: 2; font-size: 1.25em; }
-  .drink > .fx { grid-column: 2 / 4; grid-row: 3; min-height: 0; line-height: 1.15; }
-  .drink > .row, .voxel .drink > .row { grid-column: 1 / 4; grid-row: 4; flex-direction: row; margin-top: 0.1em; }
+  #drink-menu, .voxel #drink-menu { left: 4.6em; top: 14.6em; bottom: auto; transform: none; }
 }
 @media (orientation: landscape) and (max-height: 599px) {
-  #drink-menu, .voxel #drink-menu { top: 8.2em; width: 13.5em; gap: 0.2em; font-size: 0.82em; }
-  .drink > .fx { display: none; } .drink:hover > .fx { display: block; } .drink > .tag { display: none; } .drink > img { height: 2.2em; }
+  #drink-menu, .voxel #drink-menu { top: 8.2em; font-size: 0.82em; }
 }
 /* upright phones: both tabs side by side, under Dicky, so they never cover a card */
 @media (orientation: portrait) and (max-width: 999px) { #guide:not(:has(.open)) { flex-direction: row; justify-content: flex-end; width: auto; top: 59.5%; } #guide:not(:has(.open)) .g-tab { min-height: 2.4em; } #guide:has(.g-bet.open) { top: 40%; } }
@@ -736,22 +704,29 @@ body:not(.voxel) #prize.stand::after { content: ""; position: absolute; left: 50
 .ladies { display: grid; grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); gap: 0.8em; margin-top: 0.8em; }
 .lady { display: flex; gap: 0.8em; background: #3d2530; padding: 0.7em; } .lady img { height: 9.5em; box-shadow: 0 0 0 3px #7d5230; } .lady.got img { box-shadow: 0 0 0 3px #f2bd4a; } .lady b { color: #ffd76a; } .lady .lv { display: block; color: #9fd8ff; }
 
-/* ---------- the drinks menu: a card on the table that opens into the list ---------- */
-.menucard { pointer-events: auto; cursor: var(--cur-hand, pointer); border: 0; font: inherit; color: #3a1c10; background: #f3e2b8; padding: 0.7em 0.9em 0.6em; display: flex; flex-direction: column; align-items: center; gap: 0.1em; box-shadow: inset 0 0 0 3px #f3e2b8, inset 0 0 0 5px #a3271f, 0 0 0 3px #120a0e, 0 7px 0 3px rgba(0, 0, 0, 0.45); }
-.menucard img { height: 2.8em; } .menucard b { font-size: 1.15em; } .menucard small { color: #a3271f; } .menucard:hover { background: #fff0cc; }
-#drink-menu.show, .voxel #drink-menu.show { flex-direction: row; align-items: flex-start; width: auto; gap: 0.8em; }
-.menulist { background: #f3e2b8; padding: 0.7em; width: 23em; max-width: 72vw; max-height: 64vh; overflow: auto; box-shadow: inset 0 0 0 3px #f3e2b8, inset 0 0 0 5px #a3271f, 0 0 0 3px #120a0e, 0 7px 0 3px rgba(0, 0, 0, 0.45); }
-.menulist .drink, .voxel .menulist .drink { display: grid; grid-template-columns: 2.7em 1fr auto; column-gap: 0.6em; align-items: center; width: 100%; padding: 0.5em; background: none; border: 0; border-bottom: 2px dashed #c9a468; box-shadow: none; color: #3a1c10; text-align: left; }
-.menulist .drink:last-child { border-bottom: 0; } .menulist .drink:hover, .menulist .drink.no:hover { transform: none; background: #ffe9b0; } .menulist .drink.no:hover { background: none; }
-.menulist .drink > img { grid-column: 1; grid-row: 1 / 4; height: 2.7em; margin: 0 auto; filter: none; } .menulist .drink > .tag { grid-column: 2 / 4; grid-row: 1; color: #a3271f; font-size: 0.8em; }
-.menulist .drink > .nm { grid-column: 2; grid-row: 2; min-height: 0; font-size: 1.05em; } .menulist .drink > .mult { grid-column: 3; grid-row: 2; font-size: 1.3em; color: #b3261c; }
-.menulist .drink > .fx { display: block; grid-column: 2 / 4; grid-row: 3; min-height: 0; color: #6a4426; font-size: 0.9em; }
-.menulist .drink > .row, .voxel .menulist .drink > .row { grid-column: 2 / 4; grid-row: 4; flex-direction: row; font-size: 0.95em; margin: 0; } .menulist .price { color: #1f6a2a; } .menulist .dr { color: #8a5a10; }
+/* ---------- the drinks menu: a leather cover that stays put, and a paper page that opens beside it ---------- */
+#drink-menu.show.open { z-index: 8; }
+.voxel #ui :is(.menucard, .menulist), .voxel #ui :is(.menucard, .menulist) *, .menucard, .menulist, .menulist * { font-family: Georgia, "Times New Roman", serif; }
+.menucard { width: 6.6em; box-sizing: border-box; pointer-events: auto; cursor: var(--cur-hand, pointer); border: 0; font-size: 1em; color: #f0c46a; background: linear-gradient(90deg, #35090f 0 9%, #6a1822 9% 11%, #571019 11%); padding: 1.1em 0.6em 0.9em 1.1em; display: flex; flex-direction: column; align-items: center; gap: 0.1em;
+  outline: 2px solid #d9a94a; outline-offset: -0.5em; box-shadow: 0 0 0 3px #1c0508, 0 7px 0 3px rgba(0, 0, 0, 0.45); }
+.menucard img { height: 2.6em; max-width: 4em; object-fit: contain; } .menucard b { font-size: 1.4em; letter-spacing: 0.03em; } .menucard small { font-size: 0.85em; color: #e9d3a0; } .menucard:hover { filter: brightness(1.18); } .menucard:focus-visible { outline: 3px solid #fff; }
+.menulist { position: absolute; left: calc(100% + 0.9em); top: 0; width: 25em; max-width: calc(100vw - 9em); max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); overflow: auto; box-sizing: border-box; padding: 1.3em 1.4em 1em; color: #2c1a10; background: #fbf3dd;
+  outline: 1px solid #a88544; outline-offset: -0.55em; box-shadow: inset 0 0 0 0.35em #fbf3dd, inset 0 0 3em rgba(150, 104, 40, 0.28), 0 0 0 4px #571019, 0 10px 0 4px rgba(0, 0, 0, 0.4); }
+.menulist header { text-align: center; } .menulist header small { display: block; font-size: 0.9em; color: #7a5a2c; } .menulist h2, .voxel .menulist h2 { margin: 0; font-size: 2em; line-height: 1.15; font-weight: 700; color: #571019; text-shadow: none; }
+.menulist h3 { display: flex; align-items: center; gap: 0.7em; margin: 0.55em 0 0.15em; font-size: 0.95em; font-weight: 700; color: #571019; break-after: avoid; } .menulist h3::before, .menulist h3::after { content: ""; flex: 1; border-top: 1px solid #b99a5c; }
+.dish { display: grid; grid-template-columns: 2.1em 1fr; column-gap: 0.6em; width: 100%; padding: 0.28em 0.3em; border: 0; background: none; color: inherit; font-size: 1em; line-height: 1.25; text-align: left; cursor: var(--cur-hand, pointer); break-inside: avoid; }
+.dish img { grid-row: 1 / 4; height: 2.1em; max-width: 2.1em; object-fit: contain; align-self: center; justify-self: center; } .dish > span { grid-column: 2; }
+.dish .line { display: flex; align-items: baseline; } .dish .nm, .voxel #ui .dish .nm { font-size: 1.08em; font-weight: 700; } .dish .line i { flex: 1; min-width: 1em; margin: 0 0.4em; border-bottom: 2px dotted #a88544; } .dish .price { font-size: 1.12em; font-weight: 700; }
+.dish .fx, .voxel #ui .dish .fx { font-size: 0.86em; font-style: italic; color: #5d4127; } .dish .nums { font-size: 0.84em; color: #6b4a1c; } .dish .nums b { font-size: 1.15em; color: #9b1f18; } .dish em { font-style: normal; font-weight: 700; color: #b3121a; }
+.dish:hover, .dish:focus-visible { background: rgba(190, 140, 50, 0.24); } .dish.no { opacity: 0.45; cursor: var(--cur, default); }
+.menulist footer { margin-top: 0.6em; text-align: center; font-size: 0.8em; font-style: italic; color: #7a5a2c; }
+@media (orientation: landscape) and (max-height: 599px) { .menulist { width: 46em; padding: 0.9em 1.3em 0.7em; } .dishes { columns: 2; column-gap: 1.6em; } .menulist header { display: flex; justify-content: center; align-items: baseline; gap: 0.8em; } .menulist h2, .voxel .menulist h2 { font-size: 1.4em; } .menulist h3 { margin-top: 0.2em; } .menulist footer { margin-top: 0.2em; } }
 @media (orientation: portrait) { .voxel #drink-menu.show { left: 0.7em; right: auto; bottom: 16em; transform: none; } .voxel #drink-menu.show.open { z-index: 8; } .voxel .side#trinkets { left: auto; right: 0.7em; } }
 
 /* ---------- the bet slider ---------- */
 #betbar { pointer-events: auto; width: 17em; max-width: 60vw; text-align: center; background: #2b1a22; padding: 0.5em 0.8em 0.7em; box-shadow: 0 0 0 3px #120a0e; } #betbar label { display: block; margin-bottom: 0.4em; } #betbar b { color: #ffd76a; }
 #betbar input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 1.1em; margin: 0; background: linear-gradient(90deg, #f2bd4a var(--p, 0%), #120a0e var(--p, 0%)); cursor: var(--cur-hand, pointer); }
+#betbar input:disabled { opacity: 0.5; cursor: not-allowed; }
 #betbar input::-webkit-slider-thumb { -webkit-appearance: none; width: 1.7em; height: 1.7em; background: #c1272d; border: 0.3em dashed #fff; box-shadow: 0 0 0 3px #120a0e; } #betbar input::-moz-range-thumb { width: 1.2em; height: 1.2em; border-radius: 0; background: #c1272d; border: 0.3em dashed #fff; box-shadow: 0 0 0 3px #120a0e; }
 @media (orientation: portrait) and (max-width: 600px) { .voxel #actions { flex-wrap: wrap; } }
 
@@ -764,13 +739,12 @@ body:not(.voxel) #prize.stand::after { content: ""; position: absolute; left: 50
 .spot[data-act="help"] span { bottom: auto; top: -1.7em; } .spot[data-act="achievements"] span { bottom: auto; top: -0.7em; } .spot[data-act="cursors"] span { bottom: -1.9em; }
 @media (min-aspect-ratio: 4/5) { .homebar { right: 24%; } }
 @media (max-width: 600px) { .voxel .stop2 .medal { font-size: 0.95em; } }
-#dicky-says { position: absolute; width: max-content; max-width: min(17em, 80vw); padding: 0.6em 0.9em; background: #fff6e0; color: #2a1406; border-radius: 1em; font-weight: 700; line-height: 1.3; box-shadow: 0 0 0 3px #ff8a2a, 0 5px 0 3px rgba(0, 0, 0, 0.4); opacity: 0; transform: translateY(-90%) scale(0.7); transform-origin: 85% 100%; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 9; }
-#dicky-says.show { opacity: 1; transform: translateY(-100%); }
-#you-say { position: absolute; left: 50%; top: 36%; width: max-content; max-width: min(20em, 84vw); padding: 0.7em 1em; background: #fff6e0; color: #2a1406; border-radius: 1em; font-weight: 700; font-size: 1.15em; line-height: 1.3; text-align: center; box-shadow: 0 0 0 3px #f2c14e, 0 5px 0 3px rgba(0, 0, 0, 0.4); opacity: 0; transform: translate(-50%, 1.5em); transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 9; }
-#you-say.show { opacity: 1; transform: translate(-50%, 0); }
-.voxel #you-say { border-radius: 0; font-family: var(--body); font-weight: 400; }
-#dicky-says::after { content: ""; position: absolute; right: 34px; bottom: -11px; border: 6px solid transparent; border-top-color: #ff8a2a; }
-.voxel #dicky-says { border-radius: 0; font-family: var(--body); font-weight: 400; }
+/* over Dicky's head: what he says (orange), and what you say when you toast him (gold) */
+#dicky-says, #you-say { position: absolute; width: max-content; max-width: min(17em, 80vw); padding: 0.6em 0.9em; background: #fff6e0; color: #2a1406; border-radius: 1em; font-weight: 700; line-height: 1.3; box-shadow: 0 0 0 3px var(--edge), 0 5px 0 3px rgba(0, 0, 0, 0.4); opacity: 0; transform: translateY(-90%) scale(0.7); transform-origin: var(--tail, 50%) 100%; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 9; }
+#dicky-says { --edge: #ff8a2a; } #you-say { --edge: #f2c14e; }
+#dicky-says.show, #you-say.show { opacity: 1; transform: translateY(-100%); }
+#dicky-says::after, #you-say::after { content: ""; position: absolute; left: var(--tail, 50%); margin-left: -8px; border: 8px solid transparent; border-top-color: var(--edge); border-bottom: 0; bottom: -11px; }
+.voxel #dicky-says, .voxel #you-say { border-radius: 0; font-family: var(--body); font-weight: 400; }
 .dicky-quote { color: #ffb066; }
 .intro { background: radial-gradient(circle at 50% 42%, #2a1210, #070304 70%); flex-direction: column; gap: 1.6em; cursor: pointer; }
 .intro .story { min-height: 12em; display: flex; flex-direction: column; justify-content: center; font-size: 1.6em; }
@@ -792,4 +766,16 @@ body:not(.voxel) #prize.stand::after { content: ""; position: absolute; left: 50
 .homebar { right: 0 !important; } .deckprev .centre { image-rendering: pixelated; aspect-ratio: 1; height: auto; object-fit: contain; }
 @media (min-width: 901px) and (min-height: 700px) { .voxel #drink-menu.show { top: 21em; } }
 @media (max-aspect-ratio: 4/5) { .spot[data-act="dicky"] span { bottom: auto; top: -0.9em; } }
-@media (min-width: 901px) and (min-height: 700px) { .voxel #drink-menu.show.open { top: 5.2em; z-index: 8; } }
+
+/* ---------- poker hands: a ladder in the bottom right corner that fills up to your hand ---------- */
+.voxel #guide:has(.g-ladder) { top: auto; bottom: 5.4em; width: auto; }
+.g-ladder { pointer-events: auto; display: flex; flex-direction: column; gap: 2px; padding: 3px; border: 0; background: #120a0e; font: inherit; position: relative; cursor: var(--cur-hand, pointer); }
+.g-ladder span { padding: 0.12em 0.6em; font-size: 0.86em; line-height: 1.1; text-align: right; white-space: nowrap; color: #b39c94; background: #2b1a22; transition: background 0.2s, color 0.2s; transition-delay: calc(var(--i) * 45ms); }
+.g-ladder span.on { background: #c98a2b; color: #1c0f08; } .g-ladder span.now { background: #ffd76a; box-shadow: 0 0 0 2px #fff3c4; }
+.voxel .g-hand.on { background: rgba(201, 138, 43, 0.35); }
+.voxel .g-hand.now { background: rgba(255, 215, 106, 0.5); }
+/* small screens: a bare meter with a wider touch area */
+@media (max-width: 999px), (max-height: 599px) { .g-ladder::after { content: ""; position: absolute; inset: 0 0 0 -1.2em; } .g-ladder span { width: 1.5em; height: 0.95em; padding: 0; overflow: hidden; text-indent: 9em; } }
+@media (orientation: portrait) and (max-width: 999px) { .voxel #guide:has(.g-ladder) { top: 46.5%; bottom: auto; } .g-ladder span { height: 1.15em; } }
+@media (prefers-reduced-motion: reduce) { .g-ladder span { transition: none; } }
+@media (orientation: portrait) and (max-width: 600px) { #goal-label { white-space: nowrap; gap: 0.3em; } #goal-label .display { font-size: 0.8em; } #goal-label b { font-size: 1.4em; } #goal-label .of { font-size: 1em; } }

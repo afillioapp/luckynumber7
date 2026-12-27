@@ -100,7 +100,9 @@
   var STAGES = ['', '<b>Buzzed.</b> Everything glows and the bass feels great.', '<b>Tipsy.</b> The edges blur and sounds go dull.',
     '<b>Drunk.</b> Your eyes lose focus and the room echoes.', '<b>Hammered.</b> Your eyelids drop, your ears ring, your heart pounds.'];
   function senses(level) { document.body.dataset.drunk = level; Au.setDrunk(level); }
-  function feelDrunk() { S.setDrunk(drunkVisual()); senses(run ? UI.drunkLevel(run.drunk, E.drunkLimit(run)) : 0); }
+  /* The strongest drink in you this hand decides how the band plays. */
+  function band() { Au.setDrink(bar && bar.hand ? Math.max.apply(null, bar.hand.drinks.map(function (id) { return D.DRINKS[id].tier; }).concat(0)) : 0); }
+  function feelDrunk() { band(); S.setDrunk(drunkVisual()); senses(run ? UI.drunkLevel(run.drunk, E.drunkLimit(run)) : 0); }
 
   /* An ordered drink stands on the table, unpaid and without effect, until you click it. */
   var poured = null;
@@ -158,7 +160,7 @@
   function goTitle() {
     bar = null; run = null; target = null; runBackup = null;
     UI.showHud(false); UI.modal(null);
-    S.setMode('title'); S.setDrunk(0); senses(0); poured = null; S.setHighlight(null); S.setDrinks([]);
+    S.setMode('title'); S.setDrunk(0); senses(0); band(); poured = null; S.setHighlight(null); S.setDrinks([]);
     var w = D.WORLDS[(profile.run && !profile.run.over ? profile.run.world : 1) - 1];
     setWorld(w, null);
     if (S.hasCards()) S.clearTable();
@@ -230,8 +232,10 @@
     await play(bar.startHand());
   }
 
+  /* The best hand you can see right now; hidden cards never count, so the ladder gives nothing away. */
+  function bestSeen() { return Math.max.apply(null, (bar.snap().hints || []).map(function (x) { return x ? x.cat : -1; }).concat(-1)); }
   function showGuide(h) {
-    UI.guide({ bet: h.bet, chips: bar.chips, open: h.need === 'order', cat: h.need === 'done' && h.result ? h.result.player.cat : -1,
+    UI.guide({ bet: h.bet, chips: bar.chips, open: h.need === 'order', cat: h.need === 'done' ? (h.result ? h.result.player.cat : -1) : S.setStake ? bestSeen() : -1,
       points: D.HANDS.map(function (x, i) { return x.base + x.inc * ((run.levels[i] || 1) - 1); }) });
   }
   var lastClink = 0;
@@ -718,11 +722,32 @@
     for (var i = 0; i < 8; i++) setTimeout(function () { Au.sfx('chip'); }, 250 + i * 110);
   }
 
+  /* Every dealer shuffles twice. Ask a third time and the gun comes out; ask again and it points at Dicky, and that is the last time you can ask in this bar. */
+  var GUN = {
+    you: ['Third time. Ask me again. Go on.', 'The deck is shuffled. Are YOU?', 'I count to two. You just said three.'],
+    dicky: ['One more word and it\u2019s fish for dinner.', 'You don\u2019t scare easy. Does HE?', 'Shuffle THIS. Say goodbye to the fish.'],
+    closed: ['No. More. Shuffles.', 'The deck stays where it is. So does the fish.', 'Touch the deck again. I dare you.'],
+    dickyYou: ['A firearm is a poor argument, but a very clear one. Take the cards.', 'Hobbes said life is nasty, brutish and short. He was quoting dealers.', 'As your advisor: the odds of winning this debate are zero.'],
+    dickyHim: ['I am an INTELLECTUAL! And mostly bones! Tell them!', 'I withdraw every remark about this lovely, perfectly random deck!', 'New theory: the deck is flawless. I shall publish at once!']
+  };
+  async function standoff(at) {
+    var him = at === 'dicky';
+    S.setDealerMood('mad'); UI.say(pick(GUN[at]), 3.2); Au.sfx('cock', 0.25);
+    S.dickyReact('shock'); if (him) S.dickyReact('lose');
+    UI.dickySay(pick(him ? GUN.dickyHim : GUN.dickyYou), 1.2);
+    if (him) setTimeout(function () { S.dickyReact('shock'); }, 1200);
+    await S.pullGun(at);
+    S.setDealerMood('neutral');
+    if (him) UI.toast('No more shuffles in this bar.', 'bad');
+  }
   /* Click the deck before the deal: the dealer shuffles it, and the cards you get will be different ones. */
   async function shuffle() {
     if (busy || !bar || !bar.hand) return;
     if (bar.hand.need !== 'order') { UI.say('Not in the middle of a hand, friend.', 2); Au.sfx('deny'); return; }
+    if (bar.shuffles >= 4) { UI.say(pick(GUN.closed), 2.4); Au.sfx('deny'); return; }
     var b = bar; busy = true;
+    b.shuffles = (b.shuffles || 0) + 1;
+    if (b.shuffles > 2) { await standoff(b.shuffles === 3 ? 'you' : 'dicky'); busy = false; if (b === bar) refresh(); return; }
     rng.shuffle(P.fullDeckIds(2));
     UI.say(pick(['A fresh shuffle. As you wish.', 'Don\u2019t trust me? Fine.', 'Watch my hands.', 'Seven times makes it fair.']), 2.2);
     for (var i = 0; i < 24; i++) setTimeout(function () { Au.sfx('flip'); }, 510 + Math.floor(i / 8) * 805 + 340 + (i % 8) * 50);   // three riffles
@@ -1094,7 +1119,7 @@
       var hit = S.pick(ev.clientX, ev.clientY);
       S.setInteract({ hoverUid: hit ? hit.uid : null });
       var hot = hit && bar && bar.hand && !busy && ((hit.zone === 'player' && (bar.hand.need === 'arrange' || bar.hand.need === 'discard' || (bar.hand.need === 'showdown' && S.setStake))) || !!target);
-      canvas.style.cursor = hot || overDrink(ev) || (!hit && (overChips(ev) || overDeck(ev))) ? 'var(--cur-hand, pointer)' : '';
+      canvas.style.cursor = hot || overDrink(ev) || (!hit && (overChips(ev) || (overDeck(ev) && !(bar.shuffles >= 4)))) ? 'var(--cur-hand, pointer)' : '';
       hoverPair = hit && hit.zone === 'player' ? hit.idx >> 1 : -1;
     });
     window.addEventListener('pointermove', function (ev) {

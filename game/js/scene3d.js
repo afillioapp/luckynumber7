@@ -186,10 +186,34 @@
   function look(ev) { gaze.mx = ev.clientX; gaze.my = ev.clientY; gaze.at = time; }
   function updateGaze(dt) {
     var on = dealerRect && time - gaze.at < 8, dx = 0, dy = 0;
-    if (on) { dx = (gaze.mx - dealerRect.x) / (W * 0.3); dy = (gaze.my - dealerRect.top - dealerRect.h * 0.4) / (H * 0.35); }
+    if (gun) { on = true; dx = gun.at === 'dicky' ? 1 : 0; dy = gun.at === 'dicky' ? 0.8 : 0.3; }
+    else if (on) { dx = (gaze.mx - dealerRect.x) / (W * 0.3); dy = (gaze.my - dealerRect.top - dealerRect.h * 0.4) / (H * 0.35); }
     gaze.x = ease(gaze.x, Math.max(-1, Math.min(1, dx)), 12, dt); gaze.y = ease(gaze.y, Math.max(-1, Math.min(1, dy)), 12, dt);
     o.eyes.forEach(function (e) { e.pupil.position.set(gaze.x * 0.054, -gaze.y * 0.026, 0); });
     return on;
+  }
+  /* The dealer's gun, for players who ask for one shuffle too many. Same shape everywhere, in each world's metals: [metal, dark metal, grip, trim] */
+  var GUNS = [['#9aa3ad', '#59616b', '#6b3f22', '#e9b44c'], ['#d9a52e', '#8f6415', '#1f7a5c', '#3fd0b0'], ['#dfe8f2', '#5fe07a', '#2b3440', '#7dff9a'], ['#8d8794', '#3c3644', '#4a1420', '#c1272d'],
+    ['#c08a4a', '#6e4a22', '#1f5f7a', '#7fe3e0'], ['#4a5568', '#232a38', '#d8d0bc', '#5cc4ff'], ['#ffe08a', '#d9a52e', '#fffaf0', '#ffffff']];
+  var gun = null, gunAim = new T.Vector3(), gunQ = new T.Quaternion(), GUN_TIME = 3.2;
+  S.pullGun = function (at) {                                      // at: 'you' or 'dicky'
+    if (gun) return Promise.resolve();
+    var c = GUNS[(o.dealerWorld || 1) - 1] || GUNS[0], g = new T.Group();
+    g.position.set(0, -7 * PX, 15 * PX);
+    model(g, 'gun' + c[0], PX * 1.15, vox(), 0, 0, 0, [
+      ['b', -1, -6, -3, 3, 7, 3, c[2]], ['b', -1, 0, -3, 3, 3, 9, c[0]], ['b', -3, -1, 0, 7, 5, 5, c[1]], ['b', -1, 1, 5, 3, 3, 9, c[0]],
+      ['b', -2, 0, 13, 5, 5, 3, c[1]], ['b', -1, 1, 15, 3, 3, 1, '#050505'], ['b', 0, 5, 13, 1, 1, 2, c[3]], ['b', 0, 3, -4, 1, 3, 2, c[3]], ['b', 0, -2, 0, 1, 2, 3, c[3]]]);
+    g.scale.setScalar(at === 'you' ? 1.75 : 1.1);
+    o.arms[1].add(g); gun = { g: g, at: at, start: time };
+    return S.wait(GUN_TIME);
+  };
+  function aimGun() {
+    if (!gun) return;
+    var t = (time - gun.start) / GUN_TIME, k = smooth(t / 0.1) * (1 - smooth((t - 0.88) / 0.12)), a = o.arms[1];
+    if (t >= 1) { a.remove(gun.g); gun.g.children[0].material.dispose(); gun = null; return; }
+    if (gun.at === 'dicky') gunAim.set(L.dicky[0], 0.9 * L.propS, L.dicky[1]); else { gunAim.copy(camera.position); gunAim.x -= 2.2; gunAim.y -= 1; }      // a touch off centre, so you see the whole gun and not just the hole
+    gunQ.copy(a.quaternion); a.lookAt(gunAim); a.quaternion.slerpQuaternions(gunQ, a.quaternion.clone(), k);
+    a.position.z = 0.25 * k; gun.g.visible = k > 0.15;
   }
   function updateDealer(dt) {
     var m = MOODS[(theme && theme.mood) || 'neutral'] || MOODS.neutral, k, idle = calm.matches ? 0 : 1, mad = m === MOODS.mad ? idle : 0, hands = placeDeck(), watching = updateGaze(dt);
@@ -208,6 +232,7 @@
     o.dealer.visible = st.dealerShow > 0.02;
     o.dealer.scale.setScalar(s);
     o.dealer.position.set(0, -(1 - st.dealerShow) * 2.6, TABLE_BACK - 0.75);
+    aimGun();
   }
   S.setDealerMood = function (mood) {
     if (!theme || !theme.dealer || theme.mood === mood) return;
@@ -475,7 +500,7 @@
     return canvasTex(b);
   }
   function dressDealer(look) {
-    var n = look.id.split('-'), who = V.dealer(+n[0], +n[1], look.cloth, look.trim);
+    var n = look.id.split('-'); o.dealerWorld = +n[0]; var who = V.dealer(+n[0], +n[1], look.cloth, look.trim);
     [[o.torso, 'body'], [o.hat, 'hat'], [o.skull, 'head'], [o.arms[0].children[0], 'arm'], [o.arms[1].children[0], 'arm']].forEach(function (p) {
       var key = p[1] + look.id;
       p[0].geometry = geo[key] || (geo[key] = toGeometry(p[1] === 'head' ? who.head : p[1] === 'hat' && who.hat ? who.hat : V.dress(p[1], look.cloth, look.trim, who.skin), { size: PX }));

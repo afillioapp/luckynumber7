@@ -4,7 +4,7 @@ Every rule, number and ability in the game as built. The numbers come directly f
 
 ## Summary
 
-My Lucky Card is a single-player poker roguelike. You play an unnamed broke, drunk gambler chasing THE BOTTLE, the legendary drink of the gods. Your only friend is **Dicky, your pet goldfish**, who you carry with you to every world. You travel through 7 worlds (the Wild West, the Aztec Empire, Area 51, Dracula's castle, Atlantis, the Underworld and Olympus), each with 7 bars. You beat a bar by reaching its chip target within a limited number of hands.
+My Lucky Card is a single-player poker roguelike. You play an unnamed time traveller, a broke, drunk gambler chasing THE BOTTLE, the legendary drink of the gods. Your only friend is **Dicky, your pet goldfish**, who you carry with you to every world. You travel through 7 worlds (the Wild West, the Aztec Empire, Area 51, Dracula's castle, Atlantis, the Underworld and Olympus), each with 7 bars. You beat a bar by reaching its chip target within a limited number of hands.
 
 Each hand you are dealt 6 cards in 3 pairs. You throw one pair away at the flop and another at the turn, then show down with the last pair against the dealer, Texas Hold'em style. Your score is **Pot × Proof**. Drinks raise Proof a lot, but they blind, scramble or sabotage your cards and push you toward passing out.
 
@@ -464,6 +464,7 @@ Dealers are cartoon characters who change expression as the game goes (neutral, 
 | 7 House of Gods | 5 (Zeus: 10) | 3300, 3680, 4060, 4440, 4820, 5200, **5580** | $32 / $40 | 20s |
 
 Notes:
+- **House chips:** you start every bar with 10% of its target in chips (15 in the first saloon). They count towards the target, and you can bet them on the first hand.
 - Hands per bar are changed by: Pocket Watch +1, A Longer Night +1 each, and the Early closing gimmick −1.
 - **Pairing clock:** a countdown while you arrange your pairs. When it runs out, your pairs are kept as they are and the flop is turned.
 
@@ -521,7 +522,7 @@ Reaching **10 achievements unlocks the Big Bet**.
 
 ## 17. Dicky, your goldfish
 
-Dicky is your pet goldfish and your only friend. You carry him to every world, and he sits on the table beside your hand. He sits beside your chips, because he considers himself your financial advisor. After every lost hand and every lost bar he answers with sarcasm and tough love, often straight back at the dealer's gloat. He never hints at hidden cards. Every time you drink, you raise a funny toast and clink your glass on his container first.
+Dicky is your pet goldfish and your only friend. You carry him to every world, and he sits on the table beside your hand. He sits beside your chips, because he considers himself your financial advisor. He is an intellectual: well read, dry, and sarcastic. After every lost hand and every lost bar he answers with a learned jab and tough love, often straight back at the dealer's gloat. He never hints at hidden cards. Every time you drink, you raise a funny toast and clink your glass on his container first.
 
 Each world gives him a new container:
 
@@ -546,7 +547,7 @@ He has no effect on the rules yet; he is a companion.
 
 ## 18. Story beats
 
-- **Intro:** (eight short pages, one at a time, can be skipped) A legend, about a divine love. They say that if the cards adore you, your heart will always lose; the cards adored our hero. You are broke, thirsty, and the best bad gambler west of anywhere. You have one friend in the world: Dicky, a goldfish in a plastic bag. Wherever you go, he goes. Somewhere out there is THE BOTTLE.
+- **Intro:** (nine short pages, one at a time, can be skipped) A legend, about a divine love. They say that if the cards adore you, your heart will always lose; the cards adored our hero. The hero introduces themself: "I am a traveller. A time traveller." Others travel by machine, you travel by bottle: one drink, one wish, and you wake up in another century. You are broke, thirsty, and never once on time. You have one friend in the world: Dicky, a goldfish in a plastic bag. Wherever you go, he goes. Somewhere out there is THE BOTTLE.
 - **Moving between worlds:** after each boss, a drunken wish carries you (and Dicky) to the next world:
   - Wild West → Aztec Empire: "a drink no living man has ever tasted"
   - → Area 51: "something truly out of this world"

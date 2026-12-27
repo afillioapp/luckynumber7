@@ -196,21 +196,29 @@
     if (!menu) { el.classList.remove('show'); el.innerHTML = ''; drinks = null; return; }
     if (!drinks) drinksOpen = false;                           // a new hand starts with the menu closed
     drinks = menu;
-    var h = '';
+    /* Laid out like a restaurant menu: the house's name, then sections, each dish with dots running to its price. */
+    var SECTIONS = ['To sober up', 'House pours', 'House pours', 'Strong spirits', 'From the cellar'], h = '', section = '';
     menu.forEach(function (m) {
       var d = m.drink;
-      h += '<div class="drink' + (m.ok ? '' : ' no') + (d.tier === 4 ? ' legend' : '') + '" data-act="drink" data-id="' + m.id + '"' + (m.ok ? '' : ' data-tip="' + esc(m.why) + '"') + '>' +
-        (d.tier === 4 ? '<div class="tag">LEGENDARY</div>' : '') +
-        img('drink:' + m.id) +
-        '<div class="nm">' + esc(d.name) + '</div>' +
-        '<div class="mult">' + (d.tier === 0 ? '&ndash;' : (d.fx && d.fx.randomMult ? '×?' : mult(m.mult))) + '</div>' +
-        '<div class="fx">' + esc(d.text) + '</div>' +
-        '<div class="row"><span class="price">' + (m.price === 0 ? 'FREE' : money(m.price)) + '</span>' +
-        (m.risk > 0 ? '<span class="risk">' + Math.round(m.risk * 100) + '% pass-out</span>' : '<span class="dr">' + (m.gain > 0 ? '+' + m.gain : m.gain) + ' drunk</span>') + '</div></div>';
+      if (SECTIONS[d.tier] !== section) { section = SECTIONS[d.tier]; h += '<h3>' + section + '</h3>'; }
+      h += '<button class="dish' + (m.ok ? '' : ' no') + '" data-act="drink" data-id="' + m.id + '"' + (m.ok ? '' : ' data-tip="' + esc(m.why) + '"') + '>' + img('drink:' + m.id) +
+        '<span class="line"><span class="nm">' + esc(d.name) + '</span><i></i><span class="price">' + (m.price === 0 ? 'Free' : money(m.price)) + '</span></span>' +
+        '<span class="fx">' + esc(d.text) + '</span>' +
+        '<span class="nums">' + (d.tier === 0 ? '' : '<b>' + (d.fx && d.fx.randomMult ? '×?' : mult(m.mult)) + '</b> chips · ') + (m.gain > 0 ? '+' + m.gain : m.gain) + ' drunk' +
+        (m.risk > 0 ? ' · <em>' + Math.round(m.risk * 100) + '% pass-out</em>' : '') + '</span></button>';
     });
-    el.innerHTML = '<button class="menucard" data-act="drinks" aria-expanded="' + drinksOpen + '">' + img('drink:' + menu[0].id) + '<b>Drinks</b><small>' + (drinksOpen ? 'Close' : 'Menu') + '</small></button>' + (drinksOpen ? '<div class="menulist">' + h + '</div>' : '');
+    el.innerHTML = '<button class="menucard" data-act="drinks" aria-expanded="' + drinksOpen + '">' + img('drink:' + menu[0].id) + '<b>Menu</b><small>' + (drinksOpen ? 'Close' : 'Drinks') + '</small></button>' +
+      (drinksOpen ? '<div class="menulist"><header><small>' + esc($('where-bar').textContent) + '</small><h2>Drinks</h2></header><div class="dishes">' + h + '</div><footer>Please drink responsibly. Nobody here does.</footer></div>' : '');
     el.classList.add('show'); el.classList.toggle('open', drinksOpen);
+    if (drinksOpen) placeMenu();
   };
+  /* The cover stays where it is; the open page slides up or down beside it until all of it is on the screen. */
+  function placeMenu() {
+    var page = document.querySelector('.menulist'); if (!page) return;
+    var top = page.parentNode.getBoundingClientRect().top, low = 10, hi = root.innerHeight - 10 - page.offsetHeight;
+    page.style.top = Math.max(low, Math.min(hi, top)) - top + 'px';
+  }
+  root.addEventListener('resize', placeMenu);
   UI.drinksToggle = function (on) { if (!drinks) return; drinksOpen = on === undefined ? !drinksOpen : on; UI.drinkMenu(drinks); };
 
   UI.mainBtn = function (label, enabled) {
@@ -234,30 +242,42 @@
   UI.guide = function (g) { guide = g; drawGuide(); };
   UI.guideToggle = function (k) { guideOpen[k] = !guideOpen[k]; drawGuide(); };
   /* The voxel view bets on a slider beside the Deal button; the chips themselves move on the table. */
-  function betText(n, chips) { return n ? 'Bet <b>' + n + '</b> of ' + chips + ' chips' : 'Slide to bet your chips'; }
+  function betText(n, chips) { return !chips ? 'No chips left. Win this hand to bet again.' : n ? 'Bet <b>' + n + '</b> of ' + chips + ' chips' : 'Slide to bet your chips'; }
   function drawBet(g) {
-    var el = $('betbar'), on = g.open && g.chips > 0;
+    var el = $('betbar'), on = g.open;
     el.classList.toggle('hidden', !on);
     if (!on) return;
     var r = el.querySelector('input');
     if (!r) { el.innerHTML = '<label for="stake"></label><input type="range" id="stake" min="0">'; r = el.querySelector('input'); }
-    r.max = g.chips; r.value = g.bet; r.style.setProperty('--p', g.bet / g.chips * 100 + '%');
+    r.disabled = !g.chips; r.max = g.chips; r.value = g.bet; r.style.setProperty('--p', (g.chips ? g.bet / g.chips * 100 : 0) + '%');
     el.querySelector('label').innerHTML = betText(g.bet, g.chips);
+  }
+  /* The voxel view's poker hands: a ladder that fills up to the best hand you can see. Click it for the full list. */
+  function drawLadder(el, g) {
+    if (!el.querySelector('.g-ladder')) {
+      var h = '';
+      for (var i = 9; i >= 0; i--) h += '<span style="--i:' + i + '">' + P.CAT_NAMES[i] + '</span>';
+      el.innerHTML = '<button class="g-ladder" data-act="guide" data-k="hands" aria-expanded="false">' + h + '</button>';
+    }
+    var b = el.firstChild;
+    b.setAttribute('aria-label', 'Poker hands. ' + (g.cat < 0 ? 'No hand yet.' : 'You have: ' + P.CAT_NAMES[g.cat] + '.') + ' Open the full list.');
+    Array.prototype.forEach.call(b.children, function (s, k) { s.classList.toggle('on', 9 - k <= g.cat); s.classList.toggle('now', 9 - k === g.cat); });
   }
   function drawGuide() {
     var el = $('guide'), g = guide;
     if (S.setStake) drawBet(g);
-    if (!guideOpen) { var wide = root.innerWidth >= 1000 && root.innerHeight >= 600; guideOpen = { bet: wide, hands: wide }; }
+    if (!guideOpen) { var wide = root.innerWidth >= 1000 && root.innerHeight >= 600; guideOpen = { bet: wide, hands: wide && !S.setStake }; }
+    if (S.setStake && !guideOpen.hands) { drawLadder(el, g); return; }
     function part(k, title, body) {
       return '<section class="g-' + k + (guideOpen[k] ? ' open' : '') + '"><button class="g-tab" data-act="guide" data-k="' + k + '" aria-expanded="' + guideOpen[k] + '">' + title + '</button>' + (guideOpen[k] ? '<div class="g-body">' + body + '</div>' : '') + '</section>';
     }
     var can = g.open && g.chips > 0, b = '<div class="g-amt"><b>' + g.bet + '</b> chips</div>';
     if (can) b += '<input type="range" id="bet-range" aria-label="Chips to bet" min="0" max="' + g.chips + '" value="' + g.bet + '"><div class="g-quick">' +
       [['None', 0], ['¼', 0.25], ['½', 0.5], ['All', 1]].map(function (q) { return '<button data-act="stake" data-n="' + Math.floor(g.chips * q[1]) + '">' + q[0] + '</button>'; }).join('') + '</div>';
-    b += '<div class="g-note">' + (can ? (g.bet ? 'Win +' + g.bet + ' · Lose \u2212' + g.bet : 'Bet chips on the next hand.') : g.open ? 'Win a hand first, then bet the chips you won.' : g.bet ? 'Riding on this hand.' : 'No bet on this hand.') + '</div>';
+    b += '<div class="g-note">' + (can ? (g.bet ? 'Win +' + g.bet + ' · Lose \u2212' + g.bet : 'Bet chips on the next hand.') : g.open ? 'No chips left. Win this hand to bet again.' : g.bet ? 'Riding on this hand.' : 'No bet on this hand.') + '</div>';
     var rows = '';
     for (var i = 9; i >= 0; i--) {
-      rows += '<div class="g-hand' + (g.cat === i ? ' now' : '') + '"><span>' + P.CAT_NAMES[i] + '</span><span class="pts">' + g.points[i] + '</span><div>' +
+      rows += '<div class="g-hand' + (g.cat === i ? ' now' : '') + (S.setStake && i <= g.cat ? ' on' : '') + '"><span>' + P.CAT_NAMES[i] + '</span><span class="pts">' + g.points[i] + '</span><div>' +
         EXAMPLES[i].split(' ').map(function (c) { return '<i' + (/[♥♦]/.test(c) ? ' class="r"' : '') + '>' + c + '</i>'; }).join('') + '</div></div>';
     }
     el.innerHTML = (S.setStake ? '' : part('bet', 'Bet' + (g.bet && !guideOpen.bet ? ' ' + g.bet : ''), b)) + part('hands', 'Poker hands', rows);
@@ -367,8 +387,11 @@
     });
     var bub = $('bubble'), dr = S.dealerRect && S.dealerRect();
     if (dr && bub.classList.contains('show')) { bub.style.left = (dr.x + dr.w * 0.27) + 'px'; bub.style.top = (dr.top + dr.h * 0.16) + 'px'; }
-    var ds = $('dicky-says');
-    if (ds.classList.contains('show')) { var dp = S.anchor('dicky'); ds.style.right = Math.max(8, root.innerWidth - dp.x - 40) + 'px'; ds.style.top = dp.y + 'px'; }
+    ['dicky-says', 'you-say'].forEach(function (id) {             // his words and your toasts to him: right over his head, with the tail on it
+      var el = $(id); if (!el.classList.contains('show')) return;
+      var dp = S.anchor('dicky'), half = el.offsetWidth / 2, x = Math.max(8 + half, Math.min(root.innerWidth - 8 - half, dp.x));
+      el.style.left = x - half + 'px'; el.style.top = dp.y - 12 + 'px'; el.style.setProperty('--tail', Math.max(12, Math.min(half * 2 - 12, dp.x - x + half)) + 'px');
+    });
     var m = $('muck-label');
     if (m.classList.contains('show')) { var a = S.anchor('muck'); m.style.left = a.x + 'px'; m.style.top = a.y + 'px'; }
   };
@@ -472,7 +495,7 @@
     var run = profile.run;
     var h = '<div id="title"><header class="title-head"><h1 class="logo" data-text="My Lucky Card">My Lucky Card</h1>' +
       '<div class="logo-rule" aria-hidden="true"><span></span><i>&#9829;</i><b>VII</b><i>&#9829;</i><span></span></div>' +
-      '<div class="tag">A drunk gambler. Seven worlds. One bottle.</div></header><div class="menu">';
+      '<div class="tag">A drunk time traveller. Seven worlds. One bottle.</div></header><div class="menu">';
     if (run && !run.over) {
       var w = D.WORLDS[run.world - 1];
       h += '<button class="btn big" data-act="continue">Continue <small>' + esc(w.name) + ' · bar ' + run.bar + '</small></button>';
@@ -764,7 +787,7 @@
       '<li><b>Pot</b> = your hand type + your two cards + your <b>muck</b> (every card you threw away adds its value, so painful discards pay).</li>' +
       '<li><b>Proof</b> starts at 1. Drinks multiply it; trinkets add to it.</li>' +
       '<li>Reach the bar’s chip target before you run out of hands.</li></ul>' +
-      '<h2>Betting</h2><p>Before the deal you can bet chips you have already won in this bar: ' + (S.setStake ? 'pull the slider next to Deal and they move to the middle of the table.' : 'use the bet tab on the right.') + ' Win the hand and you gain that many more; lose and they are gone; on a push you keep them.</p>' + (S.shuffleDeck ? '<h2>The deck</h2><p>Click the deck before the deal and the dealer shuffles it for you.</p>' : '') + '<h2>Drinks</h2><p>Order a drink, then click the glass to drink it. You pay, and it counts, only once you drink. Every drink multiplies your score and takes something from your eyes: suits, ranks, whole cards. Each one also makes you drunker. Past the mark on the meter, the next drink might put you on the floor. Playing a hand sober brings the meter down.</p>' +
+      '<h2>Betting</h2><p>The house starts you with a few chips in every bar. Before the deal you can bet any chips you have, even on the first hand: ' + (S.setStake ? 'pull the slider next to Deal and they move to the middle of the table.' : 'use the bet tab on the right.') + ' Win the hand and you gain that many more; lose and they are gone; on a push you keep them.</p>' + (S.shuffleDeck ? '<h2>The deck</h2><p>Click the deck before the deal and the dealer shuffles it for you. Twice. Don\u2019t push your luck.</p>' : '') + '<h2>Drinks</h2><p>Order a drink, then click the glass to drink it. You pay, and it counts, only once you drink. Every drink multiplies your score and takes something from your eyes: suits, ranks, whole cards. Each one also makes you drunker. Past the mark on the meter, the next drink might put you on the floor. Playing a hand sober brings the meter down.</p>' +
       '<h2>Dicky</h2><p>Your goldfish and only friend. You carry him to every world, and he sits on the table beside your hand in whatever that world gives him to swim in. He calls himself your financial advisor, so he sits by your chips. He cheers your wins, worries when you drink too much, and has something to say about every loss.</p></div>' +
       '<div><h2>Hand values (level 1)</h2><div class="ranks">';
     for (var c = 9; c >= 0; c--) h += '<span>' + D.HANDS[c].name + '</span><span>' + D.HANDS[c].base + '</span>';

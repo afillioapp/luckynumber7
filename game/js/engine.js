@@ -115,7 +115,7 @@
     this.allSevens = !!(opts && opts.allSevens) || run.mode === 'endless';
     this.rng = rng || P.makeRng((Math.random() * 4294967296) >>> 0);
     this.info = barInfo(run);
-    this.chips = 0;
+    this.chips = Math.round(this.info.target * D.HOUSE_CHIPS);   // so there is something to bet on the first hand
     this.handsTotal = this.info.hands;
     this.handsLeft = this.info.hands;
     this.handNo = 0;
@@ -391,7 +391,7 @@
     return { ok: true, events: evs };
   };
 
-  /* Stake chips you have won in this bar on the next hand: won = doubled, lost = gone, push = returned. */
+  /* Stake your chips on the next hand: won = doubled, lost = gone, push = returned. */
   Bar.prototype.placeBet = function (n) {
     var h = this.hand;
     if (!h || h.need !== 'order') return this.fail('Bet before the deal.');

@@ -82,7 +82,7 @@ t('a plain hand: win pays pot x proof and uses a hand', function () {
   assert.strictEqual(res.score.potSum, 122);
   assert.strictEqual(res.score.proof, 1);
   assert.strictEqual(res.gained, 122);
-  assert.strictEqual(bar.chips, 122);
+  assert.strictEqual(bar.chips, 15 + 122, 'house chips + the win');
   assert.strictEqual(bar.handsLeft, bar.handsTotal - 1);
 });
 
@@ -93,7 +93,7 @@ t('losing pays nothing', function () {
   const res = playRigged(bar, [1, 2]);
   assert.strictEqual(res.outcome, 'lose');
   assert.strictEqual(res.gained, 0);
-  assert.strictEqual(bar.chips, 0);
+  assert.strictEqual(bar.chips, 15, 'only the house chips are left');
 });
 
 t('drinks multiply the score, cost cash and add drunk', function () {
@@ -830,6 +830,13 @@ t('Crosscurrent, Interference and Undertow change cards mid-hand', function () {
   bar = barWith(5, 4, 'undertow');
   bar.startHand(); bar.deal(); bar.flop(); bar.discard(0);
   assert.ok(has(bar.advance(), 'replace', 'undertow'));
+});
+
+t('the house starts you with chips, so the first hand can carry a bet', function () {
+  const bar = new E.Bar(runAt(1, 1), {}, P.makeRng(5));
+  bar.startHand();
+  assert.strictEqual(bar.chips, 15);
+  bar.placeBet(15); assert.strictEqual(bar.hand.bet, 15);
 });
 
 t('a bet pays even money: won, lost, or returned on a push; never more than your chips', function () {

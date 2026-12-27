@@ -416,38 +416,73 @@
     beaten: ['Take the bottle and go.', 'The bar is yours. Tonight.', 'Well played, drunk.'],
     out: ['Last call. Out you go.', 'Come back when you can pay.', 'Somebody carry him out.']
   };
-  /* Dicky, financial advisor. He talks after every lost hand and every lost bar: sarcasm first, then a push. {bet} is the chips just lost.
+  /* Dicky, financial advisor and intellectual: the best-read mind in the room, and he knows it. Dry, precise, sarcastic. He talks after every lost hand and
+     every lost bar: a learned jab first, then tough love. {bet} is the chips just lost.
      He only talks about what everybody has already seen: never a hint about hidden cards. */
   var DICKY = {
     /* his answer to what the dealer just said (one for each line in QUIPS.win) */
     back: {
-      'Read \u2019em and weep.': 'Weep? I live in water. Try harder, card boy.',
-      'House wins.': 'So does mould, eventually. Deal.',
-      'Better luck next hand.': 'Keep your luck. We brought stubbornness.',
-      'That one is mine.': 'Enjoy it. We are only lending it to you.',
-      'Too slow, friend.': 'Slow? We were letting you feel special.',
-      'The house thanks you.': 'The house can send flowers. We are not dead yet.'
+      'Read \u2019em and weep.': 'I read Dostoevsky. This was shorter, and worse written.',
+      'House wins.': 'So does entropy, given time. Nobody applauds it. Deal.',
+      'Better luck next hand.': 'Luck is what people call mathematics they did not do.',
+      'That one is mine.': 'Ownership is a social construct. We will be repossessing it.',
+      'Too slow, friend.': 'So was Darwin. He took twenty years, and he was right.',
+      'The house thanks you.': 'How gracious. Nero was also charming at parties.'
     },
     bet: [
-      '{bet} chips. As your financial advisor, I would like to resign.', 'You bet {bet} on THAT? I have seen better plans from bread crumbs.',
-      '{bet} chips, gone. I call it tuition. Now show me you learned something.', 'Bold bet. Wrong, but bold. Keep the bold part.'
+      'You staked {bet} chips on that. Pascal made a better wager, and his was about God.',
+      '{bet} chips. Economists call it a sunk cost. I live in water, so I know sunk.',
+      'Minus {bet}. In science a failed experiment is still data. Try learning from it.',
+      '{bet} chips, gone. Fortune favours the bold. It said nothing about the unprepared.'
     ],
-    high: ['High card. That is not a hand, that is an apology.', 'You brought a high card to a poker game. Adorable. Do better.', 'Nothing. You held nothing, with confidence. Teach me that.'],
-    close: ['Same hand, better kicker. You lost by a whisker, and I do not even have whiskers.', 'That close. Stop sulking, that was nearly good.'],
-    strong: ['That was a good hand. The universe is rude. Play it the same way again.', 'You played that right and lost anyway. Welcome to banking. Next.'],
-    drunk: ['I breathe liquid and even I think you have had enough.', 'You are seeing two of me. Neither of us is impressed.', 'The drink said you were winning. The drink lied. Sit up straight.'],
-    last: ['One hand left. No pressure. I only live here.', 'Last hand. Be the genius you keep telling bartenders you are.'],
+    high: [
+      'High card. Technically a hand, the way a puddle is technically a sea.',
+      'Aristotle said nature abhors a vacuum. He had not seen your cards.',
+      'You bluffed with nothing. Philosophers call that nihilism. I call it Tuesday.'
+    ],
+    close: [
+      'Lost by a kicker. History is mostly kickers. Ask Napoleon about the weather.',
+      'A narrow defeat. Statistically, that is a victory with poor manners. Again.'
+    ],
+    strong: [
+      'Right decision, wrong result. Only fools judge one by the other. Do it again.',
+      'That was correct play. Probability owes you an apology. It never writes.'
+    ],
+    drunk: [
+      'Socrates knew that he knew nothing. You have achieved it with alcohol.',
+      'In vino veritas. In your case, in vino: bankruptcy. Drink some water.',
+      'Your judgement is now a rounding error. Sit up and let the sober fish think.'
+    ],
+    last: [
+      'One hand left. Pressure makes diamonds. It also makes flat fish. Choose.',
+      'Final hand. Seneca said luck is preparation meeting opportunity. Prepare. Quickly.'
+    ],
     any: [
-      'I have a three-second memory and even I will remember that.', 'I have seen better decisions made by a castle ornament.', 'Your chips and I had a meeting. They want a new owner.',
-      'Beautiful. Now do the opposite.', 'I would facepalm, but: fins.', 'Chin up. You have lost worse, and to uglier.',
-      'You are better than that hand. Barely. Prove it.', 'Shake it off. I am not swimming home alone.', 'My portfolio is one plastic plant, and it is still beating yours.',
-      'That hurt to watch, and I cannot even blink.'
+      'We can travel through time, and you still did not see that coming.',
+      'They say a goldfish forgets in three seconds. A myth. I remember every hand.',
+      'I have read all of Kant. That hand was harder to follow.',
+      'Occam\u2019s razor: the simplest explanation is that you played it badly.',
+      'I would call it a tragedy, but tragedy requires a hero. Audition again.',
+      'Fascinating. You found the one losing line, and with such conviction.',
+      'Einstein never defined insanity that way, but do stop doing the same thing.',
+      'My brain weighs less than a gram, and it saw that coming.',
+      'You are brighter than that hand. I have a hypothesis. Kindly prove it.',
+      'Marcus Aurelius lost sleep, sons and wars. You lost a hand. Stand up.',
+      'The unexamined hand is not worth playing. Examine it. Then win the next one.'
     ],
     out: [
-      'Thrown out again. Collect your dignity, it is by the door. Then we go back in.', 'We are not broke. We are pre-rich. Get up.', 'As your advisor: less losing. As your friend: again.',
-      'They swept us out with the peanuts. Remember that feeling, and make them pay for it.', 'You quit now, I tell everyone a fish had more backbone.'
+      'All of time at our disposal, and you ran out of hands. Remarkable. Again.',
+      'Thrown out. So was Galileo, in a manner of speaking. He was right. Be right.',
+      'Rome was not built in a day, but you lost it in five hands. Rebuild.',
+      'Failure is only tuition. At these prices, you should have a doctorate. Back in.',
+      'Sisyphus also had to start again. He complained less. Pick up the rock.',
+      'I have run the numbers. We go back in. Quitting has the worst expected value.'
     ],
-    passout: ['You had ONE job, and it was staying vertical.', 'I watched you hug the floor for an hour. Water next time. Trust the expert.', 'Out cold. I guarded the wallet. From a bowl. You are welcome.']
+    passout: [
+      'Newton found gravity with an apple. You used your face.',
+      'You were unconscious for an hour. It was your best decision of the evening.',
+      'Descartes: I think, therefore I am. By that logic, you were gone for a while.'
+    ]
   };
   /* Your toast, every time you drink: glass against Dicky's bowl, then down it goes. */
   var TOASTS = {
@@ -496,8 +531,9 @@
       { lines: ['It is about love.', 'A divine love.'] },
       { lines: ['They say luck only ever loves you once.', 'If the cards adore you, your heart will always lose.'] },
       { lines: ['The cards adored our hero.', 'You can guess the rest.'] },
-      { art: 'hero', lines: ['Broke. Thirsty. The best bad gambler west of anywhere.', 'This is you.'] },
-      { art: 'dicky', lines: ['And this is DICKY: goldfish, financial advisor, only friend.', 'Wherever you go, he goes. He has opinions about it.'] },
+      { art: 'hero', lines: ['“I am a traveller. A time traveller.”', 'That is you. Broke, thirsty, and never once on time.'] },
+      { lines: ['“Others travel by machine. I travel by bottle.”', '“One drink, one wish, and I wake up in another century.”'] },
+      { art: 'dicky', lines: ['And this is DICKY: goldfish, intellectual, financial advisor, only friend.', 'Whatever century you land in, he lands with you. He has already read about it.'] },
       { art: 'bottle:7:7:1:1:0', lines: ['Somewhere out there is THE BOTTLE, the drink of the gods.', 'They say whoever opens it may ask heaven for anything. Even love.'] },
       { lines: ['Every bar you beat is one step closer. Every drink you take is a bet.', 'So. Are you feeling lucky?'] }
     ],
@@ -543,7 +579,7 @@
     SNAKE_OIL_TABLE: SNAKE_OIL_TABLE, TRINKETS: TRINKETS, POCKETS: POCKETS, BOONS: BOONS, SEVENS: SEVENS,
     SEVEN_ORDER: SEVEN_ORDER, SEVEN_XP: SEVEN_XP, WORLDS: WORLDS, STORY: STORY,
     barTarget: barTarget, endlessTarget: endlessTarget, barReward: barReward, drinkCost: drinkCost, tabCost: tabCost,
-    arrangeSeconds: arrangeSeconds, BIG_BET: BIG_BET, HANGOVERS: HANGOVERS, ACHIEVEMENTS: ACHIEVEMENTS, QUIPS: QUIPS, DICKY: DICKY, dickyLine: dickyLine, TOASTS: TOASTS, toastLine: toastLine
+    arrangeSeconds: arrangeSeconds, HOUSE_CHIPS: 0.1, BIG_BET: BIG_BET, HANGOVERS: HANGOVERS, ACHIEVEMENTS: ACHIEVEMENTS, QUIPS: QUIPS, DICKY: DICKY, dickyLine: dickyLine, TOASTS: TOASTS, toastLine: toastLine
   };
   root.MLC = root.MLC || {};
   root.MLC.Data = api;
