@@ -482,9 +482,12 @@
     return best;
   };
 
+  /* The least you must bet before the deal: 2% of the bar's target. With fewer chips you put in what you have; with none you play for free. */
+  Bar.prototype.blind = function () { return Math.min(this.chips, Math.max(1, Math.round(this.info.target * 0.02))); };
   Bar.prototype.deal = function () {
     var h = this.hand;
     if (!h || h.need !== 'order') return this.fail();
+    if (h.bet < this.blind()) return this.fail('Put in your blind first: ' + this.blind() + ' chips.');
     var evs = [], self = this, run = this.run, rng = this.rng, i;
     if (this.pressure('tab')) this.charge(D.tabCost(this.info.barNo), 'Bar tab', evs);
     if (this.pressure('toll')) this.charge(Math.pow(2, this.handNo), "Charon's toll", evs);
@@ -1254,6 +1257,38 @@
     return out;
   };
 
+  /* ---------------- the way to the endless night ---------------- */
+
+  /* The recipe against the shelf. Mixing takes a sip of each bottle, so the shelf is never changed. */
+  function cocktail(profile) {
+    var items = D.COCKTAIL.bottles.map(function (key) {
+      var k = key.split('-'), v = profile.bottles && profile.bottles[key], fill = v === true ? 0.5 : (v ? v.fill : 0);
+      return { key: key, w: +k[0], b: +k[1], name: D.WORLDS[k[0] - 1].bars[k[1] - 1].bottle, fill: fill, ok: fill >= D.COCKTAIL.need };
+    });
+    var n = items.filter(function (i) { return i.ok; }).length;
+    return { items: items, n: n, ready: n === items.length };
+  }
+  /* Open once mixed. Whoever had already played an endless night keeps it. */
+  function endlessOpen(profile) { return !!(profile.cocktail || profile.endless || profile.endlessBest > 0); }
+  function mix(profile) { return profile.cocktail = !!profile.cocktail || cocktail(profile).ready; }
+
+  /* The worlds the portal in the room can reach. */
+  function portalReach(profile) {
+    var run = profile.run;
+    return run && !run.over ? Math.min(7, run.reachW) : (profile.campaignWon ? 7 : 1);
+  }
+  /* Step through to world w. With no journey going, a winner walks back into the finished one. false = start a new journey instead. */
+  function portal(profile, w) {
+    if (!(w >= 1 && w <= portalReach(profile))) return false;
+    if (!profile.run || profile.run.over) {
+      if (!profile.campaignWon) return false;
+      profile.run = profile.past ? JSON.parse(JSON.stringify(profile.past)) : Object.assign(newRun('campaign'), { reachW: 8, won: true });
+    }
+    var run = profile.run;
+    if (run.stage === 'map' && run.world !== w) travel(run, w, w === run.reachW ? run.reachB : 1);
+    return true;
+  }
+
   /* ---------------- between bars: wishes and the shop ---------------- */
 
   function wishOptions(run, rng) {
@@ -1349,6 +1384,7 @@
     newRun: newRun, trinket: trinket, has: has, boonCount: boonCount, pockets: pockets, maxDrinks: maxDrinks,
     drunkLimit: drunkLimit, passRisk: passRisk, sevenLevel: sevenLevel, barInfo: barInfo, Bar: Bar,
     migrateRun: migrateRun, isFrontier: isFrontier, cleared: cleared, canPlay: canPlay, travel: travel,
+    cocktail: cocktail, endlessOpen: endlessOpen, mix: mix, portalReach: portalReach, portal: portal,
     wishOptions: wishOptions, applyBoon: applyBoon, nextWorld: nextWorld, rollShop: rollShop,
     buyTrinket: buyTrinket, buyTip: buyTip, buyCoffee: buyCoffee, reroll: reroll, sellTrinket: sellTrinket, sellValue: sellValue
   };

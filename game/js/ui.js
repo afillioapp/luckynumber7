@@ -25,6 +25,7 @@
     else if (p[0] === 'me') c = V.picture(M.Wardrobe.figure(look, +p[1]), 5);
     else if (p[0] === 'wear') { sh = M.Wardrobe.ITEMS[p[1]][p[2]]; c = V.picture(p[1] === 'hat' ? sh.ops : p[1] === 'jacket' ? M.Wardrobe.jacketOps(p[2]) : p[1] === 'boots' ? M.Wardrobe.bootOps(p[2]) : M.Wardrobe.headOps({ hat: 'none', face: p[2] }, 0), 6); }
     else if (p[0] === 'medal') c = X.pixelate(A.medallionCanvas(+p[1], p[2] === '1'), 26, 26);
+    else if (p[0] === 'map') c = X.pixelate(A.mapCanvas(p[1], p[2] * 4, p[3] * 4), +p[2], +p[3]);
     else if (p[0] === 'backdrop') c = X.pixelate(A.backdropCanvas(p[1]), 240, 96);
     else if (p[0] === 'seven') c = M.Room.seven(p[1], { owned: p[3] !== '1' });
     return c;
@@ -41,6 +42,7 @@
     else if (p[0] === 'dicky') c = A.dickyPortraitCanvas(1, 'neutral');
     else if (p[0] === 'person') c = A.personCanvas(p[1], p[2]);
     else if (p[0] === 'medal') c = A.medallionCanvas(+p[1], p[2] === '1');
+    else if (p[0] === 'map') c = A.mapCanvas(p[1], p[2] * 4, p[3] * 4);
     else if (p[0] === 'backdrop') { c = A.backdropCanvas(p[1]); return (urlCache[key] = c.toDataURL('image/jpeg', 0.82)); }
     else if (p[0] === 'seven') c = A.sevenCanvas(p[1], +p[2], p[3] === '1');
     else c = A.canvas(4, 4);
@@ -73,7 +75,9 @@
     });
     var tip = $('tip');
     $('betbar').addEventListener('input', function (ev) {
-      onAct('stake', { n: +ev.target.value, live: true });
+      if (+ev.target.value) ev.target.value = Math.max(+ev.target.value, guide.blind);
+      guide.bet = +ev.target.value;
+      onAct('stake', { n: guide.bet, live: true });
       ev.target.style.setProperty('--p', ev.target.value / ev.target.max * 100 + '%');
       this.querySelector('label').innerHTML = betText(+ev.target.value, ev.target.max);
     });
@@ -107,13 +111,26 @@
       ? 'Endless night · bar ' + info.endlessN
       : 'World ' + info.worldId + ' · ' + info.world.name + ' · bar ' + info.barNo + ' of 7';
     $('where-bar').textContent = info.name;
+    function title(k, name) { return '<button class="panel-title" data-act="fold" data-k="' + k + '">' + esc(name) + '</button>'; }
     var h = '<div class="panel-kicker">Dealer' + (info.boss ? '<span class="boss-tag">Boss</span>' : '') + '</div>' +
-      '<div class="panel-title">' + esc(info.dealer) + '</div>' +
+      title('dealer', info.dealer) +
       '<div class="panel-text"><b>' + esc(info.gimName) + '.</b> ' + esc(info.gimText) + '</div>';
     if (borrow) h += '<div class="borrow">This hand he borrows <b>' + esc(D.GIMMICKS[borrow].name) + '</b>: ' + esc(D.GIMMICKS[borrow].text) + '</div>';
     $('dealer-panel').innerHTML = h;
-    $('pressure-panel').innerHTML = '<div class="panel-kicker">The pressure</div><div class="panel-title">' + esc(info.pressure.name) + '</div><div class="panel-text">' + esc(info.pressure.text) + '</div>';
+    $('pressure-panel').innerHTML = '<div class="panel-kicker">The pressure</div>' + title('pressure', info.pressure.name) + '<div class="panel-text">' + esc(info.pressure.text) + '</div>';
+    drawFolds();
   };
+  /* The two notes at the top fold away to just their names. Until you choose, the screen size decides. */
+  var folds = {};
+  function drawFolds() {
+    ['dealer', 'pressure'].forEach(function (k) {
+      var el = $(k + '-panel'), t = el.querySelector('.panel-text'); if (!t) return;
+      el.classList.toggle('folded', folds[k] === true); el.classList.toggle('unfolded', folds[k] === false);
+      el.querySelector('.panel-title').setAttribute('aria-expanded', String(getComputedStyle(t).display !== 'none'));
+    });
+  }
+  UI.setFolds = function (f) { folds = Object.assign({}, f); };
+  UI.fold = function (k) { folds[k] = getComputedStyle($(k + '-panel').querySelector('.panel-text')).display !== 'none'; drawFolds(); return folds; };
 
   function drunkWord(d, limit) {
     if (d <= 0) return 'Sober';
@@ -242,7 +259,7 @@
   UI.guide = function (g) { guide = g; drawGuide(); };
   UI.guideToggle = function (k) { guideOpen[k] = !guideOpen[k]; drawGuide(); };
   /* The voxel view bets on a slider above the Deal button; the chips themselves move on the table. */
-  function betText(n, chips) { return !chips ? 'No chips left. Win this hand to bet again.' : n ? 'Bet <b>' + n + '</b> of ' + chips + ' chips' : 'Slide to bet your chips'; }
+  function betText(n, chips) { return !chips ? 'No chips left. This hand is free.' : n ? 'Bet <b>' + n + '</b> of ' + chips + ' chips' : 'Slide in your blind: <b>' + guide.blind + '</b> or more'; }
   function drawBet(g) {
     var el = $('betbar'), on = g.open;
     el.classList.toggle('hidden', !on);
@@ -274,7 +291,7 @@
     var can = g.open && g.chips > 0, b = '<div class="g-amt"><b>' + g.bet + '</b> chips</div>';
     if (can) b += '<input type="range" id="bet-range" aria-label="Chips to bet" min="0" max="' + g.chips + '" value="' + g.bet + '"><div class="g-quick">' +
       [['None', 0], ['¼', 0.25], ['½', 0.5], ['All', 1]].map(function (q) { return '<button data-act="stake" data-n="' + Math.floor(g.chips * q[1]) + '">' + q[0] + '</button>'; }).join('') + '</div>';
-    b += '<div class="g-note">' + (can ? (g.bet ? 'Win +' + g.bet + ' · Lose \u2212' + g.bet : 'Bet chips on the next hand.') : g.open ? 'No chips left. Win this hand to bet again.' : g.bet ? 'Riding on this hand.' : 'No bet on this hand.') + '</div>';
+    b += '<div class="g-note">' + (can ? (g.bet ? 'Win +' + g.bet + ' · Lose \u2212' + g.bet : 'Your blind: ' + g.blind + ' or more.') : g.open ? 'No chips left. This hand is free.' : g.bet ? 'Riding on this hand.' : 'No bet on this hand.') + '</div>';
     var rows = '';
     for (var i = 9; i >= 0; i--) {
       rows += '<div class="g-hand' + (g.cat === i ? ' now' : '') + (S.setStake && i <= g.cat ? ' on' : '') + '"><span>' + P.CAT_NAMES[i] + '</span><span class="pts">' + g.points[i] + '</span><div>' +
@@ -476,7 +493,7 @@
   UI.settings = function (profile) {
     if (M.Room) M.Room.open = false;
     UI.screen('<div class="center veil"><div class="sheet narrow settings"><h1>Settings</h1>' + toggles(profile).replace(/<button /g, '<button class="btn ghost" ') +
-      '<button class="btn ghost" data-act="cursors">Mouse cursors</button><button class="btn ghost" data-act="help">How to play</button><button class="btn big" data-act="title">Back to the menu</button></div></div>');
+      '<button class="btn ghost" data-act="cursors">Mouse cursors</button><button class="btn ghost" data-act="decks">Card decks</button>' + (M.Room ? '<button class="btn ghost" data-act="player">Your clothes</button>' : '') + '<button class="btn ghost" data-act="achievements">Achievements</button><button class="btn ghost" data-act="help">How to play</button><button class="btn big" data-act="title">Back to the menu</button></div></div>');
   };
   function placeSpots() {
     var el = $('spots'); if (!el) return;
@@ -554,7 +571,8 @@
       '<dt>On the menu</dt><dd>' + info.drinks.map(function (id) { var d = D.DRINKS[id]; return esc(d.name) + ' <small>' + (d.fx && d.fx.randomMult ? '×?' : mult(d.mult)) + '</small>'; }).join(' · ') + '</dd>';
     if (info.mode !== 'endless') {
       var bt = bottleOf(profile, info.worldId, info.barNo);
-      h += '<dt>Your bottle</dt><dd>' + (bt ? fillBar(bt.fill) + (bt.ltd ? ' <span class="ltd">LIMITED</span>' : '') + (bt.fill < 1 ? ' <small>replay to pour a fuller one</small>' : '') : '<small>not yet won. Clear it fast to fill it to the brim; clear it in one hand for a limited edition.</small>') + '</dd>';
+      h += '<dt>Your bottle</dt><dd>' + (bt ? fillBar(bt.fill) + (bt.ltd ? ' <span class="ltd">LIMITED</span>' : '') + (bt.fill < 1 ? ' <small>replay to pour a fuller one</small>' : '') : '<small>not yet won. Clear it fast to fill it to the brim; clear it in one hand for a limited edition.</small>') +
+        (D.COCKTAIL.bottles.indexOf(info.worldId + '-' + info.barNo) >= 0 && !E.endlessOpen(profile) && !(bt && bt.fill >= D.COCKTAIL.need) ? ' <small><b>The endless cocktail needs this one ' + Math.round(D.COCKTAIL.need * 100) + '% full.</b></small>' : '') + '</dd>';
     }
     h += '</dl></div><div class="nums"><div class="panel-kicker">Win</div><div class="t">' + info.target + '</div><div>chips in ' + info.hands + ' hands</div><div style="margin-top:0.7em;color:#b9f0a0">Pays ' + money(info.reward) + (info.firstClear === false ? ' <small>(replay)</small>' : '') + '</div></div></div>';
     return h;
@@ -572,16 +590,18 @@
         h += '<button class="wtab' + (i === w.id ? ' on' : '') + (open ? '' : ' locked') + '"' + (open ? ' data-act="map-world" data-w="' + i + '"' : ' disabled') +
           ' data-tip="' + (open ? '<b>' + esc(D.WORLDS[i - 1].name) + '</b>' : 'Beat the boss of world ' + (i - 1) + ' to travel here') + '">' + img('medal:' + i + ':' + (open ? 0 : 1)) + '<span>' + (open ? esc(D.WORLDS[i - 1].name) : '? ? ?') + '</span></button>';
       }
-      h += '</div><div class="mapboard" style="background-image:url(' + UI.url('backdrop:' + w.key) + ')"><div class="maptitle"><div class="panel-kicker">World ' + w.id + ' of 7 · ' + esc(w.sub) + '</div><h1>' + esc(w.name) + '</h1></div>';
-      var d = 'M ' + STOPS[0][0] + ' ' + STOPS[0][1];
-      for (i = 1; i < 7; i++) { var a = STOPS[i - 1], b = STOPS[i], mx = (a[0] + b[0]) / 2; d += ' C ' + mx + ' ' + a[1] + ', ' + mx + ' ' + b[1] + ', ' + b[0] + ' ' + b[1]; }
+      var real = A.mapStops(w.key), at = real || STOPS;           // a world with a real map has its bars where they really are
+      h += '</div><div class="mapboard' + (real ? ' real' : '') + '" style="background-image:url(' + UI.url(real ? 'map:' + w.key + (root.innerWidth < 600 ? ':190:176' : ':420:126') : 'backdrop:' + w.key) + ')"><div class="maptitle"><div class="panel-kicker">World ' + w.id + ' of 7 · ' + esc(w.sub) + '</div><h1>' + esc(w.name) + '</h1></div>';
+      if (real) A.mapNames(w.key).forEach(function (n) { h += '<i class="sea" style="left:' + n[0] + '%;top:' + n[1] + '%">' + n[2] + '</i>'; });
+      var d = 'M ' + at[0][0] + ' ' + at[0][1];
+      for (i = 1; i < 7; i++) { var a = at[i - 1], b = at[i], mx = (a[0] + b[0]) / 2; d += ' C ' + mx + ' ' + a[1] + ', ' + mx + ' ' + b[1] + ', ' + b[0] + ' ' + b[1]; }
       h += '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="road" d="' + d + '"/><path class="road dash" d="' + d + '"/></svg>';
       var lv = drunkLevel(run.drunk, E.drunkLimit(run));
       w.bars.forEach(function (bar, k) {
         var b = k + 1, done = E.cleared(run, w.id, b), front = w.id === run.reachW && b === run.reachB, here = run.world === w.id && run.bar === b;
         var boss = !!D.GIMMICKS[bar.gim].boss, playable = done || front;
-        var cls = 'stop2' + (done ? ' done' : '') + (front ? ' front' : '') + (here ? ' here' : '') + (boss ? ' boss' : '') + (playable ? '' : ' locked');
-        h += '<button class="' + cls + '" style="left:' + STOPS[k][0] + '%;top:' + STOPS[k][1] + '%"' + (playable ? ' data-act="map-stop" data-b="' + b + '"' : ' disabled') +
+        var cls = 'stop2' + (done ? ' done' : '') + (front ? ' front' : '') + (here ? ' here' : '') + (boss ? ' boss' : '') + (playable ? '' : ' locked') + (real ? ' side-' + at[k][2] : '');
+        h += '<button class="' + cls + '" style="left:' + at[k][0] + '%;top:' + at[k][1] + '%"' + (playable ? ' data-act="map-stop" data-b="' + b + '"' : ' disabled') +
           ' data-tip="<b>' + esc(bar.name) + '</b><br>' + esc(bar.dealer) + (playable ? '' : '<br><i>Not yet</i>') + '">' +
           (front ? '<img class="token" src="' + UI.url(M.Voxels ? 'me:' + lv + ':' + JSON.stringify(look) : 'player:' + lv) + '" alt="">' : '') +
           '<span class="medal">' + ico(playable ? w.icons[k] : '🔒') + '<span class="no">' + b + '</span></span>' +
@@ -729,6 +749,30 @@
     UI.screen(h);
   };
 
+  /* The portal in the room: every world you have reached is a step away. */
+  UI.portal = function (profile) {
+    var reach = E.portalReach(profile), run = profile.run && !profile.run.over ? profile.run : null;
+    var h = '<div class="center veil"><div class="sheet"><div class="statline" style="justify-content:space-between"><div><div class="panel-kicker">' + reach + ' of 7 worlds open</div><h1>The time portal</h1></div><button class="btn ghost" data-act="back">Back</button></div><div class="gates">';
+    D.WORLDS.forEach(function (w) {
+      var open = w.id <= reach, got = w.bars.filter(function (b, k) { return bottleOf(profile, w.id, k + 1); }).length;
+      h += '<button class="gate" ' + (open ? 'data-act="portal-go" data-w="' + w.id + '"' : 'disabled') + '><i style="background-image:' + (open ? 'url(' + UI.url('backdrop:' + w.key) + ')' : 'none') + '"></i><b>' + (open ? esc(w.name) : '? ? ?') + '</b><small>' +
+        (open ? (run && run.world === w.id ? 'You are here · ' : '') + got + '/7 bottles' : 'Beat the boss of world ' + (w.id - 1)) + '</small></button>';
+    });
+    UI.screen(h + '</div></div></div>');
+  };
+
+  /* The locked door to the endless night: what to pour, and how full each bottle must be. */
+  UI.cocktail = function (profile) {
+    var c = E.cocktail(profile), need = Math.round(D.COCKTAIL.need * 100);
+    var h = '<div class="center veil"><div class="sheet"><div class="statline" style="justify-content:space-between"><div><div class="panel-kicker">The door to the endless night is locked</div><h1>' + esc(D.COCKTAIL.name) + '</h1></div><button class="btn ghost" data-act="back">Back</button></div>' +
+      '<p>It opens for one cocktail: a bottle from every world, each sealed at least <b>' + need + '%</b> full. Beat a bar in fewer hands to seal a fuller bottle, and replay it to try again. You keep the bottles.</p><div class="recipe">';
+    c.items.forEach(function (i) {
+      h += '<div class="pour' + (i.ok ? ' ok' : '') + '">' + img(bottleKey(profile, i.w, i.b)) + '<div><b>' + esc(i.name) + '</b><small>' + esc(D.WORLDS[i.w - 1].name) + ' · bar ' + i.b + '</small>' +
+        '<span class="fill" style="--need:' + need + '%"><span style="width:' + Math.round(i.fill * 100) + '%"></span></span><small>' + (i.ok ? 'Ready · ' + Math.round(i.fill * 100) + '%' : (i.fill ? Math.round(i.fill * 100) + '% of the ' + need + '% it needs' : 'Not won yet')) + '</small></div></div>';
+    });
+    UI.screen(h + '</div><div class="rowbtns" style="justify-content:center;margin-top:1em"><button class="btn big" data-act="mix"' + (c.ready ? '' : ' disabled') + '>' + (c.ready ? 'Mix it' : c.n + ' of 7 bottles ready') + '</button></div></div></div>');
+  };
+
   /* The ladies' portraits, each with what she can do. */
   UI.ladies = function (profile, backAct) {
     var h = '<div class="center veil"><div class="sheet"><div class="statline" style="justify-content:space-between"><div><div class="panel-kicker">' + countSevens(profile) + ' of 7 won</div><h1>The Sevens of Hearts</h1></div><button class="btn ghost" data-act="' + backAct + '">Back</button></div><div class="ladies">';
@@ -795,6 +839,7 @@
       '<li>Each world has its own <b>pressure</b> that punishes slow, safe play, and each dealer has a trick.</li>' +
       '<li>Beat a world’s boss to win its <b>Seven of Hearts</b> (a power you play from the right edge) and make a <b>wish</b>.</li>' +
       '<li>Lose a bar and you can try it again at once, with half your cash. Your discards lie <b>face-down</b>: remember what you threw away.</li>' +
+      '<li>The door to the <b>endless night</b> opens for one cocktail: a bottle from every world, each sealed at least ' + Math.round(D.COCKTAIL.need * 100) + '% full. Click the door to read the recipe.</li>' +
       '<li>At the river you may go <b>All in</b> once per bar: double proof, but a loss costs half your chips.</li>' +
       '<li>From world 2 on, a <b>clock</b> limits how long you may take to pair your cards. It gets shorter every world.</li>' +
       '<li>Earn ' + D.BIG_BET.unlockAt + ' <b>achievements</b> to unlock <b>The Big Bet</b>: one pair, four cards mucked before the flop, triple proof.</li>' +
@@ -807,62 +852,59 @@
     UI.modal('<div class="sheet narrow" style="text-align:center"><h1>Paused</h1><div style="display:flex;flex-direction:column;gap:0.6em;align-items:center;margin-top:1em">' +
       '<button class="btn big" data-act="resume">Back to the table</button>' +
       '<button class="btn ghost" data-act="help">How to play</button>' +
-      '<button class="btn ghost" data-act="achievements">Achievements</button>' +
-      '<button class="btn ghost" data-act="decks">Card decks</button>' +
-      '<button class="btn ghost" data-act="cursors">Mouse cursors</button>' +
-      (M.Room ? '<button class="btn ghost" data-act="player">Your clothes</button>' : '') +
       '<button class="btn ghost" data-act="sound">Sound: ' + (profile.settings.sound ? 'on' : 'off') + '</button>' +
-      '<button class="btn ghost" data-act="music">Music: ' + (profile.settings.music !== false ? 'on' : 'off') + '</button>' +
-      '<button class="btn ghost" data-act="ambience">Bar noise: ' + (profile.settings.ambience !== false ? 'on' : 'off') + '</button>' +
       '<button class="btn ghost" data-act="quit">Leave the bar</button>' +
-      '<p class="sub" style="max-width:26em">Leaving takes you back to the menu. This bar starts over when you return.</p></div></div>');
+      '<p class="sub" style="max-width:26em">Leaving takes you back to the menu. This bar starts over when you return. Music, decks and the rest are in the main menu, under Settings.</p></div></div>');
   };
 
   /* ---------------- the deck editor: one customizable deck per world ---------------- */
   var DECK_COLOR_LABELS = [['red', 'Hearts and diamonds'], ['black', 'Spades and clubs'], ['paper', 'Card paper'], ['back', 'Card back'], ['back2', 'Back trim']];
   var DECK_RANK_LABELS = [['J', 'Jack'], ['Q', 'Queen'], ['K', 'King'], ['A', 'Ace']];
+  var deckSuit = '';                                           // '' = all four suits, or one of them
+  UI.deckSuit = function (s) { deckSuit = /^[0-3]$/.test(s) ? s : ''; };
   UI.decks = function (profile, w) {
     var dk = A.deckFor(w), pics = A.deckPictures(w), open = A.deckUnlocked(w), i;
     var h = '<div class="center veil"><div class="sheet deckedit"><div class="panel-kicker">Card decks</div><h1>' + esc(D.WORLDS[w - 1].name) + ' deck</h1><div class="wtabs">';
     for (i = 1; i <= 7; i++) h += '<button class="wtab' + (i === w ? ' on' : '') + (A.deckUnlocked(i) ? '' : ' locked') + '" data-act="deck-world" data-w="' + i + '" aria-label="' + esc(D.WORLDS[i - 1].name) + (A.deckUnlocked(i) ? '' : ' (locked)') + '" data-tip="<b>' + esc(D.WORLDS[i - 1].name) + '</b>' + (A.deckUnlocked(i) ? '' : '<br>Complete this world to unlock its deck') + '">' + img('medal:' + i + ':0') + '<span>' + esc(D.WORLDS[i - 1].name) + '</span></button>';
-    h += '</div><div class="deckrow"><div class="deckprev" aria-label="Preview">';
-    ['F:14:0', 'F:13:1', 'F:12:2', 'F:11:3', 'F:7:1', 'B'].forEach(function (k) {
-      h += '<img src="' + (M.Pixel || A).cardCanvas(k, w).toDataURL() + '" alt="" draggable="false">';
+    h += '</div><form id="deck-form" onsubmit="return false">' + (open ? '<div class="suits" role="group" aria-label="Which suit to change">' + [['', 'All suits'], ['0', 'Spades'], ['1', 'Hearts'], ['2', 'Diamonds'], ['3', 'Clubs']].map(function (s) {
+      return '<button type="button" class="btn ghost small" data-act="deck-suit" data-s="' + s[0] + '" aria-pressed="' + (deckSuit === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>' : '') + '<div class="skins">';
+    function card(k) { return '<img src="' + (M.Pixel || A).cardCanvas(k, w).toDataURL() + '" alt="" draggable="false">'; }
+    /* One picture you can turn over with the arrows, or replace with your own. */
+    function skin(field, title, pic, cur, mixed) {
+      var ids = pics.filter(function (p) { return p.id !== 'custom' || dk.imgs[field]; }), n = 0;
+      ids.forEach(function (p, k) { if (p.id === cur) n = k; });
+      function turn(d, label, t) { return '<button type="button" class="btn ghost small" data-act="deck-set" data-field="' + field + '" data-value="' + ids[(n + d + ids.length) % ids.length].id + '" data-key="' + field + d + '" aria-label="' + label + ' picture for ' + title + '">' + t + '</button>'; }
+      return '<div class="skin">' + pic + '<b>' + title + '</b>' + (open ? '<div class="turn">' + turn(-1, 'Previous', '&lt;') + '<span>' + (mixed ? 'Mixed' : esc(field === 'T' && cur === 'classic' ? 'Golden 7' : ids[n].name.replace('\u2026', ''))) + '<small>' + (n + 1) + '/' + ids.length + '</small></span>' + turn(1, 'Next', '&gt;') + '</div>' +
+        '<button type="button" class="btn ghost small" data-act="deck-upload" data-rank="' + field + '">Your own</button>' : '') + '</div>';
+    }
+    [14, 13, 12, 11].forEach(function (r, k) {
+      var L = DECK_RANK_LABELS[3 - k], own = dk[L[0] + deckSuit], mixed = !deckSuit && [0, 1, 2, 3].some(function (s) { return dk[L[0] + s] && dk[L[0] + s] !== dk[L[0]]; });
+      h += skin(L[0] + deckSuit, L[1], card('F:' + r + ':' + (deckSuit || k)), own || dk[L[0]], mixed);
     });
-    if (S.tableCentre) h += '<img class="centre" src="' + S.tableCentre(w).toDataURL() + '" alt="The centre of the boss\u2019s table" draggable="false">';
+    if (S.tableCentre) h += skin('T', esc(D.WORLDS[w - 1].bars[6].dealer) + '\u2019s table', '<img class="centre" src="' + S.tableCentre(w).toDataURL() + '" alt="" draggable="false">', dk.T);
+    h += '<div class="skin">' + card('B') + '<b>Card back</b></div></div><div class="pips" aria-hidden="true">';
+    for (i = 10; i >= 2; i--) h += card('F:' + i + ':' + (deckSuit || i % 4));
+    h += '</div>';
     if (!open) {
-      h += '</div><div class="deckform"><p class="deck-locked">\ud83d\udd12 <b>Locked.</b> Beat ' + esc(D.WORLDS[w - 1].bars[6].dealer) + ' to complete ' + esc(D.WORLDS[w - 1].name) +
+      UI.screen(h + '<p class="deck-locked">\ud83d\udd12 <b>Locked.</b> Beat ' + esc(D.WORLDS[w - 1].bars[6].dealer) + ' to complete ' + esc(D.WORLDS[w - 1].name) +
         (M.Pixel ? '. Then you can change this deck\u2019s colours and pictures, and what is painted in the middle of the boss\u2019s table, or use your own.</p>' : ' and unlock its own deck: its characters on the Jack, Queen, King and Ace, its colours and its lettering. Until then this world plays with the classic deck.</p>') +
-        '<div class="rowbtns"><button type="button" class="btn" data-act="back">Done</button></div></div></div></div></div>';
-      UI.screen(h);
+        '<div class="rowbtns"><button type="button" class="btn" data-act="back">Done</button></div></form></div></div></div>');
       return;
     }
-    h += '</div><form class="deckform" id="deck-form" onsubmit="return false">';
+    h += '<div class="inks">';
     if (!M.Pixel) h += '<label class="drow"><span>Font</span><select data-field="font">' + A.DECK_FONTS.map(function (f) {
       return '<option value="' + f.id + '"' + (f.id === dk.font ? ' selected' : '') + ' style="font-family:' + esc(f.stack) + '">' + esc(f.name) + '</option>';
     }).join('') + '</select></label>';
-    h += '<fieldset><legend>Colours</legend>';
-    DECK_COLOR_LABELS.forEach(function (c) { h += '<label class="drow"><span>' + c[1] + '</span><input type="color" data-field="' + c[0] + '" value="' + dk[c[0]] + '"></label>'; });
-    h += '</fieldset><fieldset><legend>Pictures</legend>';
-    DECK_RANK_LABELS.forEach(function (r) {
-      var cur = dk[r[0]], groups = {};
-      pics.forEach(function (p) { (groups[p.group] = groups[p.group] || []).push(p); });
-      h += '<label class="drow"><span>' + r[1] + '</span><select data-field="' + r[0] + '">';
-      Object.keys(groups).forEach(function (g) {
-        h += '<optgroup label="' + esc(g) + '">' + groups[g].map(function (p) { return '<option value="' + p.id + '"' + (p.id === cur ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</optgroup>';
-      });
-      h += '</select><button type="button" class="btn ghost small" data-act="deck-upload" data-rank="' + r[0] + '">Upload</button></label>';
-    });
-    if (S.tableCentre) h += '<label class="drow"><span>' + esc(D.WORLDS[w - 1].bars[6].dealer) + '\u2019s table</span><select data-field="T">' + pics.map(function (p) { return '<option value="' + p.id + '"' + (p.id === dk.T ? ' selected' : '') + '>' + esc(p.id === 'classic' ? 'Golden 7' : p.name) + '</option>'; }).join('') + '</select><button type="button" class="btn ghost small" data-act="deck-upload" data-rank="T">Upload</button></label>';
-    h += '</fieldset><input type="file" id="deck-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>' +
-      '<div class="rowbtns"><button type="button" class="btn ghost" data-act="deck-reset">Reset to the world\u2019s deck</button><button type="button" class="btn" data-act="back">Done</button></div>' +
-      '</form></div></div></div>';
+    DECK_COLOR_LABELS.forEach(function (c) { h += '<label class="drow"><input type="color" data-field="' + c[0] + '" value="' + dk[c[0]] + '"><span>' + c[1] + '</span></label>'; });
+    h += '</div><input type="file" id="deck-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>' +
+      '<div class="rowbtns"><button type="button" class="btn ghost" data-act="deck-reset">Reset to the world\u2019s deck</button><button type="button" class="btn" data-act="back">Done</button></div></form></div></div></div>';
+    var held = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.key;
     UI.screen(h);
     var form = $('deck-form'), file = $('deck-file');
+    if (held && (held = form.querySelector('[data-key="' + held + '"]'))) held.focus();   // the arrows keep the keyboard's place
     form.addEventListener('change', function (ev) {
       var f = ev.target.dataset && ev.target.dataset.field;
       if (!f) return;
-      if (ev.target.value === 'custom' && !dk.imgs[f]) { ev.target.value = dk[f]; file.dataset.rank = f; file.value = ''; file.click(); return; } // no picture yet: ask for one
       onAct('deck-set', { field: f, value: ev.target.value });
     });
     file.addEventListener('change', function () {

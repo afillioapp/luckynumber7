@@ -468,8 +468,6 @@ b { font-weight: 700; }
 /* ---- deck editor ---- */
 .sheet.deckedit { width: min(64em, 96vw); }
 .deckrow { display: flex; gap: 1.4em; align-items: flex-start; }
-.deckprev { flex: 1.1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6em; }
-.deckprev img { width: 100%; filter: drop-shadow(0 0.3em 0.4em rgba(0, 0, 0, 0.5)); }
 .deckform { flex: 1; display: flex; flex-direction: column; gap: 0.6em; }
 .deckform fieldset { border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 0.6em; padding: 0.4em 0.8em 0.7em; margin: 0; display: flex; flex-direction: column; gap: 0.45em; }
 .deckform legend { color: var(--accent); font-family: var(--display); letter-spacing: 0.06em; font-size: 0.85em; padding: 0 0.4em; }
@@ -480,7 +478,6 @@ b { font-weight: 700; }
 .deckform .rowbtns { display: flex; gap: 0.5em; flex-wrap: wrap; justify-content: flex-end; margin-top: 0.3em; }
 @media (max-width: 900px) {
   .deckrow { flex-direction: column; }
-  .deckprev { width: 100%; grid-template-columns: repeat(6, 1fr); }
 }
 .deck-locked { background: rgba(0, 0, 0, 0.4); border: 1px dashed color-mix(in srgb, var(--accent) 50%, transparent); border-radius: 0.6em; padding: 1em; line-height: 1.5; }
 
@@ -731,8 +728,19 @@ body:not(.voxel) #prize.stand::after { content: ""; position: absolute; left: 50
 /* before the deal, the slider and Deal sit in the middle of the table; during a hand the button is centred at the bottom, clear of the cards */
 #actions { position: relative; } #betbar { position: absolute; left: 50%; bottom: calc(100% + 0.8em); transform: translateX(-50%); box-sizing: border-box; }
 @media (orientation: portrait) and (max-width: 600px) { .voxel #actions { grid-column: 1 / -1; grid-row: 3; } .voxel #actions .btn.big { flex: 0 1 16em; } }
-.voxel #actions:has(#betbar:not(.hidden)) { position: fixed; left: 50%; top: 67%; transform: translateX(-50%); flex-direction: column-reverse; align-items: center; justify-content: flex-end; }
-.voxel #actions:has(#betbar:not(.hidden)) .btn { flex: none; }
+.voxel [data-need="order"] #actions, .voxel [data-need="arrange"] #actions, .voxel [data-need="done"] #actions { position: fixed; left: 50%; top: 67%; transform: translateX(-50%); flex-direction: column-reverse; align-items: center; justify-content: flex-end; }
+.voxel [data-need="arrange"] #actions { top: 44%; }
+.voxel [data-need="order"] #actions .btn, .voxel [data-need="arrange"] #actions .btn, .voxel [data-need="done"] #actions .btn { flex: none; }
+/* a real map: small pins, names beside them */
+.mapboard.real { background-size: 100% 100%; } .mapboard.real::before { background: none; }
+.mapboard.real .road { stroke: rgba(90, 20, 14, 0.35); stroke-width: 7px; } .mapboard.real .road.dash { stroke: #b3261e; stroke-width: 4px; stroke-dasharray: 8px 7px; }
+.mapboard.real .maptitle { top: auto; bottom: 0.7em; }
+.sea { position: absolute; transform: translate(-50%, -50%); color: #3d2a14; opacity: 0.75; font-size: 0.8em; letter-spacing: 0.12em; white-space: nowrap; pointer-events: none; }
+.mapboard.real .stop2 .medal { font-size: 0.85em; } .mapboard.real .stop2.boss .medal { font-size: 0.95em; } .mapboard.real .stop2 .no { font-size: 0.75em; }
+.mapboard.real .stop2 .lbl { position: absolute; margin: 0; top: calc(100% + 0.5em); width: max-content; max-width: 10em; } .mapboard.real .stop2.locked { filter: grayscale(0.7) brightness(0.8); }
+.mapboard.real .side-r .lbl { top: 50%; left: calc(100% + 0.5em); transform: translateY(-50%); } .mapboard.real .side-l .lbl { top: 50%; right: calc(100% + 0.5em); transform: translateY(-50%); }
+.mapboard.real .stop2 .mini { height: 1.7em; right: -0.9em; top: -0.9em; } .mapboard.real .stop2 .token { height: 4.2em; } .mapboard.real .stop2.here { z-index: 3; }
+@media (max-width: 900px) { .sea { display: none; } .mapboard.real .stop2 .medal { font-size: 0.7em; } }
 
 .shelfrow .b.ltd { display: block; padding: 0; background: none; border: 0; letter-spacing: 0; color: inherit; font: inherit; }
 .voxel .shelfrow .b img { width: 88%; object-fit: contain; object-position: 50% 100%; }
@@ -767,19 +775,50 @@ body:not(.voxel) #prize.stand::after { content: ""; position: absolute; left: 50
 @media (max-aspect-ratio: 4/5) { #mainmenu { justify-content: space-between; align-items: center; padding: 9vh 6vw 5vh; } #mainmenu h1 { text-align: center; font-size: 2.9em; } }
 @media (max-height: 520px) { #mainmenu { gap: 0.7em; padding-top: 2vh; padding-bottom: 2vh; } #mainmenu nav { gap: 0.4em; } #mainmenu nav button { padding: 0.42em 0.9em; } }
 .settings { display: flex; flex-direction: column; gap: 0.6em; align-items: center; text-align: center; } .settings .btn { min-width: 15em; }
-.homebar { right: 0 !important; } .deckprev .centre { image-rendering: pixelated; aspect-ratio: 1; height: auto; object-fit: contain; }
+.homebar { right: 0 !important; }
 @media (min-width: 901px) and (min-height: 700px) { .voxel #drink-menu.show { top: 21em; } }
 @media (max-aspect-ratio: 4/5) { .spot[data-act="dicky"] span { bottom: auto; top: -0.9em; } }
 
 /* ---------- poker hands: a ladder in the bottom right corner that fills up to your hand ---------- */
-.voxel #guide:has(.g-ladder) { top: auto; bottom: 5.4em; width: auto; }
-.g-ladder { pointer-events: auto; display: flex; flex-direction: column; gap: 2px; padding: 3px; border: 0; background: #120a0e; font: inherit; position: relative; cursor: var(--cur-hand, pointer); }
-.g-ladder span { padding: 0.12em 0.6em; font-size: 0.86em; line-height: 1.1; text-align: right; white-space: nowrap; color: #b39c94; background: #2b1a22; transition: background 0.2s, color 0.2s; transition-delay: calc(var(--i) * 45ms); }
+.voxel #guide:has(.g-ladder) { top: auto; bottom: 0; left: 0; right: 0; width: auto; align-items: stretch; } .voxel #bottom { bottom: 1.7em; } .voxel #timer { position: fixed; top: calc(44% + 4.8em); bottom: auto; }
+.g-ladder { pointer-events: auto; display: flex; flex-direction: row-reverse; gap: 2px; padding: 3px; border: 0; background: #120a0e; font: inherit; position: relative; cursor: var(--cur-hand, pointer); }
+.g-ladder span { flex: 1 1 0; min-width: 0; padding: 0.3em 0; font-size: 0.86em; line-height: 1.1; text-align: center; white-space: nowrap; color: #b39c94; background: #2b1a22; transition: background 0.2s, color 0.2s; transition-delay: calc(var(--i) * 45ms); }
 .g-ladder span.on { background: #c98a2b; color: #1c0f08; } .g-ladder span.now { background: #ffd76a; box-shadow: 0 0 0 2px #fff3c4; }
 .voxel .g-hand.on { background: rgba(201, 138, 43, 0.35); }
 .voxel .g-hand.now { background: rgba(255, 215, 106, 0.5); }
 /* small screens: a bare meter with a wider touch area */
-@media (max-width: 999px), (max-height: 599px) { .g-ladder::after { content: ""; position: absolute; inset: 0 0 0 -1.2em; } .g-ladder span { width: 1.5em; height: 0.95em; padding: 0; overflow: hidden; text-indent: 9em; } }
-@media (orientation: portrait) and (max-width: 999px) { .voxel #guide:has(.g-ladder) { top: 46.5%; bottom: auto; } .g-ladder span { height: 1.15em; } }
+@media (max-width: 999px), (max-height: 599px) { .g-ladder::after { content: ""; position: absolute; inset: -0.8em 0 0 0; } .g-ladder span { height: 1em; padding: 0; font-size: 0.8em; overflow: hidden; } .voxel #bottom { bottom: 1.2em; } }
+@media (max-width: 760px) { .g-ladder span { color: transparent !important; } }
 @media (prefers-reduced-motion: reduce) { .g-ladder span { transition: none; } }
 @media (orientation: portrait) and (max-width: 600px) { #goal-label { white-space: nowrap; gap: 0.3em; } #goal-label .display { font-size: 0.8em; } #goal-label b { font-size: 1.4em; } #goal-label .of { font-size: 1em; } }
+
+/* the dealer and pressure notes fold away */
+button.panel-title { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1.1em; font-weight: 700; text-align: left; cursor: var(--cur-hand, pointer); }
+button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; color: var(--accent); } button.panel-title[aria-expanded="true"]::after { content: "\25BE"; }
+.folded :is(.panel-text, .panel-kicker, .borrow) { display: none !important; } .unfolded .panel-text { display: block !important; }
+#dealer-panel.folded, #pressure-panel.folded { width: auto; padding-top: 0.4em; padding-bottom: 0.4em; }
+.voxel .mapboard.real .stop2.boss .medal { width: 3.5em; height: 3.5em; }
+@media (max-width: 900px) { .voxel .mapboard.real .stop2 .medal { font-size: 0.72em; } }
+.voxel #bottom { background: none; } .voxel #tally { margin-bottom: 1.9em; }
+@media not all and (orientation: portrait) and (max-width: 600px) { .voxel #hint { grid-column: 3; } }
+@media not all and (orientation: portrait) and (max-width: 600px) { .voxel #hint { max-width: 23em; } }
+@media (orientation: portrait) and (max-width: 600px) { .voxel #tally { margin-bottom: 1.1em; } .voxel [data-need="done"] #actions { z-index: 3; } }
+
+/* the portal's worlds and the endless cocktail */
+.gates, .recipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5em, 1fr)); gap: 0.7em; margin-top: 0.8em; }
+.gate { pointer-events: auto; cursor: var(--cur-hand, pointer); font: inherit; color: #f6ead2; text-align: left; padding: 0 0 0.6em; border: 0; background: #3d2530; }
+.gate i { display: block; height: 5em; margin-bottom: 0.5em; background: #160d1c center / cover; image-rendering: pixelated; } .gate :is(b, small) { display: block; padding: 0 0.7em; } .gate b { color: #ffd76a; }
+.gate:not(:disabled):is(:hover, :focus-visible) { box-shadow: 0 0 0 3px #54d6ff; } .gate:disabled { opacity: 0.6; cursor: var(--cur, default); }
+.pour { display: flex; gap: 0.8em; align-items: center; padding: 0.6em 0.8em; background: rgba(61, 37, 48, 0.9); } .pour img { height: 4.6em; width: 3.6em; object-fit: contain; } .pour > div { flex: 1; min-width: 0; } .pour :is(b, small) { display: block; }
+.pour .fill { position: relative; display: block; width: 100%; margin: 0.35em 0; } .pour .fill::after { content: ""; position: absolute; left: var(--need); top: -2px; bottom: -2px; width: 3px; background: #ffe9c4; } .pour.ok { box-shadow: inset 0 0 0 3px #6fbf4a; }
+.spot[data-act="portal"] span { bottom: auto; top: 0.2em; }
+
+/* the deck table: turn a picture over with the arrows, suit by suit */
+.suits { display: flex; flex-wrap: wrap; gap: 0.4em; justify-content: center; margin: 0.4em 0 0.8em; } #screen .suits .btn[aria-pressed="true"] { background: #f2bd4a; color: #2a1405; }
+.skins { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.8em; align-items: start; }
+.skin { display: flex; flex-direction: column; align-items: center; gap: 0.35em; text-align: center; min-width: 0; } .skin > img { width: 100%; max-width: 8.5em; aspect-ratio: 5 / 7; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0.3em 0.4em rgba(0, 0, 0, 0.5)); transition: transform 0.15s; } .skin:hover > img { transform: translateY(-4px) rotate(-1.5deg); }
+.turn { display: flex; align-items: center; gap: 0.3em; width: 100%; } .turn span { flex: 1; min-width: 0; font-size: 0.8em; line-height: 1.15; } .turn small { display: block; color: var(--dim); } .turn .btn { padding: 0.5em 0.7em; }
+.pips { display: flex; justify-content: center; margin: 0.9em 0; } .pips img { width: 4.6em; margin-left: -1.1em; image-rendering: pixelated; }
+.inks { display: flex; flex-wrap: wrap; gap: 0.5em 1.4em; justify-content: center; margin-bottom: 0.8em; } .inks .drow > span { flex: none; }
+@media (max-width: 700px) { .skins { grid-template-columns: repeat(2, 1fr); } .skin > img { max-width: 6.5em; } .pips img { width: 3.4em; } }
+@media (max-width: 700px) { .voxel .wtab { width: 2.9em; } .voxel .wtab img { width: 2.4em; height: 2.4em; } }

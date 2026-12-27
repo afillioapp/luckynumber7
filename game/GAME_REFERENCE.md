@@ -465,6 +465,7 @@ Dealers are cartoon characters who change expression as the game goes (neutral, 
 
 Notes:
 - **House chips:** you start every bar with 10% of its target in chips (15 in the first saloon). They count towards the target, and you can bet them on the first hand.
+- **The blind:** no deal without a bet of at least 2% of the target (3 chips in the first saloon). With fewer chips you put in what you have; with none the hand is free.
 - Hands per bar are changed by: Pocket Watch +1, A Longer Night +1 each, and the Early closing gimmick −1.
 - **Pairing clock:** a countdown while you arrange your pairs. When it runs out, your pairs are kept as they are and the flop is turned.
 
@@ -472,7 +473,7 @@ Notes:
 
 ## 13. The map and travel
 
-- Each world is drawn as a road with 7 stops (bars), with tabs to switch between the worlds you have reached.
+- The Wild West is a real map with every bar where it really is; the other worlds are drawn as a road with 7 stops (bars), with tabs to switch between the worlds you have reached.
 - You can **walk into the next unbeaten bar**, or **replay any bar you've beaten**.
 - A replay pays half cash and doesn't move you forward, but it can earn a fuller bottle.
 - Losing never moves you back: you stay at the bar you lost.
@@ -511,7 +512,8 @@ Reaching **10 achievements unlocks the Big Bet**.
 
 ## 16. Endless mode ("The Endless Night")
 
-- Available from the title screen at any time, and also reached through the "One more drink" final wish.
+- **Locked behind a cocktail, "The Last Call"** (`COCKTAIL` in `data.js`): Havana Gold Rum (1-5), Floating Garden Cup (2-3), Cryo-Vodka (3-5), Gatehouse Red (4-3), Pearl Wine (5-3), Asphodel Mead (6-4) and Chalice of the Sun (7-5), each at least 75% full. Mixing keeps the bottles and opens the night for good. A save that already has an endless night or an endless best stays open.
+- The "One more drink" final wish leads to the door, which shows the recipe while it is locked. The time portal in the room lets a winner go back for fuller bottles.
 - Starts with $20. All 7 Sevens of Hearts and the Big Bet are available from the start.
 - Each bar is set in a random world with a random regular gimmick. **Every 5th bar** is a random boss gimmick (any of the 13 bosses, Zeus included).
 - **Target for bar n:** 150 × 1.32^(n−1), rounded to the nearest 10. Examples: bar 1 = 150, bar 5 = 460, bar 10 = 1,820, bar 15 = 7,310, bar 20 = 29,310.

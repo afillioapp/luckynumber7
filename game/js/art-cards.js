@@ -189,7 +189,7 @@
     }
     var label = P.RANK_CHARS[r];
     index(ctx, label, color, function (c, x, y, sz) { if (fuzzy) blob(c, x, y, sz, color); else suit(c, s, x, y, sz, color); }, 2, font, !!art);
-    var pic = r > 10 ? picSource(dk[RANK_KEYS[r]], worldId || 1, dk, RANK_KEYS[r]) : null;
+    var pic = r > 10 ? A.deckPic(worldId || 1, r, dk, s) : null;
     if (pic) { picturePanel(ctx, pic, color, mode === 'G' ? '#fff6cf' : dk.paper, pip); return; }
     if (r <= 10) {
       PIPS[r].forEach(function (p) { pip(BX + BW * p[0], BY + BH * p[1], 58, !!p[2]); });
@@ -364,6 +364,7 @@
       if (k === 'paper') dk.paperSet = true;
       if (k === 'back' || k === 'back2') dk.packBack = false;
     }
+    for (k in o) if (/^[JQKA][0-3]$/.test(k) && A.deckValid(k, o[k]) && ids.indexOf(o[k]) >= 0) dk[k] = o[k];   // one suit's own picture
     dk.imgs = o.imgs || {};
     return dk;
   };
@@ -411,7 +412,7 @@
     if (typeof v !== 'string') return false;
     if (field === 'font') return DECK_FONTS.some(function (f) { return f.id === v; });
     if (field === 'red' || field === 'black' || field === 'paper' || field === 'back' || field === 'back2') return /^#[0-9a-f]{6}$/i.test(v);
-    if (field === 'J' || field === 'Q' || field === 'K' || field === 'A' || field === 'T') {
+    if (/^([JQKA][0-3]?|T)$/.test(field)) {
       if (v === 'classic' || v === 'emblem' || v === 'dicky' || v === 'custom') return true;
       if (v.indexOf('p:') === 0) return PEOPLE.hasOwnProperty(v.slice(2));
       if (v.indexOf('lady:') === 0) return D.SEVEN_ORDER.indexOf(v.slice(5)) >= 0;
@@ -454,7 +455,9 @@
   A.worldDeck = function (w) { return WORLD_DECKS[w]; };
   /* The picture in the middle of a boss's table (null = the plain golden 7). The player can change it once the boss is beaten. */
   A.tablePic = function (w) { var dk = unlockedDecks[w] ? A.deckFor(w) : Object.assign({ T: 'emblem', imgs: {} }, WORLD_DECKS[w]); return picSource(dk.T, w, dk, 'T'); };
-  A.deckPic = function (w, rank, dk) { var rk = RANK_KEYS[rank]; return rk ? picSource(dk[rk], w, dk, rk) : null; };
+  /* Which picture a court card or ace shows: its suit's own, or the one for all four suits. */
+  A.deckPick = function (dk, rank, s) { var rk = RANK_KEYS[rank]; return dk[rk + s] || dk[rk]; };
+  A.deckPic = function (w, rank, dk, s) { var rk = RANK_KEYS[rank]; return rk ? picSource(A.deckPick(dk, rank, s), w, dk, dk[rk + s] ? rk + s : rk) : null; };
   /* A court card or ace drawn as a framed picture, with the suit on a badge at the bottom. */
   function picturePanel(ctx, src, color, paperColor, pip) {
     var fx = BX + BW * 0.21, fy = BY + BH * 0.14, fw = BW * 0.58, fh = BH * 0.70; // same frame as the classic court cards, clear of the corner index

@@ -145,7 +145,7 @@
     UI.setTheme(world);
     showCursor(world.id);
     Au.music(world.key);
-    Au.ambience(world.id, info ? world.bars.findIndex(function (b) { return b.name === info.name; }) + 1 : 1);
+    Au.ambience(info ? world.id : 0, info ? world.bars.findIndex(function (b) { return b.name === info.name; }) + 1 : 1);
     themeKey = key;
     S.fadeTo(0, 0.5);
     dress();
@@ -235,13 +235,14 @@
   /* The best hand you can see right now; hidden cards never count, so the ladder gives nothing away. */
   function bestSeen() { return Math.max.apply(null, (bar.snap().hints || []).map(function (x) { return x ? x.cat : -1; }).concat(-1)); }
   function showGuide(h) {
-    UI.guide({ bet: h.bet, chips: bar.chips, open: h.need === 'order', cat: h.need === 'done' ? (h.result ? h.result.player.cat : -1) : S.setStake ? bestSeen() : -1,
+    UI.guide({ blind: bar.blind(), bet: h.bet, chips: bar.chips, open: h.need === 'order', cat: h.need === 'done' ? (h.result ? h.result.player.cat : -1) : S.setStake ? bestSeen() : -1,
       points: D.HANDS.map(function (x, i) { return x.base + x.inc * ((run.levels[i] || 1) - 1); }) });
   }
   var lastClink = 0;
   function stake(n, live) {
-    if (busy || !bar || !bar.placeBet(n).ok) return;
+    if (busy || !bar || !bar.placeBet(n > 0 ? Math.max(n, bar.blind()) : 0).ok) return;
     var h = bar.hand;
+    dealBtn();
     if (S.setStake) { S.setStake(h.bet / bar.chips); if (!(live && performance.now() - lastClink < 90)) { lastClink = performance.now(); Au.sfx('chip'); } if (!live) showGuide(h); return; }
     if (h.bet) S.potShow(1 + 3 * h.bet / bar.chips); else S.potTo('player');
     if (!live) { Au.sfx('chip'); showGuide(h); }
@@ -555,7 +556,7 @@
   /* ---------------- controls for the current moment ---------------- */
   function hintFor(h) {
     if (target) return target.hint;
-    if (h.need === 'order') return poured ? 'Click the glass to drink it. You only pay, and it only counts, once you drink.' : 'Order a drink for a multiplier, or play it sober. Then deal.';
+    if (h.need === 'order') return poured ? 'Click the glass to drink it. You only pay, and it only counts, once you drink.' : (bar.hand.bet < bar.blind() ? 'Slide at least ' + bar.blind() + ' chips to the middle: your blind. Order a drink if you dare.' : 'Order a drink for a multiplier, or play it sober. Then deal.');
     if (h.need === 'arrange') {
       if (h.noSwap) return 'Your cards are shuffled blind. Nothing to arrange: see the flop.' + (timer ? ' The clock is running.' : '');
       if (h.mustLock && h.lockedPair < 0) return 'Hubris: click the label under the pair you will take to the showdown.';
@@ -588,6 +589,15 @@
     return out;
   }
 
+  /* No blind, no cards. */
+  function dealBtn() {
+    if (bar.hand.need !== 'order') return;
+    var cost = 0, short = bar.hand.bet < bar.blind();
+    if (bar.pressure('tab')) cost = D.tabCost(bar.info.barNo);
+    if (bar.pressure('toll')) cost = Math.pow(2, bar.handNo);
+    UI.mainBtn(short ? 'Blind: ' + bar.blind() + ' chips' : (poured ? 'Leave it and deal' : 'Deal') + (cost ? ' · $' + cost : ''), !short);
+    UI.hint(hintFor(bar.hand));
+  }
   function refresh() {
     if (!bar || !bar.hand) return;
     var h = bar.hand, hud = bar.hud(), snap = bar.snap();
@@ -599,6 +609,8 @@
     UI.trinkets(run);
     feelDrunk();
     UI.hint(hintFor(h));
+    document.body.dataset.need = target ? '' : h.need;              // css puts the main button where the table is free
+    if (S.setAside) S.setAside(h.need === 'done');
     showGuide(h);
     UI.pairLabels(labels(snap, h));
     UI.floatLabel('muck-label', hud.muck ? 'Muck +' + hud.muck : '');
@@ -615,10 +627,7 @@
     }
     if (h.need === 'order') {
       UI.drinkMenu(bar.menu());
-      var cost = 0;
-      if (bar.pressure('tab')) cost = D.tabCost(bar.info.barNo);
-      if (bar.pressure('toll')) cost = Math.pow(2, bar.handNo);
-      UI.mainBtn((poured ? 'Leave it and deal' : 'Deal') + (cost ? ' · $' + cost : ''), true);
+      dealBtn();
       UI.altBtn(poured ? 'Drink it' : null, true);
       S.setInteract({ mode: 'none', selSlot: -1, selPair: -1 });
     } else if (h.need === 'arrange') {
@@ -627,7 +636,7 @@
       UI.altBtn(h.summons > 0 ? 'Sacrifice a card' : null);
       S.setInteract({ mode: h.noSwap ? 'none' : 'swap', selSlot: sel.slot, selPair: -1, locked: h.lockedPair });
     } else if (h.need === 'discard') {
-      UI.mainBtn(sel.pair >= 0 ? 'Throw this pair away' : 'Pick a pair to throw away', sel.pair >= 0);
+      UI.mainBtn(sel.pair >= 0 ? 'Throw this pair away' : S.setStake ? '' : 'Pick a pair to throw away', sel.pair >= 0);      // the voxel view: click the pair itself
       UI.altBtn(h.redraws > 0 && bar.canRedrawFlop() ? 'Redraw the flop' : null);
       S.setInteract({ mode: 'pair', selPair: sel.pair, selSlot: -1, pairColor: [1, 0.25, 0.2], locked: h.lockedPair });
     } else if (h.need === 'showdown') {
@@ -654,6 +663,7 @@
     var h = bar.hand;
     Au.sfx('click');
     if (h.need === 'order') {
+      if (h.bet < bar.blind()) { UI.say('No blind, no cards.', 2); Au.sfx('deny'); return; }
       if (poured) { poured = null; S.setDrinks(h.drinks); }
       await play(bar.deal());
     }
@@ -764,6 +774,18 @@
     var hurry = new Promise(function (res) { riffling = res; if (asked) res(); });
     await Promise.race([S.shuffleDeck(), Promise.all([hurry, S.wait(1.3)])]);     // even in a hurry you see one full riffle
     riffling = null; flips.forEach(clearTimeout);
+  }
+  /* Pet the fish. He has opinions about it. */
+  var petAt = -9e9, petRow = 0, petLast = null;
+  function overDicky(ev) { return !!(S.overDicky && bar && !target && !UI.modalOpen() && S.overDicky(ev.clientX, ev.clientY)); }
+  function pet() {
+    var now = performance.now(), line;
+    if (now - petAt < 700) return;
+    petRow = now - petAt < 6000 ? petRow + 1 : 0; petAt = now;
+    do line = pick(petRow > 3 ? D.PETS_ENOUGH : D.PETS); while (line === petLast);
+    petLast = line;
+    UI.dickySay(line); S.dickyReact('happy'); Au.sfx('pet');
+    S.burst('spark', { x: 4.6, y: 0.9, z: 0.9 }, { color: [1, 0.45, 0.6], n: 14 });
   }
   function overDeck(ev) { return !!(S.overDeck && bar && !target && !UI.modalOpen() && S.overDeck(ev.clientX, ev.clientY)); }
 
@@ -897,6 +919,7 @@
         break;
       case 'take': takePrize(); break;
       case 'drinks': Au.sfx('click'); UI.drinksToggle(); break;
+      case 'fold': profile.settings.fold = UI.fold(data.k); save(); break;
       case 'guide': UI.guideToggle(data.k); break;
       case 'stake': stake(+data.n, data.live); break;
       case 'pair': if (bar && bar.hand) pickPair(+data.pair, true); break;
@@ -952,7 +975,18 @@
         if (!profile.seenHelp) { profile.seenHelp = true; save(); backFn = showStage; UI.help('back'); }
         else showStage();
         break;
+      case 'portal': Au.sfx('whoosh'); backFn = drawPlace; UI.portal(profile); break;
+      case 'portal-go':
+        if (!E.portal(profile, +data.w)) { act('new', {}); break; }
+        slot = 'run'; run = profile.run;
+        Au.sfx('whoosh'); save(); showStage();
+        break;
+      case 'mix':
+        if (!E.mix(profile)) { Au.sfx('deny'); break; }
+        Au.sfx('bottle'); UI.toast('You pour ' + D.COCKTAIL.name + '. The door swings open.', 'gold');
+        /* falls through */
       case 'endless':
+        if (!E.endlessOpen(profile)) { Au.sfx('click'); S.titleCards(false); backFn = drawPlace; UI.cocktail(profile); break; }
         slot = 'endless';
         if (!profile.endless || profile.endless.over) { profile.endless = E.newRun('endless'); profile.endless.cash = 20; }
         run = profile.endless;
@@ -969,13 +1003,14 @@
         UI.decks(profile, deckWorld);
         break;
       case 'deck-world': deckWorld = Math.max(1, Math.min(7, +data.w || 1)); Au.sfx('click'); UI.decks(profile, deckWorld); break;
+      case 'deck-suit': Au.sfx('click'); UI.deckSuit(data.s); UI.decks(profile, deckWorld); break;
       case 'deck-set': case 'deck-img': case 'deck-reset': {
         if (!A.deckUnlocked(deckWorld)) break;
         var dk = profile.decks[deckWorld] = profile.decks[deckWorld] || {};
-        if (name === 'deck-set') { if (!A.deckValid(data.field, data.value)) break; dk[data.field] = data.value; }
+        if (name === 'deck-set') { if (!A.deckValid(data.field, data.value)) break; dk[data.field] = data.value; if (/^[JQKA]$/.test(data.field)) for (var ds = 0; ds < 4; ds++) delete dk[data.field + ds]; }
         else if (name === 'deck-img') {
-          if (!/^[JQKAT]$/.test(data.rank) || !A.deckValid('img', data.url)) break;
-          dk.imgs = dk.imgs || {}; dk.imgs[data.rank] = data.url; dk[data.rank] = 'custom';
+          if (!/^([JQKA][0-3]?|T)$/.test(data.rank) || !A.deckValid('img', data.url)) break;
+          dk.imgs = dk.imgs || {}; dk.imgs[data.rank] = data.url; dk[data.rank] = 'custom'; if (data.rank !== 'T' && data.rank.length === 1) for (ds = 0; ds < 4; ds++) delete dk[data.rank + ds];
         } else profile.decks[deckWorld] = {}; // back to the world's own deck
         refreshDecks();
         if (!save()) UI.toast('Could not save: the browser storage is full. Try a smaller picture.', 'bad');
@@ -1055,13 +1090,14 @@
         break;
       case 'final-wish': {
         var w = D.STORY.finalWishes.filter(function (x) { return x.id === data.id; })[0];
+        profile.past = Object.assign(JSON.parse(JSON.stringify(run)), { stage: 'map', shop: null });   // the portal can walk back into it
         run.over = true;
         save();
         Au.sfx('bottle');
         UI.ending(w, run);
         break;
       }
-      case 'end-endless': profile.run = null; save(); act('endless', {}); break;
+      case 'end-endless': profile.run = null; save(); goTitle(); act('endless', {}); break;
       case 'end-title': profile.run = null; save(); goTitle(); break;
     }
   }
@@ -1123,13 +1159,13 @@
     Au.setEnabled(profile.settings.sound);
     Au.setMusic(profile.settings.music !== false);
     Au.setAmbience(profile.settings.ambience !== false);
-    UI.init(act);
+    UI.init(act); UI.setFolds(profile.settings.fold);
     window.addEventListener('resize', function () { S.resize(); });
     canvas.addEventListener('pointermove', function (ev) {
       var hit = S.pick(ev.clientX, ev.clientY);
       S.setInteract({ hoverUid: hit ? hit.uid : null });
       var hot = hit && bar && bar.hand && !busy && ((hit.zone === 'player' && (bar.hand.need === 'arrange' || bar.hand.need === 'discard' || (bar.hand.need === 'showdown' && S.setStake))) || !!target);
-      canvas.style.cursor = hot || overDrink(ev) || (!hit && (overChips(ev) || (overDeck(ev) && !(bar.shuffles >= 4)))) ? 'var(--cur-hand, pointer)' : '';
+      canvas.style.cursor = hot || overDrink(ev) || (!hit && (overDicky(ev) || overChips(ev) || (overDeck(ev) && !(bar.shuffles >= 4)))) ? 'var(--cur-hand, pointer)' : '';
       hoverPair = hit && hit.zone === 'player' ? hit.idx >> 1 : -1;
     });
     window.addEventListener('pointermove', function (ev) {
@@ -1142,6 +1178,7 @@
       var hit = S.pick(ev.clientX, ev.clientY);
       if (overDrink(ev)) drinkIt();
       else if (!hit && overChips(ev)) chipTrick();
+      else if (!hit && overDicky(ev)) pet();
       else if (!hit && overDeck(ev)) shuffle(); else onPick(hit);
     });
     window.addEventListener('keydown', function (ev) {

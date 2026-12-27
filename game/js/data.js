@@ -510,6 +510,27 @@
   }
   function toastLine(drink, rnd) { return pickFresh(TOASTS[drink] && (rnd || Math.random)() < 0.4 ? TOASTS[drink] : TOASTS.any, rnd); }
   /* s: { over: 'hands'|'passout' } for a lost bar, or { dealer, bet, high, close, strong, drunk, last } for a lost hand. */
+  /* What he says when you pet him. The second list is for people who do not stop. */
+  var PETS = [
+    'I have a doctorate in thermodynamics, and you are scratching my chin. Left a bit.',
+    'This is beneath my dignity. Continue.',
+    'Pavlov rang a bell. You just use your thumb.',
+    'You are petting a plastic bag. I am merely inside it. But thank you.',
+    'Affection! How very mammalian of you.',
+    'Studies show petting a fish lowers stress. Yours. Mine is a constant.',
+    'I am not purring. That is the filter. There is no filter. Say nothing.',
+    'Descartes said animals feel nothing. Descartes never found that spot.',
+    'Careful. This bag is all that stands between me and an open bar.',
+    'As your financial advisor, I note that this service is free. Nothing else you do is.',
+    'Your hand smells of bourbon and poor decisions. It is oddly comforting.',
+    'Fine. You may be my human. There will be paperwork.'
+  ], PETS_ENOUGH = [
+    'Freud would have questions about this.',
+    'I am a goldfish, not a lucky lamp. No wish will come out.',
+    'My memory is three seconds long, and even I remember you just did that.',
+    'Any more of this and one of us must buy the other dinner.',
+    'The dealer is staring. For once, not at your chips.'
+  ];
   function dickyLine(s, rnd) {
     rnd = rnd || Math.random;
     var pool, t;
@@ -573,13 +594,17 @@
     return Object.assign({}, world, { look: look, pal: Object.assign({}, world.pal, { felt: c[0], felt2: dim(c[0], 0.5), light: c[1] }) });
   }
 
+  /* The drink that opens the endless night: one bottle from every world ('world-bar'), each sealed at least this full. */
+  var COCKTAIL = { name: 'The Last Call', need: 0.75, bottles: ['1-5', '2-3', '3-5', '4-3', '5-3', '6-4', '7-5'] };
+
   var api = {
+    COCKTAIL: COCKTAIL,
     saloonWorld: saloonWorld, saloonLook: saloonLook,
     HANDS: HANDS, GIMMICKS: GIMMICKS, ZEUS_BORROWS: ZEUS_BORROWS, DRINKS: DRINKS, DRINK_BASE_COST: DRINK_BASE_COST,
     SNAKE_OIL_TABLE: SNAKE_OIL_TABLE, TRINKETS: TRINKETS, POCKETS: POCKETS, BOONS: BOONS, SEVENS: SEVENS,
     SEVEN_ORDER: SEVEN_ORDER, SEVEN_XP: SEVEN_XP, WORLDS: WORLDS, STORY: STORY,
     barTarget: barTarget, endlessTarget: endlessTarget, barReward: barReward, drinkCost: drinkCost, tabCost: tabCost,
-    arrangeSeconds: arrangeSeconds, HOUSE_CHIPS: 0.1, BIG_BET: BIG_BET, HANGOVERS: HANGOVERS, ACHIEVEMENTS: ACHIEVEMENTS, QUIPS: QUIPS, DICKY: DICKY, dickyLine: dickyLine, TOASTS: TOASTS, toastLine: toastLine
+    arrangeSeconds: arrangeSeconds, HOUSE_CHIPS: 0.1, BIG_BET: BIG_BET, HANGOVERS: HANGOVERS, ACHIEVEMENTS: ACHIEVEMENTS, QUIPS: QUIPS, DICKY: DICKY, dickyLine: dickyLine, PETS: PETS, PETS_ENOUGH: PETS_ENOUGH, TOASTS: TOASTS, toastLine: toastLine
   };
   root.MLC = root.MLC || {};
   root.MLC.Data = api;

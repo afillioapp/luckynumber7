@@ -16,6 +16,8 @@ function runAt(world, bar, cash) {
   run.world = world; run.bar = bar; run.reachW = world; run.reachB = bar; run.cash = cash === undefined ? 100 : cash;
   return run;
 }
+/* No cards without the blind. */
+function deal(bar) { if (bar.hand && bar.hand.bet < bar.blind()) bar.placeBet(bar.blind()); return bar.deal(); }
 function card(r, s, uid) { return { uid: uid, id: P.cardId(r, s), r: r, s: s }; }
 /* Force a known deal: player 6 cards, dealer cards, then the board is drawn from the top of the deck. */
 function rig(bar, player, dealer, board) {
@@ -71,7 +73,7 @@ t('a plain hand: win pays pot x proof and uses a hand', function () {
   const run = runAt(1, 1);
   const bar = new E.Bar(run, {}, P.makeRng(5));
   bar.startHand();
-  assert.ok(bar.deal().ok);
+  assert.ok(deal(bar).ok);
   assert.strictEqual(run.cash, 99, 'bar tab of $1 charged');
   // player: AA / 72 / 83 ; dealer KQ ; board A 9 4 | 2 | J
   rig(bar, [[14, 0], [14, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [12, 1]], [[14, 2], [9, 3], [4, 0], [2, 2], [11, 3]]);
@@ -82,18 +84,18 @@ t('a plain hand: win pays pot x proof and uses a hand', function () {
   assert.strictEqual(res.score.potSum, 122);
   assert.strictEqual(res.score.proof, 1);
   assert.strictEqual(res.gained, 122);
-  assert.strictEqual(bar.chips, 15 + 122, 'house chips + the win');
+  assert.strictEqual(bar.chips, 15 + 3 + 122, 'house chips + the blind back double + the win');
   assert.strictEqual(bar.handsLeft, bar.handsTotal - 1);
 });
 
 t('losing pays nothing', function () {
   const bar = new E.Bar(runAt(1, 1), {}, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   rig(bar, [[2, 0], [3, 1], [7, 2], [2, 3], [8, 0], [3, 2]], [[14, 0], [14, 1]], [[13, 2], [9, 3], [4, 0], [5, 2], [11, 3]]);
   const res = playRigged(bar, [1, 2]);
   assert.strictEqual(res.outcome, 'lose');
   assert.strictEqual(res.gained, 0);
-  assert.strictEqual(bar.chips, 15, 'only the house chips are left');
+  assert.strictEqual(bar.chips, 15 - 3, 'only the house chips are left, less the blind');
 });
 
 t('drinks multiply the score, cost cash and add drunk', function () {
@@ -105,7 +107,7 @@ t('drinks multiply the score, cost cash and add drunk', function () {
   assert.ok(!bar.orderDrink('tequila').ok, 'two drinks per hand');
   assert.strictEqual(run.cash, 100 - 3 - 5);
   assert.strictEqual(run.drunk, 5);
-  bar.deal();
+  deal(bar);
   rig(bar, [[14, 0], [14, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [12, 1]], [[14, 2], [9, 3], [4, 0], [2, 2], [11, 3]]);
   const res = playRigged(bar, [1, 2]);
   assert.strictEqual(res.score.proof, 4.5);
@@ -115,18 +117,18 @@ t('drinks multiply the score, cost cash and add drunk', function () {
 t('beer hides suits, bourbon hides ranks, tequila hides two cards', function () {
   let bar = new E.Bar(runAt(1, 1), {}, P.makeRng(5));
   bar.startHand(); bar.orderDrink('beer');
-  let st = bar.deal().events.filter(function (e) { return e.t === 'deal'; })[0].st;
+  let st = deal(bar).events.filter(function (e) { return e.t === 'deal'; })[0].st;
   st.player.forEach(function (uid) { assert.ok(/^C:\d+:[rb]$/.test(st.faces[uid]), st.faces[uid]); });
   assert.strictEqual(st.hints[0].text, '?');
 
   bar = new E.Bar(runAt(1, 1), {}, P.makeRng(5));
   bar.startHand(); bar.orderDrink('bourbon');
-  st = bar.deal().events.filter(function (e) { return e.t === 'deal'; })[0].st;
+  st = deal(bar).events.filter(function (e) { return e.t === 'deal'; })[0].st;
   st.player.forEach(function (uid) { assert.ok(/^S:\d$/.test(st.faces[uid]), st.faces[uid]); });
 
   bar = new E.Bar(runAt(1, 1), {}, P.makeRng(5));
   bar.startHand(); bar.orderDrink('tequila');
-  st = bar.deal().events.filter(function (e) { return e.t === 'deal'; })[0].st;
+  st = deal(bar).events.filter(function (e) { return e.t === 'deal'; })[0].st;
   assert.strictEqual(st.player.filter(function (uid) { return st.faces[uid] === 'H'; }).length, 2);
   // dealer cards are always face-down before the showdown
   st.dealer[0].forEach(function (uid) { assert.strictEqual(st.faces[uid], 'B'); });
@@ -134,7 +136,7 @@ t('beer hides suits, bourbon hides ranks, tequila hides two cards', function () 
 
 t('everything is revealed at showdown', function () {
   const bar = new E.Bar(runAt(1, 1), {}, P.makeRng(8));
-  bar.startHand(); bar.orderDrink('tequila'); bar.orderDrink('beer'); bar.deal();
+  bar.startHand(); bar.orderDrink('tequila'); bar.orderDrink('beer'); deal(bar);
   bar.flop(); bar.discard(0); bar.advance(); bar.discard(1); bar.advance();
   const r = bar.showdown();
   const st = r.events.filter(function (e) { return e.t === 'showdown'; })[0].st;
@@ -169,14 +171,14 @@ t('water sobers you up and playing sober lowers the meter', function () {
   const bar = new E.Bar(run, {}, P.makeRng(5));
   bar.startHand(); bar.orderDrink('water');
   assert.strictEqual(run.drunk, 2);
-  bar.deal(); bar.flop(); bar.discard(0); bar.advance(); bar.discard(1); bar.advance(); bar.showdown();
+  deal(bar); bar.flop(); bar.discard(0); bar.advance(); bar.discard(1); bar.advance(); bar.showdown();
   assert.strictEqual(run.drunk, 0);
 });
 
 t('the Sheriff fines every discard', function () {
   const run = runAt(1, 7, 50);
   const bar = new E.Bar(run, {}, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   assert.strictEqual(run.cash, 47, 'boss tab $3');
   bar.flop(); bar.discard(0);
   assert.strictEqual(run.cash, 44);
@@ -187,7 +189,7 @@ t('the Sheriff fines every discard', function () {
 t('being unable to pay halves your proof', function () {
   const run = runAt(1, 7, 0);
   const bar = new E.Bar(run, {}, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   assert.ok(bar.hand.broke);
   rig(bar, [[14, 0], [14, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [12, 1]], [[14, 2], [9, 3], [4, 0], [2, 2], [11, 3]]);
   const res = playRigged(bar, [1, 2]);
@@ -196,7 +198,7 @@ t('being unable to pay halves your proof', function () {
 
 t('Dracula drains your highest card for his lowest', function () {
   const bar = new E.Bar(runAt(4, 7), {}, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   rig(bar, [[14, 0], [9, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [4, 1]], [[10, 2], [9, 3], [5, 0], [2, 2], [11, 3]]);
   bar.flop();
   const h = bar.hand;
@@ -206,17 +208,17 @@ t('Dracula drains your highest card for his lowest', function () {
 
 t('the Kraken plays the best of four pairs; Apollo the best of two', function () {
   let bar = new E.Bar(runAt(5, 7), {}, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   assert.strictEqual(bar.hand.dealer.groups.length, 4);
   assert.strictEqual(bar.dealerCards().length, 8);
   bar = new E.Bar(runAt(7, 5), {}, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   assert.strictEqual(bar.hand.dealer.groups.length, 2);
 });
 
 t('Hades swaps your surviving pair for the first pair you discarded', function () {
   const bar = new E.Bar(runAt(6, 7), {}, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   rig(bar, [[14, 0], [14, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [12, 1]], [[14, 2], [9, 3], [4, 0], [2, 2], [11, 3]]);
   // discard the aces first, keep the 8-3: Hades hands the aces back
   const res = playRigged(bar, [0, 1]);
@@ -228,7 +230,7 @@ t('the Visitor redraws only when you are sober', function () {
   let redraws = 0;
   for (let seed = 1; seed <= 60; seed++) {
     const bar = new E.Bar(runAt(3, 7), {}, P.makeRng(seed));
-    bar.startHand(); bar.orderDrink('rocketfuel'); bar.deal();
+    bar.startHand(); bar.orderDrink('rocketfuel'); deal(bar);
     bar.flop(); bar.discard(0); bar.advance(); bar.discard(1); bar.advance();
     const r = bar.showdown();
     if (r.events.some(function (e) { return e.t === 'visitorRedraw'; })) redraws++;
@@ -236,7 +238,7 @@ t('the Visitor redraws only when you are sober', function () {
   assert.strictEqual(redraws, 0, 'drinking is defense');
   for (let seed = 1; seed <= 60; seed++) {
     const bar = new E.Bar(runAt(3, 7), {}, P.makeRng(seed));
-    bar.startHand(); bar.deal();
+    bar.startHand(); deal(bar);
     bar.flop(); bar.discard(0); bar.advance(); bar.discard(1); bar.advance();
     const r = bar.showdown();
     if (r.events.some(function (e) { return e.t === 'visitorRedraw'; })) redraws++;
@@ -248,7 +250,7 @@ t('Atlantis drowns one more card every hand; the air never takes more than three
   const bar = new E.Bar(runAt(5, 1), {}, P.makeRng(5));
   const counts = [];
   for (let i = 0; i < 5 && !bar.over; i++) {
-    bar.startHand(); bar.deal();
+    bar.startHand(); deal(bar);
     counts.push(bar.hand.player.filter(function (c) { return c.dead; }).length);
     bar.flop(); bar.discard(0); bar.advance(); bar.discard(1); bar.advance(); bar.showdown();
   }
@@ -261,7 +263,7 @@ t("Charon's toll doubles each hand", function () {
   const paid = [];
   for (let i = 0; i < 4 && !bar.over; i++) {
     const before = run.cash;
-    bar.startHand(); bar.deal();
+    bar.startHand(); deal(bar);
     paid.push(before - run.cash);
     bar.flop(); bar.discard(0); bar.advance(); bar.discard(1); bar.advance(); bar.showdown();
   }
@@ -275,7 +277,7 @@ t('the Cowgirl Seven freezes the dealer: no tab and a free hand', function () {
   bar.startHand();
   assert.ok(bar.useSeven('cowgirl').ok);
   assert.ok(!bar.useSeven('cowgirl').ok, 'once per bar at level 1');
-  bar.deal();
+  deal(bar);
   assert.strictEqual(run.cash, 50, 'no tab while frozen');
   bar.flop(); bar.discard(0);
   assert.strictEqual(run.cash, 50, 'no fine while frozen');
@@ -287,7 +289,7 @@ t('the Cowgirl Seven freezes the dealer: no tab and a free hand', function () {
 t('the Jade Princess summons the rank you name', function () {
   const sevens = { jade: { owned: true, xp: 0 } };
   const bar = new E.Bar(runAt(3, 1), sevens, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   assert.ok(bar.useSeven('jade', { slot: 2, rank: 14 }).ok);
   assert.strictEqual(bar.hand.player[2].r, 14);
 });
@@ -295,7 +297,7 @@ t('the Jade Princess summons the rank you name', function () {
 t('Stella abducts the best dealer card; the Muse lifts one card a rank', function () {
   const sevens = { stella: { owned: true, xp: 0 }, muse: { owned: true, xp: 0 } };
   const bar = new E.Bar(runAt(4, 1), sevens, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   rig(bar, [[9, 0], [9, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [12, 1]], [[10, 2], [5, 3], [4, 0], [2, 2], [11, 3]]);
   assert.ok(bar.useSeven('stella').ok);
   assert.strictEqual(bar.dealerCards().length, 1);
@@ -313,7 +315,7 @@ t('Stella abducts the best dealer card; the Muse lifts one card a rank', functio
 t('the Oracle resurrects a discarded card into the showdown pair', function () {
   const sevens = { oracle: { owned: true, xp: 0 } };
   const bar = new E.Bar(runAt(1, 1), sevens, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   rig(bar, [[14, 0], [14, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [12, 1]], [[10, 2], [9, 3], [4, 0], [5, 2], [11, 3]]);
   bar.flop(); bar.discard(0); bar.advance(); bar.discard(1); bar.advance();
   assert.ok(bar.useSeven('oracle', { muck: 0, card: 0, slot: 4 }).ok);
@@ -324,7 +326,7 @@ t('the Oracle resurrects a discarded card into the showdown pair', function () {
 t('the Siren and the Trident redraw the flop', function () {
   const sevens = { siren: { owned: true, xp: 0 } };
   const bar = new E.Bar(runAt(6, 1), sevens, P.makeRng(5));
-  bar.startHand(); bar.deal(); bar.flop();
+  bar.startHand(); deal(bar); bar.flop();
   const before = bar.hand.board.map(function (c) { return c.uid; });
   assert.ok(bar.useSeven('siren').ok);
   const after = bar.hand.board.map(function (c) { return c.uid; });
@@ -444,7 +446,7 @@ t('trinkets change the score', function () {
   const run = runAt(1, 1);
   run.trinkets = [{ id: 'rabbit', n: 0 }, { id: 'rockets', n: 0 }, { id: 'coin', n: 0 }, { id: 'ace', n: 0 }];
   const bar = new E.Bar(run, {}, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   rig(bar, [[14, 0], [14, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [12, 1]], [[14, 2], [9, 3], [4, 0], [2, 2], [11, 3]]);
   const res = playRigged(bar, [1, 2]);
   // pot: 80 + 22 + muck 20 + Last Rites 2x25 = 172 ; proof (1 + 0.4 + 1.0) x 1.5 = 3.6
@@ -462,7 +464,7 @@ t('the menu shows what a drink is really worth here', function () {
   assert.strictEqual(nectar.mult, 2.25, '(3 + 0.5) with half the bonus');
   assert.strictEqual(nectar.gain, 6, 'drinks hit twice as hard');
   bar.run.drunk = 0;
-  bar.orderDrink('ambrosia'); bar.deal();
+  bar.orderDrink('ambrosia'); deal(bar);
   assert.strictEqual(bar.hand.mults[0].m, 1.5, '(1.5 + 0.5) with half the bonus');
 });
 
@@ -470,7 +472,7 @@ t('the menu shows what a drink is really worth here', function () {
 t('discards are face-down; the Oracle may look through them', function () {
   const sevens = { oracle: { owned: true, xp: 0 } };
   const bar = new E.Bar(runAt(1, 1), sevens, P.makeRng(5));
-  bar.startHand(); bar.deal(); bar.flop(); bar.discard(0);
+  bar.startHand(); deal(bar); bar.flop(); bar.discard(0);
   let st = bar.snap();
   st.muck[0].forEach(function (u) { assert.strictEqual(st.faces[u], 'B'); });
   bar.peekMuck(true);
@@ -483,7 +485,7 @@ t('discards are face-down; the Oracle may look through them', function () {
 
 t('Abyssal Rum still surfaces the cards you throw away', function () {
   const bar = new E.Bar(runAt(5, 1), {}, P.makeRng(5));
-  bar.startHand(); bar.orderDrink('rum'); bar.deal(); bar.flop(); bar.discard(0);
+  bar.startHand(); bar.orderDrink('rum'); deal(bar); bar.flop(); bar.discard(0);
   const st = bar.snap();
   st.muck[0].forEach(function (u) { assert.ok(/^(F:|D:)/.test(st.faces[u]), st.faces[u]); });
 });
@@ -491,10 +493,10 @@ t('Abyssal Rum still surfaces the cards you throw away', function () {
 t('the Big Bet: one pair, four cards mucked before the flop, triple proof, straight to the river', function () {
   const run = runAt(1, 1);
   let bar = new E.Bar(run, {}, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   assert.ok(!bar.canBigBet(), 'locked until it is earned');
   bar = new E.Bar(run, {}, P.makeRng(5), { abilities: { bigBet: true } });
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   rig(bar, [[14, 0], [14, 1], [7, 2], [2, 3], [8, 0], [3, 1]], [[13, 0], [12, 1]], [[14, 2], [9, 3], [4, 0], [2, 2], [11, 3]]);
   assert.ok(bar.canBigBet());
   const r = bar.bigBet(0);
@@ -513,18 +515,18 @@ t('the Big Bet: one pair, four cards mucked before the flop, triple proof, strai
   assert.strictEqual(res.score.proof, 3);
   assert.strictEqual(res.gained, 122 * 3);
   bar.over = null; bar.handsLeft = 3;
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   assert.ok(!bar.canBigBet(), 'once per bar');
 });
 
 t('losing the Big Bet costs half your chips', function () {
   const bar = new E.Bar(runAt(1, 1), {}, P.makeRng(5), { abilities: { bigBet: true } });
   bar.chips = 100;
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   rig(bar, [[2, 0], [3, 1], [7, 2], [2, 3], [8, 0], [3, 2]], [[14, 0], [14, 1]], [[13, 2], [9, 3], [4, 0], [5, 2], [11, 3]]);
   bar.bigBet(0); bar.advance(); bar.advance(); bar.showdown();
   assert.strictEqual(bar.hand.result.outcome, 'lose');
-  assert.strictEqual(bar.chips, 50);
+  assert.strictEqual(bar.chips, 49, 'the blind of 3, then half of 97');
 });
 
 t('bottles fill with how well you cleared the bar; one-hand clears are limited editions', function () {
@@ -597,7 +599,7 @@ t('achievements: hands, drinks, bars', function () {
   assert.ok(!Ach.bigBetUnlocked(profile));
   // a straight flush in world 3 with the seven of hearts in hand
   const bar = new E.Bar(runAt(3, 1), {}, P.makeRng(5));
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   rig(bar, [[7, 1], [8, 1], [2, 2], [2, 3], [9, 0], [3, 0]], [[13, 0], [12, 2]], [[6, 1], [5, 1], [4, 1], [14, 2], [11, 3]]);
   playRigged(bar, [1, 2]);
   assert.strictEqual(bar.hand.result.player.cat, 8);
@@ -689,6 +691,44 @@ t('fuzz: random play through every campaign bar never breaks the rules', functio
   assert.ok(bars === 14 * 49 && hands > 2000, 'played ' + bars + ' bars, ' + hands + ' hands');
 });
 
+t('the traveller has no eyes, brows or mouth, sober or drunk', function () {
+  const Wd = require('../js/wardrobe.js'), look = { hat: 'bowler', jacket: 'coat', face: 'none', boots: 'brown' };
+  for (let lv = 0; lv < 5; lv++) assert.ok(Wd.headOps(look, lv).every(function (o) { return !/^#fff|#2f5a2a|#8a3a2a/i.test(o[7] || ''); }), 'level ' + lv);
+});
+
+t('the endless night opens for the cocktail only, and mixing keeps the bottles', function () {
+  const need = D.COCKTAIL.need, keys = D.COCKTAIL.bottles, p = { bottles: {}, endlessBest: 0 };
+  assert.deepStrictEqual(keys.map(function (k) { return +k[0]; }), [1, 2, 3, 4, 5, 6, 7], 'one bottle from every world');
+  assert.ok(!E.endlessOpen(p) && !E.mix(p) && !E.endlessOpen(p));
+  keys.forEach(function (k) { p.bottles[k] = { fill: need, ltd: false, n: 1 }; });
+  p.bottles[keys[2]].fill = need - 0.05;
+  assert.strictEqual(E.cocktail(p).n, 6);
+  assert.ok(!E.mix(p), 'one bottle too empty');
+  p.bottles[keys[2]].fill = need;
+  const before = JSON.stringify(p.bottles);
+  assert.ok(E.mix(p) && E.endlessOpen(p));
+  assert.strictEqual(JSON.stringify(p.bottles), before);
+  assert.ok(E.endlessOpen({ endlessBest: 3 }) && E.endlessOpen({ endless: {} }), 'earlier endless players keep it');
+  assert.ok(!E.mix({ bottles: { '1-5': true } }), 'very old saves store true');
+});
+
+t('the portal reaches the worlds you have reached, and lets a winner back in', function () {
+  const run = E.newRun('campaign', 4), p = { run: run };
+  run.reachW = 3; run.reachB = 4; run.world = 3; run.bar = 4;
+  assert.ok(!E.portal(p, 4) && !E.portal(p, 0) && !E.portal(p, NaN));
+  assert.ok(E.portal(p, 1)); assert.deepStrictEqual([run.world, run.bar], [1, 1]);
+  assert.ok(E.portal(p, 3)); assert.deepStrictEqual([run.world, run.bar], [3, 4], 'back at the front door');
+  run.stage = 'wish'; assert.ok(E.portal(p, 1)); assert.strictEqual(run.world, 3, 'a waiting wish comes first');
+  assert.ok(!E.portal({ run: null }, 1), 'no journey: start one');
+  const past = E.newRun('campaign', 5); past.reachW = 8; past.cash = 77;
+  const won = { run: null, campaignWon: true, past: past };
+  assert.ok(E.portal(won, 7)); assert.strictEqual(won.run.cash, 77); assert.strictEqual(won.run.world, 7); assert.notStrictEqual(won.run, past);
+  const old = { run: null, campaignWon: true };
+  assert.ok(E.portal(old, 5));
+  const bar = new E.Bar(old.run, {}, P.makeRng(3)); bar.over = 'won'; bar.chips = bar.info.target; bar.handNo = 1; bar.finish(old);
+  assert.strictEqual(old.run.stage, 'shop'); assert.strictEqual(old.run.reachW, 8); assert.ok(old.bottles['5-1'].fill >= 0.75);
+});
+
 t('fuzz: endless mode keeps going and ends on a loss', function () {
   const rng = P.makeRng(77);
   for (let rep = 0; rep < 25; rep++) {
@@ -724,11 +764,11 @@ t('Blood Debt: each loss costs a dollar more, a win resets it', function () {
   assert.strictEqual(bar.info.pressure.id, 'blood');
   for (const lose of [1, 2]) {
     const cash = bar.run.cash;
-    bar.startHand(); bar.deal(); rig(bar, LOSE[0], LOSE[1], LOSE[2]);
+    bar.startHand(); deal(bar); rig(bar, LOSE[0], LOSE[1], LOSE[2]);
     assert.strictEqual(playRigged(bar, [1, 2]).outcome, 'lose');
     assert.strictEqual(cash - bar.run.cash, lose);
   }
-  bar.startHand(); bar.deal(); rig(bar, WIN[0], WIN[1], WIN[2]);
+  bar.startHand(); deal(bar); rig(bar, WIN[0], WIN[1], WIN[2]);
   assert.strictEqual(playRigged(bar, [1, 2]).outcome, 'win');
   assert.strictEqual(bar.bloodDebt, 1);
 });
@@ -736,7 +776,7 @@ t('Blood Debt: each loss costs a dollar more, a win resets it', function () {
 t('Divine Tax: pay $3 or give up your highest card', function () {
   const bar = barWith(2, 7, 'priest');
   const hand = [[2, 0], [5, 1], [7, 2], [13, 3], [8, 0], [3, 1]];
-  bar.startHand(); bar.deal(); rig(bar, hand, [[3, 2], [4, 3]], WIN[2]);
+  bar.startHand(); deal(bar); rig(bar, hand, [[3, 2], [4, 3]], WIN[2]);
   assert.ok(bar.flop().ok);
   assert.strictEqual(bar.hand.need, 'tax');
   assert.deepStrictEqual(bar.hand.tax.slots, [3]);
@@ -746,7 +786,7 @@ t('Divine Tax: pay $3 or give up your highest card', function () {
   assert.strictEqual(bar.hand.need, 'discard');
   assert.ok(!bar.hand.player[3].dead);
   bar.discard(0); bar.advance(); bar.discard(2); bar.advance(); bar.showdown();
-  bar.startHand(); bar.deal(); rig(bar, hand, [[3, 2], [4, 3]], WIN[2]);
+  bar.startHand(); deal(bar); rig(bar, hand, [[3, 2], [4, 3]], WIN[2]);
   bar.flop();
   assert.ok(bar.giveTax().ok);
   assert.strictEqual(bar.hand.player[3].dead, 'taxed');
@@ -755,7 +795,7 @@ t('Divine Tax: pay $3 or give up your highest card', function () {
 
 t('Athena names your strongest pair at the turn and you choose the card', function () {
   const bar = barWith(7, 6, 'athena');
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   rig(bar, [[14, 0], [14, 1], [2, 2], [5, 3], [7, 0], [9, 1]], [[3, 0], [4, 1]], [[3, 2], [8, 3], [12, 0], [10, 1], [4, 2]]);
   assert.strictEqual(bar.dealerCards().length, 2, 'she holds two cards now');
   bar.flop(); bar.discard(1);
@@ -773,7 +813,7 @@ t('Zeus throws one thunderbolt per hand', function () {
   bar.startHand(); bar.hand.borrow = null;
   let bolts = 0;
   const count = function (r) { r.events.forEach(function (e) { if (e.t === 'kill' && e.reason === 'bolt') bolts++; }); return r; };
-  count(bar.deal()); count(bar.flop());
+  count(deal(bar)); count(bar.flop());
   count(bar.discard(bar.hand.alive.indexOf(true))); count(bar.advance());
   if (bar.hand.need === 'discard') count(bar.discard(bar.hand.alive.indexOf(true)));
   while (bar.hand.need === 'advance') count(bar.advance());
@@ -784,7 +824,7 @@ t('Tin Star pays a push in full without making it a win', function () {
   const tie = [[[2, 1], [3, 2], [4, 3], [5, 1], [6, 2], [7, 3]], [[2, 2], [3, 3]], [[14, 0], [13, 1], [12, 2], [11, 3], [10, 0]]];
   for (const star of [true, false]) {
     const bar = barWith(1, 1, 'none', star ? ['star'] : []);
-    bar.startHand(); bar.deal(); rig(bar, tie[0], tie[1], tie[2]);
+    bar.startHand(); deal(bar); rig(bar, tie[0], tie[1], tie[2]);
     const res = playRigged(bar, [1, 2]);
     assert.strictEqual(res.outcome, 'tie');
     assert.strictEqual(res.gained, star ? res.score.total : Math.round(res.score.total / 2));
@@ -799,7 +839,7 @@ t('Wanted Poster: boss bars pay 50% more', function () {
 t("Jealousy and the Ferryman's Cut take cash from a win", function () {
   for (const g of ['jealousy', 'ferry']) {
     const bar = barWith(4, 5, g);
-    bar.startHand(); bar.deal(); rig(bar, WIN[0], WIN[1], WIN[2]);
+    bar.startHand(); deal(bar); rig(bar, WIN[0], WIN[1], WIN[2]);
     const res = playRigged(bar, [1, 2]);
     assert.strictEqual(res.outcome, 'win');
     assert.strictEqual(bar.run.cash, 98, g + ': a pair costs $2, two pairs thrown cost $2');
@@ -808,11 +848,11 @@ t("Jealousy and the Ferryman's Cut take cash from a win", function () {
 
 t('Royal Decree lowers your cards of the named suit; Cerberus halves a guarded win', function () {
   const bar = barWith(5, 6, 'decree');
-  bar.startHand(); bar.hand.decree = 0; bar.deal();
+  bar.startHand(); bar.hand.decree = 0; deal(bar);
   rig(bar, [[9, 0], [9, 1], [8, 3], [6, 0], [10, 2], [12, 3]], [[3, 0], [4, 1]], [[2, 2], [5, 3], [13, 0], [11, 1], [7, 2]]);
   assert.strictEqual(playRigged(bar, [1, 2]).player.cat, 0, 'the 9 of spades plays as an 8');
   const cb = barWith(6, 3, 'cerberus');
-  cb.startHand(); cb.hand.guard = 0; cb.deal(); rig(cb, WIN[0], WIN[1], WIN[2]);
+  cb.startHand(); cb.hand.guard = 0; deal(cb); rig(cb, WIN[0], WIN[1], WIN[2]);
   const res = playRigged(cb, [1, 2]);
   assert.strictEqual(res.outcome, 'win');
   assert.ok(res.score.mul.some(function (m) { return /Cerberus/.test(m.label) && m.v === 0.5; }), 'a guarded card halves the proof');
@@ -821,14 +861,14 @@ t('Royal Decree lowers your cards of the named suit; Cerberus halves a guarded w
 t('Crosscurrent, Interference and Undertow change cards mid-hand', function () {
   const has = function (r, t, reason) { return r.events.some(function (e) { return e.t === t && e.reason === reason; }); };
   let bar = barWith(2, 3, 'current');
-  bar.startHand(); bar.deal();
+  bar.startHand(); deal(bar);
   assert.ok(has(bar.flop(), 'boardSwap', 'current'));
   bar = barWith(3, 6, 'interference');
-  bar.startHand(); bar.deal(); bar.flop(); bar.discard(0);
+  bar.startHand(); deal(bar); bar.flop(); bar.discard(0);
   assert.ok(has(bar.advance(), 'boardSwap', 'interference'));
   assert.strictEqual(bar.hand.board.filter(function (c) { return c.hidUntil === 'river'; }).length, 1);
   bar = barWith(5, 4, 'undertow');
-  bar.startHand(); bar.deal(); bar.flop(); bar.discard(0);
+  bar.startHand(); deal(bar); bar.flop(); bar.discard(0);
   assert.ok(has(bar.advance(), 'replace', 'undertow'));
 });
 
@@ -837,6 +877,17 @@ t('the house starts you with chips, so the first hand can carry a bet', function
   bar.startHand();
   assert.strictEqual(bar.chips, 15);
   bar.placeBet(15); assert.strictEqual(bar.hand.bet, 15);
+});
+
+t('no blind, no cards: 2% of the target, all you have if you have less, nothing if you are broke', function () {
+  const bar = new E.Bar(runAt(1, 1), {}, P.makeRng(5));
+  bar.startHand();
+  assert.strictEqual(bar.blind(), 3);
+  const no = bar.deal(); assert.ok(!no.ok && /3 chips/.test(no.why)); assert.strictEqual(bar.hand.need, 'order');
+  bar.placeBet(2); assert.ok(!bar.deal().ok);
+  bar.placeBet(3); assert.ok(bar.deal().ok);
+  const low = new E.Bar(runAt(1, 1), {}, P.makeRng(5)); low.chips = 2; low.startHand(); assert.strictEqual(low.blind(), 2);
+  const broke = new E.Bar(runAt(1, 1), {}, P.makeRng(5)); broke.chips = 0; broke.startHand(); assert.strictEqual(broke.blind(), 0); assert.ok(broke.deal().ok, 'never stuck');
 });
 
 t('a bet pays even money: won, lost, or returned on a push; never more than your chips', function () {
@@ -848,7 +899,7 @@ t('a bet pays even money: won, lost, or returned on a push; never more than your
     bar.placeBet(999); assert.strictEqual(bar.hand.bet, 40);
     bar.placeBet(-5); assert.strictEqual(bar.hand.bet, 0);
     bar.placeBet(30);
-    bar.deal();
+    deal(bar);
     assert.ok(!bar.placeBet(10).ok, 'no betting after the deal');
     bar.flop(); bar.discard(0); bar.advance(); bar.discard(1); bar.advance();
     const r = bar.showdown().events.filter(function (e) { return e.t === 'showdown'; })[0].result;

@@ -127,11 +127,17 @@
 
     o.shelf = new T.Group(); scene.add(o.shelf);
     for (var i = 0; i < 4; i++) {                              // four shelves; the prize stands in the gap on the first
-      model(o.shelf, 'topShelf', 0.08, o.rail2, 0, i * SHELF_UP, 0, [['b', -160, -2, -5, 320, 2, 8, '#ffffff'], ['b', -160, -2, 3, 320, 1, 1, '#e9b44c']]);
+      model(o.shelf, 'topShelf', 0.08, o.rail2, 0, i * SHELF_UP, 0, [['b', -160, -2, -17, 320, 2, 20, '#ffffff'], ['b', -160, -2, 3, 320, 1, 1, '#e9b44c']]);
       var row = new T.Mesh(o.cube, vox()); row.position.y = i * SHELF_UP; row.receiveShadow = true; o.shelf.add(row); o.rows.push(row);
     }
-    var posts = []; for (i = -6; i <= 6; i++) posts.push(['b', i * 28 - 1, -20, -5, 2, 76, 2, '#d8d8d8']);
+    var posts = []; for (i = -6; i <= 6; i++) posts.push(['b', i * 28 + 13, -20, -17, 2, 76, 18, '#b8b8b8']);
     model(o.shelf, 'shelfPosts', 0.08, o.rail2, 0, 0, -0.1, posts);
+
+    // the back of the cabinet, a warm light in every compartment that fades into the corners
+    var nook = smallCanvas(56, 29), nc = nook.getContext('2d'), ng = nc.createRadialGradient(28, 26, 2, 28, 22, 30);
+    ng.addColorStop(0, '#c98a4c'); ng.addColorStop(0.45, '#6e4022'); ng.addColorStop(1, '#170b06'); nc.fillStyle = ng; nc.fillRect(0, 0, 56, 29);
+    var nt = canvasTex(nook, true); nt.wrapS = nt.wrapT = T.RepeatWrapping; nt.repeat.set(13, 6);
+    o.nook = new T.Mesh(o.quad, new T.MeshBasicMaterial({ map: nt })); o.nook.scale.set(13 * 2.24, 6 * SHELF_UP, 1); o.nook.position.set(0, 2 * SHELF_UP, -1.34); o.shelf.add(o.nook);
 
     o.plate = new T.Mesh(o.quad, new T.MeshBasicMaterial({ color: 0xffffff })); o.plate.scale.set(1.5, 0.258, 1); o.plate.position.set(0, 0.13, TABLE_BACK + 0.72); o.plate.rotation.x = -0.75; scene.add(o.plate);
 
@@ -152,7 +158,7 @@
     o.deckTop.rotation.x = -Math.PI / 2; o.deckTop.position.y = 0.245; o.deckTop.scale.set(CARD_W * 0.86, CARD_W * 0.86 * RATIO, 1);
     o.deck.add(o.deckTop); o.deck.rotation.y = -0.12;
 
-    o.chips = new T.InstancedMesh(toGeometry(V.MODELS.chip, { size: 0.05, grain: 0.03 }), new T.MeshLambertMaterial({ vertexColors: true }), 240);
+    o.chips = new T.InstancedMesh(toGeometry(V.MODELS.chip, { size: 0.05, grain: 0.03 }), new T.MeshLambertMaterial({ vertexColors: true }), 600);
     o.chips.castShadow = o.chips.receiveShadow = true; o.chips.frustumCulled = false; o.chips.count = 0; scene.add(o.chips);
     o.dust = new T.InstancedMesh(o.cube, new T.MeshBasicMaterial(), 420);
     o.dust.frustumCulled = false; o.dust.count = 0; scene.add(o.dust);
@@ -231,8 +237,9 @@
     var s = L.dealerS * (theme && theme.boss ? 1.1 : 1) * (1 + st.dealerPulse * 0.05);
     o.dealer.visible = st.dealerShow > 0.02;
     o.dealer.scale.setScalar(s);
-    o.dealer.position.set(0, -(1 - st.dealerShow) * 2.6, TABLE_BACK - 0.75);
+    o.dealer.position.set(0, -(1 - st.dealerShow) * 2.6, TABLE_BACK - 1.2);       // clear of the rail
     aimGun();
+    if (!calm.matches && o.shelfX !== undefined) { o.shelf.position.x = o.shelfX - gaze.x * 0.14; o.bar.position.x = -gaze.x * 0.06; }      // look around and the far things move the most
   }
   S.setDealerMood = function (mood) {
     if (!theme || !theme.dealer || theme.mood === mood) return;
@@ -359,6 +366,7 @@
     if (L.name !== o.builtFor) buildTable();
     placeDeck();
     o.shelf.position.set(L.name === 'portrait' ? -1.75 : -3, L.name === 'portrait' ? 1.02 : 1.3, L.name === 'portrait' ? -4.65 : -5);
+    o.shelfX = o.shelf.position.x;
     o.lamp.position.set(L.lamp, 0, TABLE_BACK - 0.75); o.glowLight.position.set(L.lamp - 0.3, 1.0, TABLE_BACK - 0.35);
     o.glow.scale.setScalar(3.4);
     for (var uid in cards) if (cards[uid].home) cards[uid].home();   // slide the cards to the new layout
@@ -368,10 +376,11 @@
   function stock(w, n) {
     var key = 'stock' + w + '-' + n; if (geo[key]) return geo[key];
     var ops = [], own = A.SHELF[w];
-    for (var back = 1; back >= 0; back--) for (var i = -16; i <= 16; i++) {
-      var r = (i * 7 + n * 11 + back * 5 + w * 3 + 700) % 14, sh = r < 7 ? own : A.SHELF[(r + i + n + 70) % 7 + 1], k = (r * 3 + i + n + 140) % 7, x = i * 10 + back * 5;
+    for (var back = n ? 2 : 1; back >= 0; back--) for (var i = -16; i <= 16; i++) {
+      var r = (i * 7 + n * 11 + back * 5 + w * 3 + 700) % 14, sh = r < 7 ? own : A.SHELF[(r + i + n + 70) % 7 + 1], k = (r * 3 + i + n + 140) % 7, x = i * 10 + (back % 2) * 5, post = ((x / 38.62 - 0.5) % 1 + 1) % 1;
+      if (n && Math.min(post, 1 - post) < 0.14) continue;          // room for the uprights
       if (Math.abs(x) < (n < 2 ? 15 : 0)) continue;
-      V.vessel(sh.shapes[k], sh.colors[k], 1).forEach(function (q) { q = q.slice(); q[1] += x; q[3] -= back * 8; if (q[0] === 'm') { ops.push(['b', q[1], q[2], q[3], q[4], q[5], q[6], q[7]], ['b', 2 * x - q[1] - q[4], q[2], q[3], q[4], q[5], q[6], q[7]]); } else ops.push(q); });
+      V.vessel(sh.shapes[k], sh.colors[k], 1).forEach(function (q) { q = q.slice(); q[1] += x; q[3] -= back * 8; if (back && q[7] && q[7][0] === '#') q[7] = '#' + col.set(q[7]).multiplyScalar(back > 1 ? 0.3 : 0.62).getHexString(); if (q[0] === 'm') { ops.push(['b', q[1], q[2], q[3], q[4], q[5], q[6], q[7]], ['b', 2 * x - q[1] - q[4], q[2], q[3], q[4], q[5], q[6], q[7]]); } else ops.push(q); });
     }
     return (geo[key] = toGeometry(ops, { size: 0.058, grain: 0.05 }));
   }
@@ -457,8 +466,11 @@
   }
   S.project = function (x, y, z) { return project(x, y, z); };
 
+  var aside = false;
+  /* After the showdown your cards leave the middle, where the button is. */
+  S.setAside = function (on) { if (on === aside) return; aside = on; for (var uid in cards) if (cards[uid].home) cards[uid].home(); };
   function slotX(slot) {
-    var pair = slot >> 1, pw = hand.w * 2 + hand.gap;
+    var pair = aside && slot >> 1 === 1 ? 2 : slot >> 1, pw = hand.w * 2 + hand.gap;
     return W / 2 + (pair - 1) * (pw + hand.pairGap) + ((slot & 1) - 0.5) * (hand.w + hand.gap);
   }
   S.pairAnchor = function (p) { return { x: (slotX(p * 2) + slotX(p * 2 + 1)) / 2, y: hand.y + hand.w * RATIO / 2 + 5 }; };
@@ -525,7 +537,7 @@
     theme.felt = pal.felt; drawFelt(); o.wood.color.set(pal.rail).multiplyScalar(1.5); o.rail2.color.set(pal.rail2).multiplyScalar(1.3);
     o.lampLight.color.set(pal.light); o.sky.color.set(pal.light);
     var look = world.look;
-    o.wall.material.color.set(look ? look.wall : '#ffffff'); o.ghost.material.color.copy(o.wall.material.color);
+    o.wall.material.color.set(look ? look.wall : '#ffffff'); o.ghost.material.color.copy(o.wall.material.color); o.nook.material.color.copy(o.wall.material.color).lerp(col.set('#ffffff'), 0.35);
     if (look) {
       dressDealer(look);
       o.rail2.color.lerp(col.set(pal.felt), 0.45); o.wood.color.lerp(col.set(pal.felt).multiplyScalar(1.6), 0.25);
@@ -751,6 +763,11 @@
     return over;
   }
   S.shuffleDeck = function () { riffle = time; return S.wait(RIFFLE); };
+  S.overDicky = function (x, y) {
+    if (st.mode !== 'table' || !o.dicky.visible) return false;
+    var p = project(L.dicky[0], 0.5 * L.propS, L.dicky[1]), q = project(L.dicky[0] + 0.8 * L.propS, 0.5 * L.propS, L.dicky[1]);
+    return Math.hypot(p.x - x, p.y - y) < Math.abs(q.x - p.x);
+  };
   S.overDeck = function (x, y) {
     if (st.mode !== 'table') return false;
     ray.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), camera);
@@ -823,9 +840,9 @@
     for (var i = 0; i < stacks; i++) (function (i) {
       addExtra('mine', function () { return [L.mine[0] + (i % 3 - 1) * 0.42, L.mine[1] + Math.floor(i / 3) * 0.42]; }, { n: Math.round(6 + Math.min(1, ratio * 5 - i) * 4), color: CHIP_COLORS[i], s: 1 });
     })(i);
-    [[0, 0, 9, 3], [0.42, 0.04, 6, 0], [0.2, 0.4, 4, 4]].forEach(function (b) {
-      addExtra('bank', function () { return [L.bank[0] + b[0], L.bank[1] + b[1]]; }, { n: b[2], color: CHIP_COLORS[b[3]], s: 1 });
-    });
+    for (var c = 0; c < (L.name === 'portrait' ? 3 : 5) * 3; c++) (function (row, i) {          // the house is rich: three rows of tall stacks
+      addExtra('bank', function () { return [L.bank[0] - 0.2 + i * 0.42 + (row % 2) * 0.05, L.bank[1] - 0.4 + row * 0.42]; }, { n: 13 - row * 3 + (i * 5 + row * 3) % 5, color: CHIP_COLORS[(i + row * 2) % 5], s: 1 });
+    })(c % 3, Math.floor(c / 3));
   };
   /* Your bet: the slider moves `part` (0-1) of your own chips from your pile to the middle of the table, chip by chip. */
   S.setStake = function (part) {
@@ -917,7 +934,7 @@
     mine.forEach(function (e) { mid[0] += e.x / mine.length; mid[1] += e.z / mine.length; });
     extras.forEach(function (e) {
       if (e.g) { e.g.position.set(e.x, e.full && !calm.matches ? Math.abs(Math.sin(time * 3)) * 0.07 : 0, e.z); e.g.scale.setScalar(Math.max(0.01, e.s) * L.drinkS); e.g.children.forEach(function (m) { if (m.userData.flame && !calm.matches) { m.position.x = Math.sin(time * 9 + m.userData.flame * 2) * 0.012 * m.userData.flame; m.rotation.y = time * 2; } }); return; }
-      for (i = 0; i < e.n && n < 240; i++, n++) {
+      for (i = 0; i < e.n && n < 600; i++, n++) {
         off.x = off.y = off.z = off.flip = 0;
         if (trick && e.kind === 'mine') trick.fn(p, i, e.n, mine.indexOf(e), mine.length, h, e, mid);
         if (trick && e.kind === 'mine' && trick.fn !== TRICKS.shuffle) off.x -= mid[0] * 0.25 * Math.sin(p * Math.PI);   // drift inward, so a pile at the edge stays in view

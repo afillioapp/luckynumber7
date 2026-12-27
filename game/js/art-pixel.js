@@ -80,7 +80,7 @@
   /* Every card reads the same way: a big rank on top, a big suit (or what is hidden) under it. */
   function rank(ctx, r, color) { text(ctx, r === '?' ? r : rankText(r), 5, 4, 3, color); }
   function face(ctx, r, s) {
-    var col = isRed(s) ? RED : BLACK, pic = deck !== CLASSIC && !(deckWorld === 1 && PORTRAIT[r] && deck[rankText(r)] === A.worldDeck(1)[rankText(r)]) && A.deckPic(deckWorld, r, deck);   // the West's own three are drawn below
+    var col = isRed(s) ? RED : BLACK, pic = deck !== CLASSIC && !(deckWorld === 1 && PORTRAIT[r] && A.deckPick(deck, r, s) === A.worldDeck(1)[rankText(r)]) && A.deckPic(deckWorld, r, deck, s);   // the West's own three are drawn below
     blank(ctx, PAPER, EDGE); rank(ctx, r, col);
     if (pic) {                                                // the world deck's own picture, as pixels
       px(ctx, SUIT_S[s], 28, 9, 2, col);

@@ -41,7 +41,7 @@
     athena: { female: true, skin: '#e8c4a4', hair: '#3a2a1e', hairStyle: 'longf', iris: '#7a8ab8', outfit: '#3a5aa0', shirt: '#d9b24a', gear: 'athenahelm', gearColor: '#c9981f', lips: '#a8323e', spear: true },
     zeus: { skin: '#f0c8a0', hair: '#f4f4f4', hairStyle: 'long', iris: '#7fd0ff', outfit: '#2a3e8c', shirt: '#ffd76a', facial: 'bigbeard', facialColor: '#f4f4f4', gear: 'crown', gearColor: '#ffd76a', bolts: true, toga: true },
     laurel: { skin: '#e6b98e', hair: '#5a3a22', hairStyle: 'curly', iris: '#4a5a8a', outfit: '#e9e4d6', shirt: '#c9981f', gear: 'laurel', toga: true },
-    gambler: { skin: '#eab38c', hair: '#7a4a26', hairStyle: 'messy', iris: '#5a8a3a', outfit: '#5a4a3a', shirt: '#e9dcc0', facial: 'stubble', gear: 'bowler', gearColor: '#3a2a1e', band: '#7a1e1e', tie: 'loose', tieColor: '#b3261c' }
+    gambler: { unseen: true, skin: '#eab38c', hair: '#7a4a26', hairStyle: 'messy', iris: '#5a8a3a', outfit: '#5a4a3a', shirt: '#e9dcc0', facial: 'stubble', gear: 'bowler', gearColor: '#3a2a1e', band: '#7a1e1e', tie: 'loose', tieColor: '#b3261c' }
   };
   A.PEOPLE = SPECS;
 
@@ -452,6 +452,13 @@
     ctx.fillStyle = shaded(ctx, cx, cy - 10, rx * 1.15, s.skin); ctx.fill();
     if (m.green) { ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(110,200,90,0.28)'; ctx.fillRect(cx - rx * 1.2, cy - ry * 0.2, rx * 2.4, ry * 1.4); ctx.restore(); }
     ink(ctx, 6);
+    if (s.unseen) {                                           // the traveller: a face in the shadow of the hat, left to the imagination
+      var dark = ctx.createLinearGradient(0, cy - ry * 0.5, 0, cy + ry * 1.05); dark.addColorStop(0, '#1c1114'); dark.addColorStop(0.62, '#3a2724'); dark.addColorStop(1, shade(s.skin, -0.3));
+      ctx.fillStyle = dark; ctx.fill(); ink(ctx, 6);
+      if (opts.redNose) { glowDot(ctx, cx, cy + ry * 0.22, 26 + 14 * opts.redNose, 'rgba(255,70,50,' + (0.25 + 0.5 * opts.redNose) + ')'); [-1, 1].forEach(function (sd) { glowDot(ctx, cx + sd * rx * 0.52, cy + ry * 0.36, 26, 'rgba(255,90,80,' + (opts.blush || 0) * 0.6 + ')'); }); }
+      hairFront(ctx, cx, cy, rx, ry, s); gear(ctx, cx, cy, rx, ry, s, false);
+      return c;
+    }
     if (s.paint) { ctx.fillStyle = s.paint; [-1, 1].forEach(function (sd) { for (var k = 0; k < 2; k++) { ctx.beginPath(); ctx.rect(cx + sd * rx * 0.48 - 14, cy + 30 + k * 16, 28, 7); ctx.fill(); } }); }
     if (s.paintBand) { ctx.save(); ell(ctx, cx, cy, rx * 1.05, ry); ctx.clip(); ctx.fillStyle = s.paintBand; ctx.fillRect(cx - rx * 1.2, cy - 44, rx * 2.4, 50); ctx.restore(); }
     var blush = Math.max(s.blush || 0, m.blush || 0, opts.blush || 0);

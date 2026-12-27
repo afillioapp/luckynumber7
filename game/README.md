@@ -11,7 +11,7 @@ no install and no internet connection. Progress saves automatically in the brows
 Controls: mouse or touch. To throw a pair away, click it once: the pair that will go turns red.
 Every saloon has its own colours (`LOOKS` in `js/data.js`: table, background light, the dealer's clothes and their trim) and a named dealer.
 
-You can bet chips on the next hand (won: that many more, lost: gone). The poker hands are a ladder in the bottom right corner that fills up to the best hand you can see; click it for the full list.
+Every hand needs a blind: slide in at least 2% of the bar's target before the deal, or more if you dare (won: that many more, lost: gone). The poker hands are a strip along the bottom that fills up to the best hand you can see; click it for the full list.
 
 The bar's prize bottle stands on the top shelf behind the dealer. Win the bar and click the bottle to take it.
 
@@ -34,6 +34,8 @@ the game switches to a lighter mode by itself.
 **Your room** (`js/room.js`) shows everything you have won. Your bottles stand in the cabinet, the seven ladies' portraits hang on the wall, the
 world map starts or continues the journey, the decks, rule book and mouse are on the desk beside Dicky's bowl, your clothes are on the
 hanger with your boots under it, trophies mark 1, 10, 25 and 47 achievements, and the door leads to the endless night.
+You hold a **time portal** open beside you: click it to step into any world you have reached. After you have won, it leads back into your finished journey.
+The **endless night** is locked until you mix The Last Call: one named bottle from every world, each at least 75% full. Click the door for the recipe. The bottles are not used up, and anyone who already played an endless night keeps it.
 
 **Clothes** (`js/wardrobe.js`): hats, jackets, face and boots. Some are yours from the start, each world's boss gives a hat and a
 jacket, and the rest are bought with the journey's cash and kept forever. They are looks only and never change a rule.
@@ -57,6 +59,8 @@ change its deck's colours and pictures; the pixel cards keep their own lettering
 - **The Big Bet.** Unlocked after 10 achievements, and always available in the endless night. Before the flop, keep one pair and muck the other four. Proof ×3, a loss costs half your chips, once per bar.
 - **Achievements.** 47 achievements, including a straight flush in each of the seven worlds.
 - **Hangovers.** A 7-step difficulty ladder. Bringing THE BOTTLE home unlocks the next hangover, and each one stacks a new rule: tougher bosses, less starting cash, pricier drinks, fewer hands, pricier shops, a weaker stomach, and finally tougher bars everywhere.
+- **Deck customiser.** Turn each court card and ace through that world's pictures with the arrows, for all four suits at once or suit by suit, or use your own picture. Colours, the card back and the boss's table can change too.
+- **The traveller** has no visible face: it stays in the shadow of the hat. Only drink shows on it.
 - **World decks.** Every world has its own dedicated deck, unlocked by completing that world (beating its boss). It has the world's lettering and colours and its own characters on the Jack, Queen, King and Ace: the Cowboy, the Cowgirl Seven and the Sheriff in the West, Dracula and the Countess in the castle, Zeus and the Muse on Olympus, and so on. Until then the world plays with the classic deck. An unlocked deck can be customized under "Card decks" (title screen, map or pause menu): font, colours, which of that world's pictures goes on each card, or your own uploaded picture. Uploaded pictures are shrunk to card size and stay in this browser's save.
 - **The theme song.** One slow, relaxed tune (8 bars) that every world re-arranges in its own style: soft fiddle and guitar in the West, clay flute and log drums in the Aztec Empire, a theremin in Area 51, harpsichord and organ in Dracula's castle, marimba and bubbles in Atlantis, bells and a low choir in the Underworld, horns and harp on Olympus. Then comes a short tune of the world's own, then the band alone for a while. Every second round a quiet harmony joins in. Drink changes the band: each drink bends the tune, then sets a new key, speed and mood for that hand, and the drunker you are, the slower and sloppier they play.
 - **Dicky.** Your goldfish sits on the table beside your hand, in a different container in every world (a plastic bag in the West, a painted vase in the Aztec Empire, and so on), and shows how it is going: he dances when you are ahead, cries when you are behind, and gets as drunk as you do. He calls himself your financial advisor: he sits by your chips, and after every lost hand or lost bar he has a sarcastic comeback (`DICKY` in `js/data.js`). Every time you drink you toast him (`TOASTS`) and clink your glass on his bowl.
@@ -74,13 +78,14 @@ For every rule, drink, Seven, dealer, trinket and number in the game, see [GAME_
 | `js/gl.js`, `js/scene.js` | The first version's renderer (`?flat`): table, cards, lighting, particles, drunk effects |
 | `js/scene3d.js`, `js/voxels.js`, `js/art-pixel.js` | The voxel table: its renderer, which has the same functions as `scene.js`; its voxel models; its pixel-art cards |
 | `js/vendor/three.js` | Three.js 0.188.0 (MIT licence), used by the voxel world. Generated: run `node tools/build-three.js` (needs npm and a connection) to change it |
+| `js/art-maps.js` | Real maps for the journey screen: coastlines as longitude and latitude, and where each bar is. So far the Wild West |
 | `js/art-cards.js`, `js/art-world.js`, `js/art-people.js`, `js/art-dicky.js` | All artwork, drawn in code (there are no image files): cards, rooms, bottles, the cartoon dealers, the player, and Dicky the goldfish in his seven containers |
 | `js/deck-art.js` | The seven world decks (card backs and 2–10 faces) from `../Decks/lucky_number_seven_deck_asset_pack`, embedded as SVG strings. Generated: run `node tools/build-decks.js` after changing the pack. Court cards are still drawn in code, on the pack's frame |
 | `js/vista.js` | The main menu's desert |
 | `js/room.js`, `js/wardrobe.js` | The player's room, and their clothes |
 | `js/cursors.js` | The mouse cursors, one per world, and their options |
 | `js/achievements.js` | Which achievements a hand, drink or bar earns |
-| `js/audio.js` | Sound effects, music and each bar's own background noise (murmuring customers with a voice per world, drinking, cheers), synthesized in code (there are no audio files) |
+| `js/audio.js` | Sound effects, music and each bar's own background noise (a crowd of murmuring customers per world, glasses, chairs, footsteps; only inside the bars), synthesized in code (there are no audio files) |
 | `js/ui.js`, `js/main.js` | Screens and the game flow |
 | `tests/` | Automated tests and the balance simulation |
 

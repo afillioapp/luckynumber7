@@ -96,14 +96,11 @@
   };
   /* Head only, or the whole figure. level = how drunk, 0-4. */
   Wd.headOps = function (look, level) {
-    var o = [['b', -5, 19, -4, 10, 9, 9, SKIN], ['b', -5, 22, -5, 10, 6, 2, HAIR], ['m', -6, 23, -3, 1, 5, 4, HAIR], ['b', -5, 27, -4, 10, 1, 9, HAIR], ['m', -6, 22, 1, 1, 2, 2, SKIN2],
-      ['b', -5, 19, 4, 10, 2, 1, '#c99a78'], ['b', -2, 20, 4, 4, 1, 1, '#8a3a2a'],
-      ['m', -4, 23, 4, 3, 2, 1, WHITE], ['m', -3, 23, 4, 1, 2, 1, '#2f5a2a'], ['m', -4, 26, 4, 3, 1, 1, HAIR],
-      ['b', -1, 21, 5, 2, 2, 1, level > 1 ? '#e0483a' : level ? '#e58a6a' : SKIN2]];
-    if (level) o.push(['m', -5, 21, 4, 2, 1, 1, '#f08a7a']);
-    if (level > 1) o.push(['m', -4, 24, 4, 3, 1, 1, SKIN2]);
-    if (level > 2) o.push(['b', 1, 23, 4, 3, 2, 1, SKIN2], ['b', -2, 20, 4, 4, 1, 1, null], ['b', -1, 19, 4, 2, 2, 1, '#5a1a14']);
-    if (level > 3) o.push(['m', -4, 23, 4, 3, 2, 1, SKIN2], ['m', -4, 23, 4, 3, 1, 1, DARK]);
+    // nobody ever sees the face: it stays in the shadow of the hat, and only the drink shows on it
+    var o = [['b', -5, 19, -4, 10, 9, 9, '#5f4236'], ['b', -5, 22, -5, 10, 6, 2, HAIR], ['m', -6, 23, -3, 1, 5, 4, HAIR], ['b', -5, 27, -4, 10, 1, 9, HAIR], ['m', -6, 22, 1, 1, 2, 2, SKIN2],
+      ['b', -5, 23, 4, 10, 4, 1, '#2a1a1c'], ['b', -5, 21, 4, 10, 2, 1, '#43302b'], ['b', -5, 19, 4, 10, 1, 1, '#8a624c']];
+    if (level) o.push(['m', -5, 20, 4, 2, 1, 1, level > 2 ? '#d8543e' : '#a85a46']);
+    if (level > 1) o.push(['b', -1, 21, 5, 2, 1 + (level > 2), 1, level > 3 ? '#ff4a34' : '#c8402f']);
     return o.concat(Wd.ITEMS.face[look.face].ops, Wd.lift(Wd.ITEMS.hat[look.hat].ops, 28));
   };
   Wd.figure = function (look, level) {

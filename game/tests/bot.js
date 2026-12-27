@@ -175,6 +175,7 @@ function playBar(bar, opts) {
     if (opts.sevens) useSevens(bar, rng, opts.sevens === 'eager');
     orderDrinks(bar, opts.drinks || 'sober', rng);
     if (bar.over) break;
+    if (bar.hand.bet < bar.blind()) bar.placeBet(bar.blind());
     r = bar.deal();
     if (!r.ok) throw new Error('deal failed: ' + r.why);
     if (opts.onEvents) opts.onEvents(r.events);
