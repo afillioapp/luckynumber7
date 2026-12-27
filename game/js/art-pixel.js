@@ -106,10 +106,8 @@
     if (hidden) { text(ctx, '?', 11, 14, 4, BACK2 === GOLD ? '#ffe9b8' : BACK2); return; }
     for (var y = 10; y < H - 11; y += 6) for (var x = 10; x < W - 10; x += 6) { ctx.fillRect(x, y, 2, 2); ctx.fillRect(x + 3, y + 3, 1, 1); }
     ctx.fillStyle = INK; ctx.fillRect(14, 22, 22, 26); ctx.fillStyle = BACK2; ctx.fillRect(15, 23, 20, 24); ctx.fillStyle = BACK; ctx.fillRect(16, 24, 18, 22);
-    if (deckWorld > 1) {                                       // the world's own emblem
-      var e = document.createElement('canvas'), q = e.getContext('2d'); e.width = 72; e.height = 88; q.fillStyle = q.strokeStyle = BACK2;
-      A.EMBLEMS[deckWorld](q, 36, 44, 28); ctx.drawImage(X.pixelate(e, 18, 22), 16, 24);
-    } else text(ctx, '7', 18, 25, 2, BACK2 === GOLD ? '#ffe9b8' : BACK2);
+    var e = document.createElement('canvas'), q = e.getContext('2d'); e.width = 72; e.height = 88; q.fillStyle = q.strokeStyle = BACK2 === GOLD ? '#ffe9b8' : BACK2;
+    A.EMBLEMS[deckWorld || 1](q, 36, 44, deckWorld > 1 ? 28 : 34); ctx.drawImage(X.pixelate(e, 18, 22), 16, 24);   // the world's own emblem
   }
 
   /* Any drawing as pixel art: w x h big pixels with hard edges and few shades. `crop` = [x, y, w, h] of the source. */

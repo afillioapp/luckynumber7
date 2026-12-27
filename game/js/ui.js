@@ -241,7 +241,7 @@
   var guide = null, guideOpen = null;
   UI.guide = function (g) { guide = g; drawGuide(); };
   UI.guideToggle = function (k) { guideOpen[k] = !guideOpen[k]; drawGuide(); };
-  /* The voxel view bets on a slider beside the Deal button; the chips themselves move on the table. */
+  /* The voxel view bets on a slider above the Deal button; the chips themselves move on the table. */
   function betText(n, chips) { return !chips ? 'No chips left. Win this hand to bet again.' : n ? 'Bet <b>' + n + '</b> of ' + chips + ' chips' : 'Slide to bet your chips'; }
   function drawBet(g) {
     var el = $('betbar'), on = g.open;
@@ -787,7 +787,7 @@
       '<li><b>Pot</b> = your hand type + your two cards + your <b>muck</b> (every card you threw away adds its value, so painful discards pay).</li>' +
       '<li><b>Proof</b> starts at 1. Drinks multiply it; trinkets add to it.</li>' +
       '<li>Reach the bar’s chip target before you run out of hands.</li></ul>' +
-      '<h2>Betting</h2><p>The house starts you with a few chips in every bar. Before the deal you can bet any chips you have, even on the first hand: ' + (S.setStake ? 'pull the slider next to Deal and they move to the middle of the table.' : 'use the bet tab on the right.') + ' Win the hand and you gain that many more; lose and they are gone; on a push you keep them.</p>' + (S.shuffleDeck ? '<h2>The deck</h2><p>Click the deck before the deal and the dealer shuffles it for you. Twice. Don\u2019t push your luck.</p>' : '') + '<h2>Drinks</h2><p>Order a drink, then click the glass to drink it. You pay, and it counts, only once you drink. Every drink multiplies your score and takes something from your eyes: suits, ranks, whole cards. Each one also makes you drunker. Past the mark on the meter, the next drink might put you on the floor. Playing a hand sober brings the meter down.</p>' +
+      '<h2>Betting</h2><p>The house starts you with a few chips in every bar. Before the deal you can bet any chips you have, even on the first hand: ' + (S.setStake ? 'pull the slider above Deal and they move to the middle of the table.' : 'use the bet tab on the right.') + ' Win the hand and you gain that many more; lose and they are gone; on a push you keep them.</p>' + (S.shuffleDeck ? '<h2>The deck</h2><p>Click the deck before the deal and the dealer shuffles it for you. Twice. Don\u2019t push your luck.</p>' : '') + '<h2>Drinks</h2><p>Order a drink, then click the glass to drink it. You pay, and it counts, only once you drink. Every drink multiplies your score and takes something from your eyes: suits, ranks, whole cards. Each one also makes you drunker. Past the mark on the meter, the next drink might put you on the floor. Playing a hand sober brings the meter down.</p>' +
       '<h2>Dicky</h2><p>Your goldfish and only friend. You carry him to every world, and he sits on the table beside your hand in whatever that world gives him to swim in. He calls himself your financial advisor, so he sits by your chips. He cheers your wins, worries when you drink too much, and has something to say about every loss.</p></div>' +
       '<div><h2>Hand values (level 1)</h2><div class="ranks">';
     for (var c = 9; c >= 0; c--) h += '<span>' + D.HANDS[c].name + '</span><span>' + D.HANDS[c].base + '</span>';

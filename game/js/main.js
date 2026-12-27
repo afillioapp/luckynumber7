@@ -741,19 +741,29 @@
     if (him) UI.toast('No more shuffles in this bar.', 'bad');
   }
   /* Click the deck before the deal: the dealer shuffles it, and the cards you get will be different ones. */
+  var riffling = null, asked = 0;                 // clicks made while the dealer is still shuffling count too: each one cuts the shuffle short
   async function shuffle() {
+    if (riffling) { asked = Math.min(asked + 1, 4 - bar.shuffles); riffling(); return; }
     if (busy || !bar || !bar.hand) return;
     if (bar.hand.need !== 'order') { UI.say('Not in the middle of a hand, friend.', 2); Au.sfx('deny'); return; }
     if (bar.shuffles >= 4) { UI.say(pick(GUN.closed), 2.4); Au.sfx('deny'); return; }
     var b = bar; busy = true;
-    b.shuffles = (b.shuffles || 0) + 1;
-    if (b.shuffles > 2) { await standoff(b.shuffles === 3 ? 'you' : 'dicky'); busy = false; if (b === bar) refresh(); return; }
+    asked = 1;
+    while (asked > 0 && b === bar) {
+      asked--; b.shuffles = (b.shuffles || 0) + 1;
+      if (b.shuffles > 2) await standoff(b.shuffles === 3 ? 'you' : 'dicky'); else await oneShuffle();
+    }
+    asked = 0; busy = false;
+    if (b === bar) refresh();
+  }
+  async function oneShuffle() {
     rng.shuffle(P.fullDeckIds(2));
     UI.say(pick(['A fresh shuffle. As you wish.', 'Don\u2019t trust me? Fine.', 'Watch my hands.', 'Seven times makes it fair.']), 2.2);
-    for (var i = 0; i < 24; i++) setTimeout(function () { Au.sfx('flip'); }, 510 + Math.floor(i / 8) * 805 + 340 + (i % 8) * 50);   // three riffles
-    await S.shuffleDeck();
-    busy = false;
-    if (b === bar) refresh();
+    var flips = [];
+    for (var i = 0; i < 24; i++) flips.push(setTimeout(function () { Au.sfx('flip'); }, 510 + Math.floor(i / 8) * 805 + 340 + (i % 8) * 50));   // three riffles
+    var hurry = new Promise(function (res) { riffling = res; if (asked) res(); });
+    await Promise.race([S.shuffleDeck(), Promise.all([hurry, S.wait(1.3)])]);     // even in a hurry you see one full riffle
+    riffling = null; flips.forEach(clearTimeout);
   }
   function overDeck(ev) { return !!(S.overDeck && bar && !target && !UI.modalOpen() && S.overDeck(ev.clientX, ev.clientY)); }
 

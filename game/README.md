@@ -38,7 +38,7 @@ hanger with your boots under it, trophies mark 1, 10, 25 and 47 achievements, an
 **Clothes** (`js/wardrobe.js`): hats, jackets, face and boots. Some are yours from the start, each world's boss gives a hat and a
 jacket, and the rest are bought with the journey's cash and kept forever. They are looks only and never change a rule.
 
-**At the table:** click the menu card to read and order drinks. Pull the slider beside Deal to bet: chips move from your pile to the
+**At the table:** click the menu card to read and order drinks. Pull the slider above Deal to bet: chips move from your pile to the
 middle. Click the deck before the deal and the dealer shuffles it, twice per bar. The third time they pull a gun on you, the fourth time on Dicky, and then the deck is closed. A pair you are about to throw away turns red. At the river your last
 pair turns green: click it to show it.
 

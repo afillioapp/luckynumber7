@@ -750,9 +750,9 @@
     o.halfTop.visible = open > 0.02;
     return over;
   }
-  S.shuffleDeck = function () { if (riffle >= 0) return Promise.resolve(); riffle = time; return S.wait(RIFFLE); };
+  S.shuffleDeck = function () { riffle = time; return S.wait(RIFFLE); };
   S.overDeck = function (x, y) {
-    if (st.mode !== 'table' || riffle >= 0) return false;
+    if (st.mode !== 'table') return false;
     ray.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), camera);
     return ray.ray.distanceSqToPoint(v1.set(L.deck[0], 0.12, L.deck[1])) < 0.3;
   };
