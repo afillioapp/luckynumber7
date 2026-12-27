@@ -46,7 +46,7 @@ async function open(name, size, query = '') {
   g.click = async (x, y) => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 }); };
   g.until = async (js, ms = 15000) => { for (let i = 0; i < ms / 100; i++) { if (await g.run(js)) return true; await sleep(100); } g.fail('waited in vain for ' + js); return false; };
   g.load = async (q = query) => { await send('Page.navigate', { url: new URL('../index.html', import.meta.url).href + q }); await sleep(300); await g.until(q === '?gallery' ? '!!document.querySelector("canvas")' : '!!(window.MLC && MLC.Game && document.querySelector("#screen h1"))'); await sleep(900); };
-  g.close = async () => { await send('Browser.close').catch?.(() => {}); chrome.kill(); await sleep(300); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); };
+  g.close = async () => { await Promise.race([send('Browser.close'), sleep(1000)]); chrome.kill(); await sleep(300); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); };
   await send('Runtime.enable'); await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: SIZES[size][0], height: SIZES[size][1], deviceScaleFactor: SIZES[size][2], mobile: size !== 'desk' });
   await g.load();
@@ -132,6 +132,18 @@ async function worlds(g) {
   g.check(await g.run('!!MLC.Game.state().profile.tricks.serpent'), 'the store does not sell its trick');
 }
 
+/* The clock and the Big Bet share the space under the main button; what you wear stays clear of them and of the hint. */
+async function clock(g) {
+  await g.run(`MLC.Ach.bigBetUnlocked=()=>true;MLC.Game.jump(2,2,{cash:9999,stage:'map',trinkets:['hat','poster','hands','rockets','boots'].map(id=>({id,n:0}))})`); await sleep(200);
+  await g.run(`document.querySelector('[data-act=enter]').click()`); if (!await g.until(NEED + '==="order"')) return;
+  await g.run(`document.getElementById('btn-main').click()`); await sleep(500);
+  await g.run(`(r=>{r.value=Math.ceil(r.max/3);r.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('#stake, #guide input'));document.getElementById('btn-main').click()`);
+  if (!await g.until(NEED + '==="arrange"')) return; await sleep(900);                 // measure before the picture: a slow picture can outlast the ten seconds
+  const bad = await g.run(`(()=>{const e=['btn-main','btn-bet','timer','hint','trinkets'].map(i=>[i,document.getElementById(i).getBoundingClientRect()]),out=[];e.forEach(([p,a],i)=>{if(!a.width)out.push(p+' is missing');e.slice(i+1).forEach(([q,b])=>{if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)out.push(p+' covers '+q)});[...document.querySelectorAll('.pair-label.show')].forEach(l=>{const c=l.getBoundingClientRect(),top=c.top-innerHeight*(innerHeight>innerWidth?0.1:0.2);if(p!=='hint'&&(p!=='trinkets'||a.right>c.left-20&&a.left<c.right+20)&&a.top<c.bottom&&a.bottom>top+4)out.push(p+' covers a pair')})});return out})()`);        // a card stands on each label
+  await g.shot('clock');
+  g.check(!bad.length, 'pairing: ' + bad.join(', '));
+}
+
 /* Every world's map (nothing off the page, no name on top of another stop), and the Earth in the portal. */
 async function maps(g) {
   for (let w = 1; w <= 7; w++) {
@@ -148,6 +160,8 @@ async function maps(g) {
   g.check(await at(7), 'the Earth does not show'); await sleep(500); await g.shot('portal7');
   for (const w of [2, 3, 5]) { await g.run(`document.querySelector('.age[data-w="${w}"]').click()`); if (w === 3) { await sleep(900); await g.shot('portal-turning'); } g.check(await at(w), `the Earth does not land on world ${w}`); await sleep(500); await g.shot('portal' + w); }
   g.check(await g.run(`(r=>r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth)(document.querySelector('.ages').getBoundingClientRect())`), 'the ages do not fit');
+  const hits = await g.run(`(()=>{const e=['.timegate h1','.earth canvas','#age h2','#age .btn','.ages','#menubar','.timegate [data-act=back]'].map(q=>[q,document.querySelector(q).getBoundingClientRect()]),out=[];e.forEach(([p,a],i)=>{if(a.left<-1||a.top<-1||a.right>innerWidth+1||a.bottom>innerHeight+1)out.push(p+' off the screen');e.slice(i+1).forEach(([q,b])=>{if(q!=='.earth canvas'&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2&&!(p==='.timegate h1'&&q==='.earth canvas'))out.push(p+' on '+q)})});return out})()`);
+  g.check(!hits.length, 'portal: ' + hits.join(', '));
   await g.run(`document.querySelector('[data-act=portal-go]').click()`); await sleep(300);
   g.check(await g.run(`MLC.Game.state().profile.run.world===5&&!!document.querySelector('.mapboard[data-w="5"]')`), 'the portal does not lead to world 5');
 }
@@ -193,7 +207,7 @@ async function flat(g) {
   await g.shot('title');
 }
 
-const JOBS = [['dev', 'desk', dev, '?dev'], ['desk', 'desk', worlds], ['phone', 'phone', worlds], ['land', 'land', worlds], ['desk', 'desk', maps], ['phone', 'phone', maps], ['land', 'land', maps], ['desk', 'desk', room], ['phone', 'phone', room], ['land', 'land', room], ['desk', 'desk', screens], ['phone', 'phone', screens], ['land', 'land', screens], ['saves', 'desk', oldSaves], ['flat', 'desk', flat, '?flat']];
+const JOBS = [['dev', 'desk', dev, '?dev'], ['desk', 'desk', worlds], ['phone', 'phone', worlds], ['land', 'land', worlds], ['desk', 'desk', clock], ['phone', 'phone', clock], ['land', 'land', clock], ['flat', 'desk', clock, '?flat'], ['desk', 'desk', maps], ['phone', 'phone', maps], ['land', 'land', maps], ['desk', 'desk', room], ['phone', 'phone', room], ['land', 'land', room], ['desk', 'desk', screens], ['phone', 'phone', screens], ['land', 'land', screens], ['saves', 'desk', oldSaves], ['flat', 'desk', flat, '?flat']];
 if (process.argv[3]) JOBS.splice(0, JOBS.length, ...JOBS.filter(j => j[2].name === process.argv[3]));                        // node tests/screens.mjs now maps
 const next = async () => {
   for (let job; (job = JOBS.shift());) {

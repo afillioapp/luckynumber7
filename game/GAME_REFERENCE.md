@@ -8,7 +8,7 @@ My Lucky Card is a single-player poker roguelike. You play an unnamed time trave
 
 Each hand you are dealt 6 cards in 3 pairs. You throw one pair away at the flop and another at the turn, then show down with the last pair against the dealer, Texas Hold'em style. Your score is **Pot × Proof**. Drinks raise Proof a lot, but they blind, scramble or sabotage your cards and push you toward passing out.
 
-Between bars you spend your winnings on trinkets (passive perks) and hand upgrades. Every dealer has a gimmick that twists the rules, and every world has a pressure that gets worse the longer you stay. Each world ends with a boss. Beating a boss wins a Seven of Hearts (an active power) and a wish (a permanent boon). Beating Zeus wins THE BOTTLE. After that there is an endless mode.
+Between bars you spend your winnings on clothes with powers (passive perks) and hand upgrades. Every dealer has a gimmick that twists the rules, and every world has a pressure that gets worse the longer you stay. Each world ends with a boss. Beating a boss wins a Seven of Hearts (an active power) and a wish (a permanent boon). Beating Zeus wins THE BOTTLE. After that there is an endless mode.
 
 Systems added on top of the core game:
 - A map for choosing and replaying bars.
@@ -63,14 +63,14 @@ Discarded pairs go to the **muck**. They lie **face-down**, so you have to remem
 - **Hole card values.** The chip value of your 2 showdown cards: Ace = 11, J/Q/K = 10, other cards = their number.
 - **Muck value.** The chip value of every card you discarded this hand.
 - **Raises.** Ares adds +30 per street.
-- **Trinket bonuses.** See Trinkets.
+- **Bonuses from what you wear.** See Clothes with powers.
 
 ### Proof
 
-Proof starts at 1. Additive bonuses are added first (trinkets, wishes). Then everything is multiplied:
+Proof starts at 1. Additive bonuses are added first (clothes with powers, wishes). Then everything is multiplied:
 
 - each drink's multiplier
-- Pocket Rockets ×1.5
+- Rocket Pack ×1.5
 - All In ×2
 - The Big Bet ×3
 - Broke ×0.5
@@ -124,7 +124,7 @@ In this document, "units" means that many small changes. For example, 3 units is
 - **Pass-out risk:** after each drink, if you are over the limit, there is a 20% chance per point over that you pass out (100% at 5 or more over). Passing out loses the bar.
 - **Sobering up:**
   - −2 after any hand where you drank no alcohol.
-  - −1 extra per hand with the Canteen.
+  - −1 extra per hand with the Canteen Sling.
   - −3 when you clear a bar.
   - The shop's coffee (2 units) makes you fully sober.
 - Your portrait on the HUD looks visibly drunker as the meter rises, and Dicky's mood follows it: calm, dancing, giddy, in tears, belly up.
@@ -252,40 +252,40 @@ You win one Seven by beating each world's boss. Owned Sevens appear beside the t
 
 ---
 
-## 7. Trinkets (passive perks)
+## 7. Clothes with powers (passive perks)
 
-- Bought in the shop between bars and kept in your coat pockets.
-- 5 pockets to start; the Deeper Pockets wish adds up to 2 more.
+- Bought in the shop between bars, worn for the rest of the journey, and drawn on the Drunkinator wherever you see him. They go over his own clothes, which are looks only.
+- You can wear 5 at a time, in any mix; the Extra Layer wish adds up to 2 more.
 - Costs and amounts of money below are in units (see Money).
-- Sell a trinket for half what you paid.
-- "Grows" trinkets get permanently stronger over the run.
+- Sell one for half what you paid.
+- The ones that say "Grows" get permanently stronger over the run.
 
-| Trinket | Cost | Effect |
+| What you wear | Cost | Effect |
 | --- | --- | --- |
-| Rabbit's Foot | 6 units | +0.4 Proof on every hand. |
-| Four-Leaf Clover | 5 units | Pair and Two Pair hands: +30 Pot. |
+| Rabbit's Foot Necklace | 6 units | +0.4 Proof on every hand. |
+| Four-Leaf Clover Pin | 5 units | Pair and Two Pair hands: +30 Pot. |
 | Silk Cravat | 5 units | Showdown pair of the same suit: +50 Pot. |
-| Pocket Rockets | 8 units | Showdown pair of the same rank: Proof ×1.5. |
+| Rocket Pack | 8 units | Showdown pair of the same rank: Proof ×1.5. |
 | Hip Flask | 6 units | Your first drink in every bar is free. |
 | Tin Star | 5 units | Ties pay full chips instead of half. They still don't count as wins. |
 | Gold Tooth | 6 units | +2 units every time you win a hand. |
-| Last Rites | 6 units | Every pair you throw away adds +25 Pot to your next winning hand in this bar. |
-| Iron Liver | 9 units | Every drink multiplier is +0.5 stronger. |
-| Steady Hands | 8 units | Drinks that hide cards hide one fewer. |
-| Pocket Watch | 9 units | +1 hand in every bar. |
+| Mourning Armband | 6 units | Every pair you throw away adds +25 Pot to your next winning hand in this bar. |
+| Iron Belly Plate | 9 units | Every drink multiplier is +0.5 stronger. |
+| Steady Gloves | 8 units | Drinks that hide cards hide one fewer. |
+| Wristwatch | 9 units | +1 hand in every bar. |
 | High Roller's Hat | 6 units | Each J, Q or K in your showdown pair: +25 Pot. |
-| Ace Up the Sleeve | 7 units | Each Ace in your showdown pair: +0.5 Proof. |
-| Gambler's Ledger | 7 units | Grows: +0.1 Proof for good each time you win a hand with a drink in you. |
-| Moonshine Still | 7 units | Grows: +4 Pot for good for every drink you order. |
-| Wanted Poster | 6 units | Against bosses: +0.5 Proof, and their purses are 50% bigger. |
-| Deadwood Deed | 7 units | When you clear a bar: +1 unit for every 5 units you hold (max +5 units). |
-| Pocket Mirror | 10 units | See one of the dealer's hole cards every hand. |
-| Second Wind | 11 units | The first hand you lose in each bar doesn't use up a hand. |
-| Loaded Dice | 7 units | Straights and Flushes: +1 Proof. |
+| Ace Sleeve Garter | 7 units | Each Ace in your showdown pair: +0.5 Proof. |
+| Notched Belt | 7 units | Grows: +0.1 Proof for good each time you win a hand with a drink in you. |
+| Cork Bracelet | 7 units | Grows: +4 Pot for good for every drink you order. |
+| Bounty Hunter's Bandana | 6 units | Against bosses: +0.5 Proof, and their purses are 50% bigger. |
+| Landlord's Ring | 7 units | When you clear a bar: +1 unit for every 5 units you hold (max +5 units). |
+| Mirror Buckle | 10 units | See one of the dealer's hole cards every hand. |
+| Second Wind Cape | 11 units | The first hand you lose in each bar doesn't use up a hand. |
+| Loaded Dice Earrings | 7 units | Straights and Flushes: +1 Proof. |
 | Dancing Boots | 5 units | Unused hands pay 2 units each instead of 1 unit. |
-| Canteen | 5 units | Sober up 1 extra point after every hand. |
+| Canteen Sling | 5 units | Sober up 1 extra point after every hand. |
 | Reading Glasses | 12 units | The cheapest drink on the menu has no side effect on you. |
-| Lucky Sevens | 7 units | Each 7 in your showdown pair: +0.7 Proof. |
+| Lucky Seven Socks | 7 units | Each 7 in your showdown pair: +0.7 Proof. |
 
 ---
 
@@ -295,7 +295,7 @@ After beating each world boss (worlds 1–6), you make a wish: you pick 1 of 3 r
 
 | Wish | Effect | Limit |
 | --- | --- | --- |
-| Deeper Pockets | +1 trinket pocket | Max 2 |
+| Extra Layer | Wear one more item with a power | Max 2 |
 | A Longer Night | +1 hand in every bar | |
 | Hollow Leg | +1 drink per hand | Max 1 |
 | Iron Stomach | Drunk limit +3 | |
@@ -318,11 +318,11 @@ After Zeus you make a **final wish** that ends the story:
 
 | Item | Price | What it does |
 | --- | --- | --- |
-| Trinkets | See Trinkets | 3 random trinkets you don't already own |
+| Clothes with powers | See section 7 | 3 random ones you don't already own |
 | Tips | 4 + 2 × (current level − 1) units | 2 random hand-level upgrades. Pair and Two Pair come up most often; Royal Flush is rarest. |
 | Coffee | 2 units | Makes you fully sober |
-| Reroll | 2 units, then +1 unit each time | New trinkets and tips |
-| Selling | Half of what you paid | Sells one of your trinkets |
+| Reroll | 2 units, then +1 unit each time | New clothes and tips |
+| Selling | Half of what you paid | Sells one of the things you wear |
 
 Each world names its shop differently (General Store, Market Stall, Black-Market Locker and so on). In endless mode it is "The Back Room".
 
@@ -478,7 +478,7 @@ Dealers are cartoon characters who change expression as the game goes (neutral, 
 Notes:
 - **Chips:** you start with none and buy them from your pocket (see Money). They count towards the target.
 - **The blind:** no deal without a bet of at least 2% of the target (3 chips in the first saloon). With fewer chips you put in what you have; with none the hand is free.
-- Hands per bar are changed by: Pocket Watch +1, A Longer Night +1 each, and the Early closing gimmick −1.
+- Hands per bar are changed by: Wristwatch +1, A Longer Night +1 each, and the Early closing gimmick −1.
 - **Pairing clock:** a countdown while you arrange your pairs. When it runs out, your pairs are kept as they are and the flop is turned.
 
 ---
@@ -517,7 +517,7 @@ Reaching **10 achievements unlocks the Big Bet**.
 | **Hands** | First Blood (win your first hand) · Flushed (win with a Flush) · Full House, Full Glass (win with a Full House) · Four Horsemen (win with Four of a Kind) · Royal Treatment (win with a Royal Flush) · My Lucky Card (win a showdown holding the 7 of Hearts) · Rockets (win with a pair of Aces in your hand) · Thin Air (win with only a High Card) · Trash to Treasure (win with a muck worth 40+) · Four Figures (1,000+ chips in one hand) · Five Figures (10,000+ chips in one hand) |
 | **Straight flushes** | One for winning with a Straight Flush in each of the 7 worlds |
 | **Drinks** | Bottoms Up (first drink) · Double Fisted (win with two drinks in you) · Top Shelf (drink a legendary) · Blind Drunk (win with all six cards hidden) · Connoisseur (taste every drink on all seven menus) · Still Standing (survive a pass-out risk of 60%+) · Lights Out (pass out) · Designated Driver (clear a bar without drinking) |
-| **Bars** | One and Done (clear a bar in one hand) · Last Call Hero (clear a bar on your last hand) · All In (win after going all in) · High Roller (win the Big Bet) · Lady Luck (play a Seven of Hearts) · Fat Stacks (have 1,000 in your pocket at once) · Packrat (fill every trinket pocket) |
+| **Bars** | One and Done (clear a bar in one hand) · Last Call Hero (clear a bar on your last hand) · All In (win after going all in) · High Roller (win the Big Bet) · Lady Luck (play a Seven of Hearts) · Fat Stacks (have 1,000 in your pocket at once) · Dressed to Kill (wear as many items with powers as you can) |
 | **The road** | Beat each of the 7 world bosses (Sheriff, High Priest, Visitor, Dracula, Kraken, Hades, Zeus) |
 | **The shelf** | To the Brim (fill any bottle to 100%) · Limited Edition (first limited bottle) · Private Collection (7 limited bottles) · The Full Shelf (all 49 bottles) · Seven Sevens (all 7 Sevens of Hearts) · Night Owl (reach endless bar 10) · Insomniac (reach endless bar 20) |
 
@@ -589,7 +589,7 @@ The equivalent of Balatro's stakes. Campaign only; endless mode has its own ramp
 | 2 | Empty Pockets | Start with 6 units ($60) instead of 12 |
 | 3 | Dry Bars | Every drink except water costs 1 unit more (applied before the Hip Flask's free drink) |
 | 4 | Shaky Hands | One fewer hand at every bar (never below 2) |
-| 5 | Price Gouging | Trinkets and tips in the shop cost 1 unit more |
+| 5 | Price Gouging | Clothes with powers and tips in the shop cost 1 unit more |
 | 6 | Weak Stomach | Drunk limit is 2 lower |
 | 7 | The Morning After | Every bar wants 25% more chips (stacks with level 1: bosses want about 56% more) |
 

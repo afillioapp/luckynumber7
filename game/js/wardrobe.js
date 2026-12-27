@@ -62,6 +62,49 @@
       gold: { name: 'Golden Boots', cost: 250, cloth: '#e9b44c', sole: '#a8741c' }
     }
   };
+  /* The wearables with a power (D.TRINKETS), worn over the clothes. body = on the grown figure (chest at z 4, arms x 7-11), head = in the notation of headOps,
+     pic = the picture where the worn piece is too small or too spread out to read. What sits on his right arm (x 7-11) stays flush, because the room cuts that arm loose. */
+  var RED = '#c1272d', STEEL = '#aab6c0', STEEL2 = '#7d8a96', LEATHER = '#7a4a22', LEATHER2 = '#4e2d14', INK = '#1a161c';
+  Wd.POWERS = {
+    rabbit: { body: [['m', -5, 26, 4, 1, 2, 1, GOLD], ['m', -4, 23, 4, 1, 3, 1, GOLD], ['m', -3, 21, 4, 1, 2, 1, GOLD], ['m', -2, 20, 4, 2, 1, 1, GOLD], ['b', -1, 19, 4, 2, 1, 2, GOLD], ['b', -1, 16, 4, 2, 3, 2, '#f1e7da'], ['b', -1, 15, 4, 2, 1, 2, '#e29a9a']] },
+    clover: { body: [['b', 4, 20, 4, 1, 2, 1, '#2c7a37'], ['b', 3, 22, 4, 4, 4, 1, '#3fae4a'], ['b', 4, 23, 5, 2, 2, 1, '#bff0a0']],
+      pic: [['b', 3, 0, 0, 1, 4, 1, '#2c7a37'], ['m', -5, 3, 0, 4, 4, 2, '#3fae4a'], ['m', -5, 8, 0, 4, 4, 2, '#3fae4a'], ['b', -1, 5, 0, 2, 5, 1, '#2c7a37'], ['b', -3, 7, 0, 6, 1, 1, '#2c7a37'], ['m', -4, 4, 2, 2, 2, 1, '#86dc7e'], ['m', -4, 9, 2, 2, 2, 1, '#86dc7e']] },
+    cravat: { body: [['b', -4, 26, 3, 8, 3, 3, '#7a3fb0'], ['b', -2, 25, 5, 4, 3, 1, '#9a5cd0'], ['b', -3, 20, 4, 3, 5, 1, '#9a5cd0'], ['b', 0, 21, 4, 3, 4, 1, '#7a3fb0'], ['b', -2, 22, 4, 1, 1, 1, GOLD], ['b', 1, 23, 4, 1, 1, 1, GOLD]] },
+    rockets: { body: [['m', -11, 14, -10, 4, 15, 4, '#dfe6ec'], ['m', -11, 24, -10, 4, 2, 4, RED], ['m', -10, 29, -9, 2, 3, 2, RED], ['m', -10, 12, -9, 2, 2, 2, STEEL2], ['m', -10, 8, -9, 2, 4, 2, '#ff9a2e'], ['b', -7, 18, -7, 14, 3, 2, STEEL2], ['m', -6, 14, 4, 1, 14, 1, LEATHER], ['m', -6, 27, -5, 1, 2, 10, LEATHER]],
+      pic: [['m', -6, 4, 0, 4, 9, 4, '#dfe6ec'], ['m', -6, 9, 0, 4, 2, 4, RED], ['m', -5, 13, 1, 2, 3, 2, RED], ['m', -5, 0, 1, 2, 4, 2, '#ff9a2e'], ['b', -2, 6, 1, 4, 3, 2, STEEL2]] },
+    flask: { body: [['b', 2, 13, 4, 4, 1, 1, LEATHER], ['b', 2, 7, 3, 4, 5, 2, STEEL], ['b', 3, 8, 5, 2, 3, 1, LEATHER], ['b', 3, 12, 3, 2, 1, 2, GOLD]] },
+    star: { body: [['b', -6, 24, 4, 5, 1, 1, GOLD], ['b', -5, 22, 4, 3, 3, 1, GOLD], ['b', -4, 22, 4, 1, 5, 1, GOLD], ['b', -4, 23, 5, 1, 1, 1, '#fff0b8']],
+      pic: [['b', -5, 5, 0, 11, 2, 1, GOLD], ['b', -1, 7, 0, 3, 4, 1, GOLD], ['b', -3, 2, 0, 7, 4, 1, GOLD], ['b', -4, 0, 0, 3, 3, 1, GOLD], ['b', 2, 0, 0, 3, 3, 1, GOLD], ['b', 0, 4, 1, 1, 3, 1, '#fff0b8']] },
+    tooth: { head: [['b', -1, 19, 5, 2, 2, 1, GOLD], ['b', -1, 20, 5, 1, 1, 1, '#fff3b0']],
+      pic: [['b', -4, 3, 0, 8, 5, 4, GOLD], ['m', -4, 8, 0, 3, 1, 4, GOLD], ['m', -4, 1, 0, 3, 2, 4, GOLD], ['m', -3, 0, 1, 1, 1, 2, GOLD], ['b', -3, 5, 4, 2, 2, 1, '#fff3b0']] },
+    coin: { body: [['b', -12, 22, -4, 5, 4, 8, INK], ['b', -11, 23, 4, 3, 2, 1, '#8d6fc0']], pic: [['b', -4, 0, -4, 8, 6, 8, INK], ['b', -1, 1, 4, 2, 4, 1, '#8d6fc0'], ['b', -2, 3, 4, 4, 1, 1, '#8d6fc0'], ['b', -4, 0, -4, 8, 1, 8, '#5a4a78']] },
+    liver: { body: [['b', -6, 15, 3, 12, 5, 2, STEEL], ['b', -6, 15, 3, 12, 1, 2, STEEL2], ['b', -4, 17, 5, 8, 2, 1, '#c6d0d8'], ['m', -6, 19, 5, 1, 1, 1, GOLD], ['m', -6, 15, 5, 1, 1, 1, GOLD]] },
+    hands: { body: [['m', -11, 11, -3, 4, 6, 6, '#d08a3e'], ['m', -11, 16, -3, 4, 1, 6, LEATHER], ['m', -10, 13, 2, 1, 2, 1, LEATHER]],
+      pic: [['m', -8, 3, 0, 6, 6, 3, '#d08a3e'], ['m', -8, 0, 0, 6, 3, 3, LEATHER], ['m', -8, 9, 0, 1, 3, 2, '#d08a3e'], ['m', -6, 9, 0, 1, 4, 2, '#d08a3e'], ['m', -4, 9, 0, 1, 3, 2, '#d08a3e'], ['m', -2, 5, 0, 1, 3, 2, '#d08a3e']] },
+    watch: { body: [['b', -12, 17, -4, 5, 2, 8, LEATHER2], ['b', -11, 16, 4, 4, 4, 1, GOLD], ['b', -10, 17, 4, 2, 2, 1, WHITE]],
+      pic: [['b', -2, 0, 0, 4, 14, 1, LEATHER2], ['b', -4, 3, 1, 8, 8, 1, GOLD], ['b', -3, 4, 2, 6, 6, 1, WHITE], ['b', 0, 6, 3, 1, 3, 1, INK], ['b', 0, 6, 3, 2, 1, 1, RED]] },
+    hat: { hat: [brim('#2a1838', 8, 7), ['b', -6, 1, -5, 12, 10, 11, '#4a2868'], ['b', -6, 1, -5, 12, 2, 11, GOLD], ['b', 2, 3, 6, 3, 4, 1, WHITE], ['b', 3, 4, 6, 1, 2, 1, RED]] },
+    ace: { body: [['b', 7, 22, -3, 4, 2, 6, RED], ['b', 8, 21, 2, 3, 5, 1, WHITE], ['b', 9, 23, 2, 1, 1, 1, INK]],
+      pic: [['b', -4, 0, 0, 8, 11, 1, WHITE], ['b', -1, 4, 1, 2, 4, 1, INK], ['b', -2, 4, 1, 4, 2, 1, INK], ['b', -3, 9, 1, 1, 1, 1, RED], ['b', -5, 2, -2, 10, 2, 5, RED]] },
+    ledger: { body: [['b', -7, 13, -5, 14, 2, 10, LEATHER], ['m', -6, 13, 4, 1, 1, 1, '#f2d28a'], ['m', -4, 13, 4, 1, 1, 1, '#f2d28a'], ['b', -2, 12, 4, 4, 4, 2, GOLD], ['b', -1, 13, 5, 2, 2, 1, LEATHER2]] },
+    still: { body: [['b', 7, 17, -3, 4, 2, 6, '#d9ab6c'], ['b', 8, 17, 2, 1, 2, 1, '#8f5a2a'], ['b', 10, 17, 2, 1, 2, 1, '#8f5a2a']],
+      pic: [['b', -6, 0, -3, 3, 3, 3, '#d9ab6c'], ['b', -3, 0, 0, 2, 3, 3, '#a8743a'], ['b', -1, 0, 0, 3, 3, 3, '#d9ab6c'], ['b', 2, 0, 0, 2, 3, 3, '#a8743a'], ['b', 4, 0, -3, 3, 3, 3, '#d9ab6c'], ['b', -5, 0, -7, 11, 3, 3, '#a8743a'], ['m', -7, 0, -6, 2, 3, 4, '#d9ab6c']] },
+    poster: { head: [['b', -6, 25, -6, 12, 3, 12, RED], ['m', -5, 26, 5, 1, 1, 1, WHITE], ['m', -3, 25, 5, 1, 1, 1, WHITE], ['m', -2, 27, 5, 1, 1, 1, WHITE], ['b', 6, 23, -4, 1, 4, 2, RED], ['b', 6, 25, -4, 2, 2, 2, '#e0484e']] },
+    deed: { body: [['b', -11, 12, 3, 4, 2, 1, GOLD], ['b', -10, 12, 4, 2, 2, 1, '#2fc07a']], pic: [['b', -4, 0, 0, 8, 8, 2, GOLD], ['b', -2, 2, 0, 4, 4, 2, null], ['b', -2, 7, 0, 4, 3, 3, '#2fc07a'], ['b', -1, 9, 2, 1, 1, 1, '#d2ffe6']] },
+    mirror: { body: [['b', -3, 11, 4, 6, 5, 2, STEEL2], ['b', -2, 12, 6, 4, 3, 1, '#bfe8ff'], ['b', -2, 14, 6, 1, 1, 1, WHITE]] },
+    wind: { body: [['b', -10, 6, -6, 20, 22, 1, '#3a86c8'], ['m', -10, 6, -6, 2, 22, 1, '#bfe4ff'], ['b', -10, 6, -6, 20, 2, 1, '#bfe4ff'], ['m', -9, 27, -5, 4, 2, 8, '#3a86c8'], ['m', -6, 27, 3, 2, 1, 2, GOLD]] },
+    dice: { head: [['m', -7, 21, 0, 1, 1, 1, GOLD], ['m', -8, 18, 0, 2, 3, 3, WHITE], ['m', -8, 19, 2, 1, 1, 1, RED]],
+      pic: [['m', -5, 6, 1, 1, 3, 1, GOLD], ['m', -7, 0, 0, 5, 6, 4, WHITE], ['m', -6, 1, 3, 1, 1, 1, RED], ['m', -4, 4, 3, 1, 1, 1, RED], ['m', -5, 3, 3, 1, 1, 1, RED]] },
+    boots: { body: [['m', -7, 0, -3, 6, 2, 10, GOLD], ['m', -7, 2, -3, 6, 3, 10, '#1f7a8c'], ['m', -7, 5, -3, 6, 5, 6, '#1f7a8c'], ['m', -7, 9, -3, 6, 1, 6, GOLD], ['m', -5, 6, 2, 2, 2, 1, GOLD]] },
+    canteen: { body: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) { return ['b', 5 - i, 27 - i, 4, 2, 1, 1, LEATHER]; }).concat([['b', -7, 11, 4, 2, 6, 1, LEATHER], ['b', -8, 7, 3, 6, 5, 2, '#5f7a4a'], ['b', -6, 8, 5, 2, 3, 1, '#8fae74'], ['b', -6, 12, 3, 2, 1, 2, STEEL]]),
+      pic: [['b', -4, 0, 0, 8, 8, 3, '#5f7a4a'], ['b', -2, 2, 3, 4, 4, 1, '#8fae74'], ['b', -1, 8, 0, 2, 2, 2, STEEL], ['m', -5, 4, 1, 1, 8, 1, LEATHER], ['b', -4, 12, 1, 8, 1, 1, LEATHER]] },
+    glasses: { head: [['m', -5, 21, 6, 4, 4, 1, '#3a6ea8'], ['m', -4, 22, 6, 2, 2, 1, '#dff4ff'], ['b', -1, 23, 6, 2, 1, 1, '#3a6ea8'], ['m', -6, 23, 1, 1, 1, 6, '#3a6ea8']] },
+    sevens: { socks: [['m', -6, 3, -3, 5, 9, 6, WHITE], ['m', -6, 10, -3, 5, 1, 6, RED], ['m', -6, 7, -3, 5, 1, 6, RED]],
+      pic: [['m', -7, 0, -1, 6, 3, 8, WHITE], ['m', -7, 3, -1, 6, 8, 4, WHITE], ['m', -7, 9, -1, 6, 1, 4, RED], ['m', -6, 7, 2, 4, 1, 1, RED], ['b', 4, 4, 2, 1, 3, 1, RED], ['b', -4, 4, 2, 1, 3, 1, RED]] }
+  };
+  Wd.powerPic = function (id) { var p = Wd.POWERS[id]; return p.pic || p.hat || p.head || p.body; };
+  function worn(look, part) { return (look.powers || []).reduce(function (o, id) { return o.concat(Wd.POWERS[id] && Wd.POWERS[id][part] || []); }, []); }
+
   var START = { hat: 'none', jacket: 'none', legs: 'none', face: 'none', boots: 'none' };
   /* A save from before the underpants keeps the clothes it started in. */
   Wd.keepOld = function (profile) {
@@ -76,10 +119,11 @@
     if (it.world) { var s = profile.sevens && profile.sevens[D.SEVEN_ORDER[it.world - 1]]; return !!(s && s.owned); }
     return !it.cost || !!(profile.wardrobe && profile.wardrobe[slot + '-' + id]);
   };
-  /* What the player wears; anything unknown or not owned falls back to the starting clothes. */
-  Wd.look = function (profile) {
+  /* What the player wears, with this journey's powers on top if a run is given; anything unknown or not owned falls back to the starting clothes. */
+  Wd.look = function (profile, run) {
     var on = {}, k, w = profile.wears || {};
     for (k in START) on[k] = Wd.has(profile, k, w[k]) ? w[k] : START[k];
+    if (run && run.trinkets.length) on.powers = run.trinkets.map(function (t) { return t.id; });
     return on;
   };
   Wd.wear = function (profile, slot, id) {
@@ -126,7 +170,8 @@
       ['b', -5, 26, 5, 6, 2, 1, HAIR], ['b', 2, 26, 5, 3, 2, 1, HAIR]];
     if (level) o.push(['m', -4, 22, 4, 2, 1, 1, level > 2 ? '#e0604a' : '#e08a6c']);
     if (level > 1) o.push(['b', -1, 22, 5, 2, 1 + (level > 2), 1, level > 3 ? '#ff4a34' : '#d8553e']);
-    return o.concat(Wd.ITEMS.face[look.face].ops, Wd.lift(Wd.ITEMS.hat[look.hat].ops, 28));
+    var tall = worn(look, 'hat');
+    return o.concat(Wd.ITEMS.face[look.face].ops, worn(look, 'head'), Wd.lift(tall.length ? tall : Wd.ITEMS.hat[look.hat].ops, 28));
   };
   /* The body is drawn larger than the head, so the head does not outgrow it: every edge moves out to the next whole voxel. */
   var GROW = [1.4, 1.55, 1.25];
@@ -141,7 +186,8 @@
   Wd.SIZE = 0.066;                                             // one voxel of the figure in the room and on the main menu
   Wd.figure = function (look, level) {
     var suit = Wd.ITEMS.jacket[look.jacket].legs, legs = suit ? [['b', -4, 6, -2, 8, 3, 4, suit], ['m', -4, 3, -2, 3, 4, 4, suit]] : Wd.legOps(look.legs);
-    return grow(legs.concat(Wd.bootOps(look.boots), [['m', -8, 8, -2, 3, 2, 4, SKIN], ['b', -2, 18, -2, 4, 1, 4, SKIN2]], Wd.jacketOps(look.jacket))).concat(Wd.lift(Wd.headOps(look, level || 0), edge(19, GROW[1]) - 19));
+    var feet = grow(Wd.bootOps(look.boots)), socks = worn(look, 'socks');                // socks go into the boots, but over bare feet
+    return grow(legs).concat(look.boots === 'none' ? feet.concat(socks) : socks.concat(feet), grow([['m', -8, 8, -2, 3, 2, 4, SKIN], ['b', -2, 18, -2, 4, 1, 4, SKIN2]].concat(Wd.jacketOps(look.jacket))), worn(look, 'body'), Wd.lift(Wd.headOps(look, level || 0), edge(19, GROW[1]) - 19));
   };
   if (isNode) module.exports = Wd; else root.MLC.Wardrobe = Wd;
 })(typeof window !== 'undefined' ? window : globalThis);

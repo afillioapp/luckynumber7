@@ -66,10 +66,10 @@
         <button id="btn-bet" class="btn danger hidden" data-act="bet" data-tip="<b>The Big Bet</b><br>Keep one pair, muck the other four before the flop. Proof ×3, but a loss costs half your chips. Once per bar."></button>
         <button id="btn-alt" class="btn ghost hidden" data-act="alt"></button>
         <div id="betbar" class="hidden"></div>
+        <div id="timer"><div id="timer-fill"></div><span id="timer-txt"></span></div>
         <button id="btn-main" class="btn big" data-act="main">Deal</button>
       </div>
       <div id="hint"></div>
-      <div id="timer"><div id="timer-fill"></div><span id="timer-txt"></span></div>
     </div>
   </div>
 
@@ -106,7 +106,7 @@
 (function () {
   var voxel = !/[?&]flat\b/.test(location.search);
   if (voxel) document.documentElement.className = 'voxel';
-  (voxel ? ['vendor/three', 'art-pixel', 'voxels', 'tables', 'scene3d', 'room'] : ['gl', 'scene']).forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });
+  (voxel ? ['vendor/three', 'art-pixel', 'voxels', 'tables', 'backs', 'scene3d', 'room'] : ['gl', 'scene']).forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });
   if (voxel) ['card-sprites', 'card-face'].forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });      // the redesigned cards (the Wild West so far)
 })();
 </script>

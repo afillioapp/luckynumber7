@@ -222,5 +222,5 @@
     }
     return { e: e, a: x < 0 ? -s : s, half: half };
   };
-  V.tableRgb = rgb;
+  V.tableRgb = rgb; V.paint = { rand: rand, mix: mix, lit: lit, soft: soft, stones: stones, hex: hex };
 })(window);

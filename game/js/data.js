@@ -99,38 +99,38 @@
   var DRINK_BASE_COST = [1, 3, 5, 9, 8];
   var SNAKE_OIL_TABLE = [[2, 30], [3, 25], [4, 18], [6, 12], [8, 9], [10, 6]];
 
-  /* Trinkets: passive items in your coat pockets (5 pockets). */
+  /* Wearables with a power: 5 at a time, for one journey. (The code and the saves still call them trinkets.) How they look is in wardrobe.js. */
   var TRINKETS = {
-    rabbit: { name: "Rabbit's Foot", icon: '🐇', cost: 6, text: '+0.4 Proof on every hand you win.' },
-    clover: { name: 'Four-Leaf Clover', icon: '🍀', cost: 5, text: 'Pair and Two Pair hands gain +30 Pot.' },
+    rabbit: { name: "Rabbit's Foot Necklace", icon: '📿', cost: 6, text: '+0.4 Proof on every hand you win.' },
+    clover: { name: 'Four-Leaf Clover Pin', icon: '🍀', cost: 5, text: 'Pair and Two Pair hands gain +30 Pot.' },
     cravat: { name: 'Silk Cravat', icon: '🧣', cost: 5, text: 'Win with a suited pair: +50 Pot.' },
-    rockets: { name: 'Pocket Rockets', icon: '🚀', cost: 8, text: 'Win with a pocket pair: ×1.5 Proof.' },
+    rockets: { name: 'Rocket Pack', icon: '🚀', cost: 8, text: 'Win with a pocket pair: ×1.5 Proof.' },
     flask: { name: 'Hip Flask', icon: '🍶', cost: 6, text: 'Your first drink in every bar is free.' },
     star: { name: 'Tin Star', icon: '⭐', cost: 5, text: 'Ties pay full chips instead of half (they still are not wins).' },
     tooth: { name: 'Gold Tooth', icon: '🦷', cost: 6, text: '+{2} every time you win a hand.' },
-    coin: { name: 'Last Rites', icon: '🕯️', cost: 6, text: 'Every pair you throw away adds +25 Pot to your next winning hand.' },
-    liver: { name: 'Iron Liver', icon: '🫀', cost: 9, text: 'Every drink multiplier is +0.5× stronger.' },
-    hands: { name: 'Steady Hands', icon: '🤲', cost: 8, text: 'Drinks that hide cards hide one fewer.' },
-    watch: { name: 'Pocket Watch', icon: '⌚', cost: 9, text: '+1 hand in every bar.' },
+    coin: { name: 'Mourning Armband', icon: '🖤', cost: 6, text: 'Every pair you throw away adds +25 Pot to your next winning hand.' },
+    liver: { name: 'Iron Belly Plate', icon: '🛡️', cost: 9, text: 'Every drink multiplier is +0.5× stronger.' },
+    hands: { name: 'Steady Gloves', icon: '🧤', cost: 8, text: 'Drinks that hide cards hide one fewer.' },
+    watch: { name: 'Wristwatch', icon: '⌚', cost: 9, text: '+1 hand in every bar.' },
     hat: { name: "High Roller's Hat", icon: '🎩', cost: 6, text: 'Each Jack, Queen or King in your showdown pair: +25 Pot.' },
-    ace: { name: 'Ace Up the Sleeve', icon: '🅰️', cost: 7, text: 'Each Ace in your showdown pair: +0.5 Proof.' },
-    ledger: { name: "Gambler's Ledger", icon: '📒', cost: 7, text: 'Grows: +0.1 Proof forever each time you win a hand with a drink in you.', scaling: true },
-    still: { name: 'Moonshine Still', icon: '⚗️', cost: 7, text: 'Grows: +4 Pot forever for every drink you order.', scaling: true },
-    poster: { name: 'Wanted Poster', icon: '📜', cost: 6, text: 'Against bosses: +0.5 Proof, and their purses are 50% fatter.' },
-    deed: { name: 'Deadwood Deed', icon: '🏦', cost: 7, text: 'When you clear a bar: +{1} for every {5} in your pocket (up to {5}).' },
-    mirror: { name: 'Pocket Mirror', icon: '🪞', cost: 10, text: "See one of the dealer's hole cards every hand." },
-    wind: { name: 'Second Wind', icon: '🌬️', cost: 11, text: 'The first hand you lose in each bar does not use up a hand.' },
-    dice: { name: 'Loaded Dice', icon: '🎲', cost: 7, text: 'Straights and Flushes: +1 Proof.' },
+    ace: { name: 'Ace Sleeve Garter', icon: '🃏', cost: 7, text: 'Each Ace in your showdown pair: +0.5 Proof.' },
+    ledger: { name: 'Notched Belt', icon: '🪢', cost: 7, text: 'Grows: +0.1 Proof forever each time you win a hand with a drink in you.', scaling: true },
+    still: { name: 'Cork Bracelet', icon: '🪵', cost: 7, text: 'Grows: +4 Pot forever for every drink you order.', scaling: true },
+    poster: { name: "Bounty Hunter's Bandana", icon: '🤠', cost: 6, text: 'Against bosses: +0.5 Proof, and their purses are 50% fatter.' },
+    deed: { name: "Landlord's Ring", icon: '💍', cost: 7, text: 'When you clear a bar: +{1} for every {5} in your pocket (up to {5}).' },
+    mirror: { name: 'Mirror Buckle', icon: '🪞', cost: 10, text: "See one of the dealer's hole cards every hand." },
+    wind: { name: 'Second Wind Cape', icon: '🌬️', cost: 11, text: 'The first hand you lose in each bar does not use up a hand.' },
+    dice: { name: 'Loaded Dice Earrings', icon: '🎲', cost: 7, text: 'Straights and Flushes: +1 Proof.' },
     boots: { name: 'Dancing Boots', icon: '👢', cost: 5, text: 'Unused hands pay {2} each instead of {1}.' },
-    canteen: { name: 'Canteen', icon: '💧', cost: 5, text: 'Sober up 1 extra point after every hand.' },
+    canteen: { name: 'Canteen Sling', icon: '💧', cost: 5, text: 'Sober up 1 extra point after every hand.' },
     glasses: { name: 'Reading Glasses', icon: '👓', cost: 12, text: 'The cheapest drink on the menu has no side effect on you.' },
-    sevens: { name: 'Lucky Sevens', icon: '7️⃣', cost: 7, text: 'Each 7 in your showdown pair: +0.7 Proof.' }
+    sevens: { name: 'Lucky Seven Socks', icon: '🧦', cost: 7, text: 'Each 7 in your showdown pair: +0.7 Proof.' }
   };
   var POCKETS = 5;
 
   /* Wishes: after each world boss you make a wish and keep one boon. */
   var BOONS = {
-    pockets: { name: 'Deeper Pockets', icon: '🧥', text: '+1 trinket pocket.' },
+    pockets: { name: 'Extra Layer', icon: '🧥', text: 'Wear one more item with a power.' },
     night: { name: 'A Longer Night', icon: '🌙', text: '+1 hand in every bar.' },
     leg: { name: 'Hollow Leg', icon: '🦵', text: '+1 drink per hand.' },
     stomach: { name: 'Iron Stomach', icon: '🛡️', text: 'You can hold 3 more points of drunk before risking a pass-out.' },
@@ -355,7 +355,7 @@
     { name: 'Empty Pockets', text: 'You start the journey with $60 instead of $120.' },
     { name: 'Dry Bars', text: 'Every drink costs more: $10 in the Wild West, and it grows from there.' },
     { name: 'Shaky Hands', text: 'One fewer hand at every bar.' },
-    { name: 'Price Gouging', text: 'Trinkets and tips cost more: $10 in the Wild West, and it grows from there.' },
+    { name: 'Price Gouging', text: 'Wearables and tips cost more: $10 in the Wild West, and it grows from there.' },
     { name: 'Weak Stomach', text: 'Your drunk limit is 2 lower.' },
     { name: 'The Morning After', text: 'Every bottle costs 25% more.' }
   ];
@@ -394,7 +394,7 @@
     A('bigbet', '\ud83c\udfb2', 'High Roller', 'Win The Big Bet.', 'Bars'),
     A('seven_use', '\ud83d\udc83', 'Lady Luck', 'Play a Seven of Hearts.', 'Bars'),
     A('rich', '\ud83e\udd11', 'Fat Stacks', 'Have 1,000 in your pocket at once.', 'Bars'),
-    A('packrat', '\ud83e\udde5', 'Packrat', 'Fill every trinket pocket.', 'Bars'),
+    A('packrat', '\ud83e\udde5', 'Dressed to Kill', 'Wear as many items with powers as you can.', 'Bars'),
     A('w1', '\u2b50', 'There Goes the Sheriff', 'Beat the Iron-Hand Sheriff.', 'The road'),
     A('w2', '\u2600\ufe0f', 'Not Today, Priest', 'Beat High Priest Tezcan.', 'The road'),
     A('w3', '\ud83d\udef8', 'Take Me to Your Dealer', 'Beat the Visitor.', 'The road'),

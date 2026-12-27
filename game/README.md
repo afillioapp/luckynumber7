@@ -43,6 +43,7 @@ The **endless night** is locked until you mix The Last Call: one named bottle fr
 
 **Clothes** (`js/wardrobe.js`): hats, jackets, trousers, face and boots. You are The Drunkinator (`HERO` in `js/data.js`) and start in your lucky underpants. Each world's boss gives a hat and a
 jacket, and the rest are bought with the money in your pocket and kept forever. They are looks only and never change a rule.
+What the stores between bars sell is different: 24 things to wear that each have a **power** (a hat, a bandana, gloves, boots, a rocket pack). You wear up to five, for one journey.
 
 **At the table:** click the menu card to read and order drinks. Pull the slider above Deal to bet: chips move from your pile to the
 middle. Click the deck before the deal and the dealer shuffles it, twice per bar. Each world's dealers shuffle in their own way. The third time they point a weapon at you (a revolver in the West, a bow in the Aztec Empire, and so on), the fourth time at Dicky, and then the deck is closed. A pair you are about to throw away turns red. At the river your last
@@ -51,6 +52,7 @@ pair turns green: click it to show it.
 Every world has one colour (`PALETTES` in `js/data.js`) and its seven saloons are shades of it. A boss's table has a medallion in the middle; beat the boss
 and you can change its picture, next to that world's deck. Every drink has its own burp (`BURPS` in `js/audio.js`).
 Every world also has its own table (`js/tables.js`): stone and leaves for the Aztecs, for example. The Wild West keeps the classic one.
+The wall behind the dealer (`js/backs.js`) changes with the world too: a temple, a laboratory, a castle, the sea floor, a cave, the clouds. The Wild West keeps its wooden cabinet.
 Every world has its own dealers (`CAST` in `js/voxels.js`, one for each of the 49 bars) and its own cards. Beating a world's boss lets you
 change its deck's colours and pictures; the pixel cards keep their own lettering.
 
@@ -71,7 +73,7 @@ change its deck's colours and pictures; the pixel cards keep their own lettering
 - **The theme song.** One slow, relaxed tune (8 bars) that every world re-arranges in its own style: soft fiddle and guitar in the West, clay flute and log drums in the Aztec Empire, a theremin in Area 51, harpsichord and organ in Dracula's castle, marimba and bubbles in Atlantis, bells and a low choir in the Underworld, horns and harp on Olympus. Then comes a short tune of the world's own, then the band alone for a while. Every second round a quiet harmony joins in. Drink changes the band: each drink bends the tune, then sets a new key, speed and mood for that hand, and the drunker you are, the slower and sloppier they play.
 - **Dicky.** Your goldfish sits on the table beside your hand, in a different container in every world (a plastic bag in the West, a painted vase in the Aztec Empire, and so on), and his mood follows how drunk you are: calm when you are sober, dancing when you are tipsy, giddy when you are drunk, in tears when you are close to passing out, belly up beyond that. A won or lost hand passes over his face for a moment. He calls himself your financial advisor: he sits by your chips, and after every lost hand or lost bar he has a sarcastic comeback (`DICKY` in `js/data.js`). Every time you drink you toast him (`TOASTS`) and clink your glass on his bowl; water just goes straight down.
 
-For every rule, drink, Seven, dealer, trinket and number in the game, see [GAME_REFERENCE.md](GAME_REFERENCE.md).
+For every rule, drink, Seven, dealer, wearable and number in the game, see [GAME_REFERENCE.md](GAME_REFERENCE.md).
 
 ## What is in the folder
 
@@ -79,7 +81,7 @@ For every rule, drink, Seven, dealer, trinket and number in the game, see [GAME_
 | --- | --- |
 | `index.html`, `css/style.css` | The page, the HUD and the menus |
 | `js/poker.js` | Cards and the poker hand evaluator |
-| `js/data.js` | All content: worlds, bars, dealers, drinks, trinkets, wishes, Sevens, targets |
+| `js/data.js` | All content: worlds, bars, dealers, drinks, clothes with powers (`TRINKETS`), wishes, Sevens, targets |
 | `js/engine.js` | The rules of a hand, a bar, the shop and the journey (no graphics) |
 | `js/gl.js`, `js/scene.js` | The first version's renderer (`?flat`): table, cards, lighting, particles, drunk effects |
 | `js/scene3d.js`, `js/voxels.js`, `js/art-pixel.js` | The voxel table: its renderer, which has the same functions as `scene.js`; its voxel models; its pixel-art cards |
@@ -90,6 +92,7 @@ For every rule, drink, Seven, dealer, trinket and number in the game, see [GAME_
 | `js/deck-art.js` | The seven world decks (card backs and 2–10 faces) from `../Decks/lucky_number_seven_deck_asset_pack`, embedded as SVG strings. Generated: run `node tools/build-decks.js` after changing the pack. Court cards are still drawn in code, on the pack's frame |
 | `js/room.js`, `js/wardrobe.js` | The player's room, and their clothes |
 | `js/tables.js` | The tables of worlds 2 to 7 and every world's weapon |
+| `js/backs.js` | What stands behind the dealer in worlds 2 to 7: wall, shelves, pillars, views and the lamp |
 | `js/menus.js` | The drawing on each world's drinks menu |
 | `css/menu-fonts.css` | The menus' lettering, embedded. Generated by `tools/build-menu-fonts.py`; licences and credits in `css/OFL.txt` |
 | `js/cursors.js` | The mouse cursors, one per world, and their options |
@@ -98,7 +101,7 @@ For every rule, drink, Seven, dealer, trinket and number in the game, see [GAME_
 | `js/ui.js`, `js/main.js` | Screens and the game flow |
 | `tests/` | Automated tests and the balance simulation |
 
-To change numbers (chip targets, drink prices, trinket costs) edit `js/data.js`.
+To change numbers (chip targets, drink prices, `TRINKETS` costs) edit `js/data.js`.
 
 ## Tests
 

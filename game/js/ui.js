@@ -13,8 +13,9 @@
   function said(text, run) { return esc(D.cash(text, E.unit(run))); }      // texts with prices in them, at today's prices
   var look = null;                                             // what the player wears (the voxel view only)
   UI.setLook = function (l) { look = l; delete $('player-face').dataset.lv; };
-  function faceKey(lv) { return 'player:' + lv + (look ? ':' + look.hat + ':' + look.face : ''); }
+  function faceKey(lv) { return 'player:' + lv + (look ? ':' + look.hat + ':' + look.face + ':' + (look.powers || '') : ''); }
   function ico(text) { return M.Pixel ? img('icon:' + text, 'pix') : text; }
+  function powerIco(id) { return M.Voxels ? img('power:' + id, 'pix') : D.TRINKETS[id].icon; }
   /* The same pictures for the voxel view: models for things, pixels for drawings. */
   function voxelUrl(p, key) {
     var X = M.Pixel, V = M.Voxels, sh, c;
@@ -25,6 +26,7 @@
     else if (p[0] === 'dicky') c = V.picture(V.MODELS.fish.concat(V.MODELS.tail.map(function (q) { q = q.slice(); q[1] -= 5; return q; }), [['b', 2, 0, 3, 3, 3, 1, '#ffffff'], ['b', 3, 0, 4, 2, 2, 1, '#140a08']]), 8);
     else if (p[0] === 'me') c = V.picture(M.Wardrobe.figure(look, +p[1]), 5);
     else if (p[0] === 'wear') { sh = M.Wardrobe.ITEMS[p[1]][p[2]]; c = V.picture(p[1] === 'hat' ? sh.ops : p[1] === 'jacket' ? M.Wardrobe.jacketOps(p[2]) : p[1] === 'boots' ? M.Wardrobe.bootOps(p[2]) : p[1] === 'legs' ? M.Wardrobe.legOps(p[2]) : M.Wardrobe.headOps({ hat: 'none', face: p[2] }, 0), 6); }
+    else if (p[0] === 'power') c = V.picture(M.Wardrobe.powerPic(p[1]), 6);
     else if (p[0] === 'medal') c = X.pixelate(A.medallionCanvas(+p[1], p[2] === '1'), 26, 26);
     else if (p[0] === 'backdrop') c = X.pixelate(A.backdropCanvas(p[1]), 240, 96);
     else if (p[0] === 'seven') c = M.Room.seven(p[1], { owned: p[3] !== '1' });
@@ -217,11 +219,11 @@
     var n = E.pockets(run), h = '';
     for (var i = 0; i < n; i++) {
       var t = run.trinkets[i];
-      if (!t) { h += '<div class="pocket empty"></div>'; continue; }
+      if (!t) { h += '<div class="pocket empty" data-tip="<b>Nothing worn here</b><br>Clothes with powers are sold between bars."></div>'; continue; }
       var d = D.TRINKETS[t.id], extra = '';
       if (t.id === 'ledger') extra = '<br><i>Now +' + (Math.round((t.n || 0) * 10) / 100) + ' Proof</i>';
       if (t.id === 'still') extra = '<br><i>Now +' + 4 * (t.n || 0) + ' Pot</i>';
-      h += '<div class="pocket" data-tip="<b>' + esc(d.name) + '</b><br>' + said(d.text, run) + extra + '"><span class="emoji">' + ico(d.icon) + '</span></div>';
+      h += '<div class="pocket" data-tip="<b>' + esc(d.name) + '</b><br>' + said(d.text, run) + extra + '"><span class="emoji">' + powerIco(t.id) + '</span></div>';
     }
     $('trinkets').innerHTML = h;
   };
@@ -631,7 +633,7 @@
 
   function statline(run) {
     var h = '<span class="cash">' + money(run.cash) + '</span>' + (run.debt ? '<span class="owes">You owe ' + money(run.debt) + '</span>' : '') + '<span>' + drunkWord(run.drunk, E.drunkLimit(run)) + ' ' + run.drunk + '/' + E.drunkLimit(run) + '</span><span>';
-    run.trinkets.forEach(function (t) { h += '<span data-tip="<b>' + esc(D.TRINKETS[t.id].name) + '</b><br>' + said(D.TRINKETS[t.id].text, run) + '" style="font-size:1.4em">' + ico(D.TRINKETS[t.id].icon) + '</span> '; });
+    run.trinkets.forEach(function (t) { h += '<span data-tip="<b>' + esc(D.TRINKETS[t.id].name) + '</b><br>' + said(D.TRINKETS[t.id].text, run) + '" style="font-size:1.4em">' + powerIco(t.id) + '</span> '; });
     return h + '</span>';
   }
 
@@ -703,11 +705,11 @@
   UI.shop = function (run, name, profile) {
     var sh = run.shop, h = '<div class="center veil"><div class="sheet">';
     h += '<div class="statline" style="justify-content:space-between"><div><div class="panel-kicker">Between bars</div><h1>' + esc(name) + '</h1></div><div class="cash" style="font-size:2em">' + money(run.cash) + '</div></div>';
-    h += '<h2>Trinkets · pockets ' + run.trinkets.length + '/' + E.pockets(run) + '</h2><div class="shopgrid">';
+    h += '<h2>Clothes with powers · wearing ' + run.trinkets.length + ' of ' + E.pockets(run) + '</h2><div class="shopgrid">';
     sh.trinkets.forEach(function (t, i) {
       var d = D.TRINKETS[t.id];
-      h += '<div class="item' + (t.sold ? ' sold' : '') + '"><div class="top"><span class="ico">' + ico(d.icon) + '</span><span class="nm">' + esc(d.name) + '</span></div><div class="tx">' + said(d.text, run) + '</div>' +
-        '<div class="buy"><span class="cost">' + money(t.cost) + '</span><button class="btn small" data-act="buy-trinket" data-i="' + i + '"' + (t.sold || run.cash < t.cost ? ' disabled' : '') + '>' + (t.sold ? 'Sold' : 'Buy') + '</button></div></div>';
+      h += '<div class="item' + (t.sold ? ' sold' : '') + '"><div class="top"><span class="ico">' + powerIco(t.id) + '</span><span class="nm">' + esc(d.name) + '</span></div><div class="tx">' + said(d.text, run) + '</div>' +
+        '<div class="buy"><span class="cost">' + money(t.cost) + '</span><button class="btn small" data-act="buy-trinket" data-i="' + i + '"' + (t.sold || run.cash < t.cost ? ' disabled' : '') + '>' + (t.sold ? 'Sold' : 'Wear it') + '</button></div></div>';
     });
     h += '</div><h2>A regular’s tip · level up a hand</h2><div class="shopgrid">';
     sh.tips.forEach(function (t, i) {
@@ -722,11 +724,11 @@
     var tk = S.chipTrick && E.trickForSale(profile, run);
     if (tk) h += '</div><h2>A chip trick · yours for good</h2><div class="shopgrid"><div class="item"><div class="top"><span class="ico"><i class="chip"></i></span><span class="nm">' + esc(tk.name) + '</span></div><div class="tx">' + esc(tk.text) + ' Click your chips at the table to show it.</div>' +
       '<div class="buy"><span class="cost">' + money(tk.cost) + '</span><button class="btn small" data-act="buy-trick"' + (run.cash < tk.cost ? ' disabled' : '') + '>Learn</button></div></div>';
-    h += '</div><h2>Your pockets</h2><div class="pockets">';
-    if (!run.trinkets.length) h += '<span class="sub">Empty. Buy a trinket above.</span>';
+    h += '</div><h2>You are wearing</h2><div class="pockets">';
+    if (!run.trinkets.length) h += '<span class="sub">Nothing with a power yet.</span>';
     run.trinkets.forEach(function (t, i) {
       var d = D.TRINKETS[t.id];
-      h += '<div class="own" data-tip="<b>' + esc(d.name) + '</b><br>' + said(d.text, run) + '"><span class="emoji">' + ico(d.icon) + '</span>' + esc(d.name) + '<button class="btn ghost small" data-act="sell" data-i="' + i + '">Sell ' + money(E.sellValue(t)) + '</button></div>';
+      h += '<div class="own" data-tip="<b>' + esc(d.name) + '</b><br>' + said(d.text, run) + '"><span class="emoji">' + powerIco(t.id) + '</span>' + esc(d.name) + '<button class="btn ghost small" data-act="sell" data-i="' + i + '">Sell ' + money(E.sellValue(t)) + '</button></div>';
     });
     h += '</div><h2>Hand levels</h2><div class="levels">';
     D.HANDS.forEach(function (hd, c) { h += '<div>' + esc(hd.name) + ' <b>Lv.' + run.levels[c] + '</b> · ' + (hd.base + hd.inc * (run.levels[c] - 1)) + '</div>'; });
@@ -837,7 +839,7 @@
   UI.portal = function (profile) {
     var reach = E.portalReach(profile), run = profile.run && !profile.run.over ? profile.run : null, G = M.Globe, at = run ? Math.min(7, run.world) : 1;
     var h = '<div class="center veil"><div class="sheet timegate"><div class="statline" style="justify-content:space-between"><div><div class="panel-kicker">' + reach + ' of 7 worlds open</div><h1>The time portal</h1></div><button class="btn ghost" data-act="back">Back</button></div>' +
-      '<div class="orbit"><canvas id="globe" role="img" aria-label="The Earth"></canvas><div id="age" aria-live="polite"></div></div><div class="ages">';
+      '<div class="orbit"><div class="earth"><canvas id="globe" role="img" aria-label="The Earth"></canvas></div><div id="age" aria-live="polite"></div></div><div class="ages">';
     G.ORDER.forEach(function (n) {
       var w = D.WORLDS[n - 1], open = n <= reach, tip = open ? '<b>' + esc(w.name) + '</b>' : 'Beat the boss of world ' + (n - 1);
       h += '<button class="age" data-w="' + n + '" style="--era:' + G.AGES[n].c + '" ' + (open ? 'data-act="portal-pick"' : 'disabled') + ' data-tip="' + tip + '"><b>' + (open ? G.AGES[n].when : '? ? ?') + '</b>' + img('medal:' + n + ':' + (open ? 0 : 1)) + '<small>' + (open ? esc(w.name) : 'Beat boss ' + (n - 1)) + '</small></button>';
@@ -879,7 +881,7 @@
   /* Try on, buy and wear. `cash` = what the journey can spend, or a text saying why nothing can be bought now. */
   UI.player = function (profile, slot, cash, backAct) {
     var Wd = M.Wardrobe, on = Wd.look(profile), run = profile.run && !profile.run.over ? profile.run : null, h = '<div class="closet"><div class="sheet"><div class="statline" style="justify-content:space-between"><div><div class="panel-kicker">' + esc(D.HERO.name) + '</div><h1>Your clothes</h1></div><button class="btn" data-act="' + backAct + '">Done</button></div>' +
-      '<p class="sub">' + (typeof cash === 'number' ? 'You have <b class="cost">' + money(cash) + '</b> to spend' + (profile.stash ? ', stash included. ' : '. ') : esc(cash) + ' ') + 'Clothes are for looks: they never change the rules.</p><div class="slots">';
+      '<p class="sub">' + (typeof cash === 'number' ? 'You have <b class="cost">' + money(cash) + '</b> to spend' + (profile.stash ? ', stash included. ' : '. ') : esc(cash) + ' ') + 'These are for looks: they never change the rules.</p><div class="slots">';
     Wd.SLOTS.forEach(function (s) { h += '<button class="btn small' + (s[0] === slot ? '' : ' ghost') + '" data-act="player" data-slot="' + s[0] + '" aria-pressed="' + (s[0] === slot) + '">' + s[1] + '</button>'; });
     h += '</div><div class="wears">';
     Object.keys(Wd.ITEMS[slot]).forEach(function (id) {
@@ -888,7 +890,7 @@
         '<b>' + esc(it.name) + '</b><small>' + (worn ? 'Wearing' : has ? 'Put on' : it.world ? 'Beat ' + esc(D.WORLDS[it.world - 1].bars[6].dealer) : 'Buy ' + money(it.cost)) + '</small></button>';
     });
     h += '</div>';
-    if (run) h += '<h2>In your pockets this journey</h2><div class="pockets">' + (run.trinkets.map(function (t) { var d = D.TRINKETS[t.id]; return '<div class="own" data-tip="<b>' + esc(d.name) + '</b><br>' + said(d.text, run) + '"><span class="emoji">' + ico(d.icon) + '</span>' + esc(d.name) + '</div>'; }).join('') || '<span class="sub">Empty. Trinkets with powers are sold between bars.</span>') + '</div>';
+    if (run) h += '<h2>Worn for this journey, with powers</h2><div class="pockets">' + (run.trinkets.map(function (t) { var d = D.TRINKETS[t.id]; return '<div class="own" data-tip="<b>' + esc(d.name) + '</b><br>' + said(d.text, run) + '"><span class="emoji">' + powerIco(t.id) + '</span>' + esc(d.name) + '</div>'; }).join('') || '<span class="sub">Nothing yet. They are sold between bars.</span>') + '</div>';
     UI.screen(h + '</div></div>');
   };
 
@@ -936,7 +938,7 @@
       '<li><b>River</b> (5th card): your last pair plus the table plays the dealer’s hand' + (S.setStake ? ': click your green cards' : '') + '. Best five-card poker hand wins.</li></ol>' +
       '<h2>Scoring</h2><p>Win and you score <b>Pot × Proof</b>.</p><ul>' +
       '<li><b>Pot</b> = your hand type + your two cards + your <b>muck</b> (every card you threw away adds its value, so painful discards pay).</li>' +
-      '<li><b>Proof</b> starts at 1. Drinks multiply it; trinkets add to it.</li>' +
+      '<li><b>Proof</b> starts at 1. Drinks multiply it; clothes with powers add to it.</li>' +
       '<li>Your score is paid in chips. Get the price of the bottle on the table before you run out of hands.</li></ul>' +
       '<h2>Money</h2><ul><li><b>' + money(1) + ' is one chip.</b> Every world has its own coins, but a coin is always worth one chip and your money is changed for free.</li><li>Sit down and <b>buy chips</b> from your pocket, up to the table’s maximum. The rest of your pocket pays for drinks.</li><li>The <b>price of the bottle</b> is your goal. Reach it, buy the bottle, and every chip left over goes back into your pocket.</li><li>Lose the bar and the chips on the table are gone. Your pocket is safe, unless you <b>pass out</b>: then somebody takes half of it.</li><li>Flat broke? The barkeeper lends you enough for one table and takes it back from your next win.</li><li>The <b>stash</b> in your room is always safe, and it stays when a journey ends.</li></ul>' +
       '<h2>Betting</h2><p>Before the deal you can bet any chips you have on the table: ' + (S.setStake ? 'pull the slider above Deal and they move to the middle of the table.' : 'use the bet tab on the right.') + ' Win the hand and you gain that many more; lose and they are gone; on a push you keep them.</p>' + (S.shuffleDeck ? '<h2>The deck</h2><p>Click the deck before the deal and the dealer shuffles it for you. Twice. Don\u2019t push your luck.</p>' : '') + '<h2>Drinks</h2><p>Order a drink, then click the glass to drink it. You pay, and it counts, only once you drink. Every drink multiplies your score and takes something from your eyes: suits, ranks, whole cards. Each one also makes you drunker. Past the mark on the meter, the next drink might put you on the floor. Playing a hand sober brings the meter down.</p>' +

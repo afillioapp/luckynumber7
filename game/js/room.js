@@ -67,7 +67,7 @@
 
   function build() {
     o.signMat = o.signMat || new T.MeshBasicMaterial({ vertexColors: true }); empty(o.things); empty(o.fixed); spots = []; dirty = false; built = L;
-    var f = o.fixed, i, g, look = Wd.look(state), run = state.run && !state.run.over ? state.run : null;
+    var f = o.fixed, i, g, run = state.run && !state.run.over ? state.run : null, look = Wd.look(state, run);
     flat(f, planks(400, 200, '#6b3f3a', '#472724', true), 40, 20, 0, 10, 0);
     var fl = flat(f, planks(400, 160, '#8a5a34', '#5a3519'), 40, 16, 0, 0, 8); fl.rotation.x = -Math.PI / 2;
     add(f, 'skirting', [['b', -160, 0, 0, 320, 3, 1, WOOD2], ['b', -160, 3, 0, 320, 1, 1, WOOD3]], 0.12, 0, 0, 0);

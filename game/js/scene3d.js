@@ -25,7 +25,7 @@
   var st = { drunk: 0, drunkT: 0, fade: 1, fadeT: 0, fadeRate: 2, flash: [0, 0, 0], shake: 0, mode: 'title', dealerShow: 0, dealerShowT: 0, dealerPulse: 0, blink: 2, lost: false };
   var inter = { mode: 'none', selSlot: -1, selPair: -1, pairColor: [1, 0.25, 0.2], hoverUid: null, targets: null, locked: -1 };
   var touch = root.matchMedia ? root.matchMedia('(hover: none)') : { matches: false };
-  var highlight = null, geo = {}, dealerRect = null, ambientAcc = 0;
+  var highlight = null, geo = {}, walls = {}, dealerRect = null, ambientAcc = 0;
   var calm = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var v1 = null, v2 = null, v3 = null, q1 = null, q2 = null, eu = null, m1 = null, col = null;
 
@@ -126,28 +126,29 @@
     o.barGhost.children.forEach(function (m) { m.material = m.material.clone(); m.material.transparent = true; m.material.depthWrite = false; m.castShadow = m.receiveShadow = false; m.renderOrder = 5; o.ghostMats.push(m.material); });
     o.ghostMats[0].color = o.rail2.color;
 
-    o.shelf = new T.Group(); scene.add(o.shelf);
+    o.shelf = new T.Group(); scene.add(o.shelf); o.cabinet = new T.Group(); o.shelf.add(o.cabinet); o.back = new T.Group(); o.shelf.add(o.back);
+    o.backMat = vox(); o.backMat.color.setScalar(0.62); o.shineMat = new T.MeshBasicMaterial({ vertexColors: true }); o.shineMat.color.setScalar(0.85);
     for (var i = 0; i < 4; i++) {                              // four shelves; the prize stands in the gap on the first
-      model(o.shelf, 'topShelf', 0.08, o.rail2, 0, i * SHELF_UP, 0, [['b', -160, -2, -17, 320, 2, 20, '#ffffff'], ['b', -160, -2, 3, 320, 1, 1, '#e9b44c']]);
+      model(o.cabinet, 'topShelf', 0.08, o.rail2, 0, i * SHELF_UP, 0, [['b', -160, -2, -17, 320, 2, 20, '#ffffff'], ['b', -160, -2, 3, 320, 1, 1, '#e9b44c']]);
       var row = new T.Mesh(o.cube, dim); row.position.y = i * SHELF_UP; row.receiveShadow = true; o.shelf.add(row); o.rows.push(row);
     }
     var posts = []; for (i = -6; i <= 6; i++) posts.push(['b', i * 28 + 13, -20, -17, 2, 76, 18, '#b8b8b8']);
-    model(o.shelf, 'shelfPosts', 0.08, o.rail2, 0, 0, -0.1, posts);
+    model(o.cabinet, 'shelfPosts', 0.08, o.rail2, 0, 0, -0.1, posts);
 
     // the back of the cabinet, a warm light in every compartment that fades into the corners
     var nook = smallCanvas(56, 29), nc = nook.getContext('2d'), ng = nc.createRadialGradient(28, 26, 2, 28, 22, 30);
     ng.addColorStop(0, '#c98a4c'); ng.addColorStop(0.45, '#6e4022'); ng.addColorStop(1, '#170b06'); nc.fillStyle = ng; nc.fillRect(0, 0, 56, 29);
-    var nt = canvasTex(nook, true); nt.wrapS = nt.wrapT = T.RepeatWrapping; nt.repeat.set(13, 6);
+    var nt = o.nookWest = canvasTex(nook, true); nt.wrapS = nt.wrapT = T.RepeatWrapping; nt.repeat.set(13, 6);
     o.nook = new T.Mesh(o.quad, new T.MeshBasicMaterial({ map: nt })); o.nook.scale.set(13 * 2.24, 6 * SHELF_UP, 1); o.nook.position.set(0, 2 * SHELF_UP, -1.34); o.shelf.add(o.nook);
 
     o.plate = new T.Mesh(o.quad, new T.MeshBasicMaterial({ color: 0xffffff })); o.plate.scale.set(1.5, 0.258, 1); o.plate.position.set(0, 0.13, TABLE_BACK + 0.72); o.plate.rotation.x = -0.75; scene.add(o.plate);
 
     o.lamp = new T.Group(); scene.add(o.lamp);
-    model(o.lamp, 'lamp', 0.075, vox());
+    o.lampBody = model(o.lamp, 'lamp', 0.075, vox());
     o.flame = model(o.lamp, 'lampGlass', 0.075, new T.MeshBasicMaterial({ vertexColors: true })); o.flame.castShadow = false;
     var gc = smallCanvas(64, 64), g2 = gc.getContext('2d'), rg = g2.createRadialGradient(32, 32, 2, 32, 32, 32);
     rg.addColorStop(0, 'rgba(255,190,100,0.85)'); rg.addColorStop(0.35, 'rgba(255,150,60,0.28)'); rg.addColorStop(1, 'rgba(255,120,40,0)'); g2.fillStyle = rg; g2.fillRect(0, 0, 64, 64);
-    o.glow = new T.Mesh(o.quad, new T.MeshBasicMaterial({ map: canvasTex(gc), transparent: true, depthWrite: false, blending: T.AdditiveBlending })); o.glow.position.set(0, 0.62, 0.1); o.glow.renderOrder = 11; o.lamp.add(o.glow);
+    o.glow = new T.Mesh(o.quad, new T.MeshBasicMaterial({ map: o.glowWest = canvasTex(gc), transparent: true, depthWrite: false, blending: T.AdditiveBlending })); o.glow.position.set(0, 0.62, 0.1); o.glow.renderOrder = 11; o.lamp.add(o.glow);
     o.halo = new T.Mesh(o.quad, o.glow.material.clone()); o.halo.scale.set(3.6, 3, 1); o.halo.position.set(0, 0.5, -0.9); o.shelf.add(o.halo);      // behind the prize
 
     buildDealer();
@@ -382,11 +383,33 @@
     var ops = [], own = A.SHELF[w];
     for (var back = 1; back >= 0; back--) for (var i = -16; i <= 16; i++) {
       var r = (i * 7 + n * 11 + back * 5 + w * 3 + 700) % 14, sh = r < 7 ? own : A.SHELF[(r + i + n + 70) % 7 + 1], k = (r * 3 + i + n + 140) % 7, x = i * 10 + (back % 2) * 5, post = ((x / 38.62 - 0.5) % 1 + 1) % 1;
+      if (V.BACKS[w] && V.openBay(Math.round((x * 0.725 + (n ? 0 : 37)) / V.BAY))) continue;         // nothing in front of the view
       if (n && Math.min(post, 1 - post) < 0.14) continue;          // room for the uprights
       if (Math.abs(x) < (n < 2 ? 15 : 0) || (i + n * 2 + 32) % 5 < 2) continue;
       V.vessel(sh.shapes[k], sh.colors[k], 1).forEach(function (q) { q = q.slice(); q[1] += x; q[3] -= back * 8; if (back && q[7] && q[7][0] === '#') q[7] = '#' + col.set(q[7]).multiplyScalar(0.62).getHexString(); if (q[0] === 'm') { ops.push(['b', q[1], q[2], q[3], q[4], q[5], q[6], q[7]], ['b', 2 * x - q[1] - q[4], q[2], q[3], q[4], q[5], q[6], q[7]]); } else ops.push(q); });
     }
     return (geo[key] = toGeometry(ops, { size: 0.058, grain: 0.05 }));
+  }
+  /* What stands behind the dealer: the wooden cabinet of the Wild West, or that world's own wall (backs.js), built the first time you come there. */
+  function dressBack(w) {
+    if (o.backFor === w) return; o.backFor = w;
+    var own = V.BACKS[w], key = 'back' + w, b;
+    o.cabinet.visible = !own; o.back.clear();
+    if (own && !walls[key]) {
+      b = V.back(w); var c = smallCanvas(26 * V.BAY, 174); b.wall(c, -6.5 * V.BAY, 2 * SHELF_UP / 0.08 - 43.5); walls[key] = canvasTex(c, true);
+      ['frame', 'shine', 'shelf', 'edge'].forEach(function (n) { geo[key + n] = toGeometry(b[n], { size: 0.08 }); });
+    }
+    if (own) {
+      var put = function (n, y, m) { var g = new T.Mesh(geo[key + n], m); g.position.y = y; g.receiveShadow = m === o.backMat; o.back.add(g); };
+      put('frame', 0, o.backMat); put('shine', 0, o.shineMat);
+      for (var i = 0; i < 4; i++) { put('shelf', i * SHELF_UP, o.backMat); put('edge', i * SHELF_UP, own.glow ? o.shineMat : o.backMat); }
+    }
+    o.nook.material.map = own ? walls[key] : o.nookWest; o.nook.scale.x = (own ? 13 * V.BAY * 0.08 : 13 * 2.24);
+    o.lampBody.geometry = geo['lamp' + w] || (geo['lamp' + w] = toGeometry(own ? own.lamp : V.MODELS.lamp, { size: 0.075 }));
+    o.flame.geometry = geo['flame' + w] || (geo['flame' + w] = toGeometry(own ? own.flame : V.MODELS.lampGlass, { size: 0.075 }));
+    o.glowLight.color.set(own ? own.light : 0xffa850);
+    if (own && !o.glowWhite) { var gc = smallCanvas(64, 64), g2 = gc.getContext('2d'), rg = g2.createRadialGradient(32, 32, 2, 32, 32, 32); rg.addColorStop(0, 'rgba(255,255,255,0.8)'); rg.addColorStop(0.35, 'rgba(255,255,255,0.24)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g2.fillStyle = rg; g2.fillRect(0, 0, 64, 64); o.glowWhite = canvasTex(gc); }
+    [o.glow, o.halo].forEach(function (g) { g.material.map = own ? o.glowWhite : o.glowWest; g.material.color.set(own ? own.light : '#ffffff'); });
   }
   /* The padded rail and the ledge the community cards lean on, sized for this layout. */
   function buildTable() {
@@ -569,11 +592,12 @@
   }
 
   /* ---------- theme ---------- */
-  function blurredWall() {
-    var src = A.backdropCanvas('west'), a = smallCanvas(120, 48), b = smallCanvas(640, 256);
+  function blurredWall(key) {
+    if (walls['far' + key]) return walls['far' + key];
+    var src = A.backdropCanvas(key), a = smallCanvas(120, 48), b = smallCanvas(640, 256);
     a.getContext('2d').drawImage(src, 0, 0, 120, 48);
     var c = b.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(a, 0, 0, 640, 256);
-    return canvasTex(b);
+    return (walls['far' + key] = canvasTex(b));
   }
   function dressDealer(look) {
     var n = look.id.split('-'), glow = st.glow || 0; o.dealerWorld = +n[0]; o.dealerLook = look; var who = V.dealer(+n[0], +n[1], look.cloth, look.trim, glow);
@@ -606,12 +630,13 @@
   }
   S.setTheme = function (world, info) {
     var pal = world.pal;
-    if (!o.wall.material.map) { o.wall.material.map = o.ghost.material.map = blurredWall(); o.wall.material.needsUpdate = o.ghost.material.needsUpdate = true; fitWall(); }
+    var far = blurredWall(world.key); if (o.wall.material.map !== far) { o.wall.material.map = o.ghost.material.map = far; o.wall.material.needsUpdate = o.ghost.material.needsUpdate = true; fitWall(); }
+    dressBack(world.id);
     theme = { worldId: world.id, key: world.key, accent: A.rgb(pal.accent), mood: 'neutral', boss: !!(info && info.boss), dealer: !!info };
     theme.felt = pal.felt; if (o.builtFor === L.name + world.id) drawFelt(); else buildTable(); o.wood.color.set(pal.rail).multiplyScalar(1.5); o.rail2.color.set(pal.rail2).multiplyScalar(1.3);
     o.lampLight.color.set(pal.light); o.sky.color.set(pal.light);
     var look = world.look;
-    o.wall.material.color.set(look ? look.wall : '#ffffff'); o.ghost.material.color.copy(o.wall.material.color); o.nook.material.color.copy(o.wall.material.color).lerp(col.set('#ffffff'), 0.35).multiplyScalar(0.5);
+    o.wall.material.color.set(look ? look.wall : '#ffffff'); o.ghost.material.color.copy(o.wall.material.color); o.nook.material.color.copy(o.wall.material.color).lerp(col.set('#ffffff'), V.BACKS[world.id] ? 0.7 : 0.35).multiplyScalar(V.BACKS[world.id] ? 0.6 : 0.5);
     o.halo.visible = !!(info && info.bottleKey);
     if (look) {
       o.dealerName = info.dealer; dressDealer(look);

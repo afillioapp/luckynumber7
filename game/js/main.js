@@ -50,7 +50,7 @@
   /* ---------------- the player's clothes ---------------- */
   function dress() {
     if (!M.Room) return;
-    var on = M.Wardrobe.look(profile), j = M.Wardrobe.ITEMS.jacket[on.jacket];
+    var on = M.Wardrobe.look(profile, purse()), j = M.Wardrobe.ITEMS.jacket[on.jacket];
     UI.setLook(on); S.setSleeve(j.sleeve || j.cloth); M.Room.show(profile);
   }
   D.moneyWorld = function () { var r = purse(); return r && r.mode !== 'endless' ? Math.min(7, r.world) : 1; };
@@ -189,7 +189,7 @@
     run.cash = 999999; refreshDecks(); showStage();
   }
   function showStage() {
-    place = 'menu';
+    place = 'menu'; dress();
     S.titleCards(false);
     UI.showHud(false);
     S.setMode('table');
@@ -1179,7 +1179,7 @@
     if (!res.ok) { if (res.why) UI.toast(res.why, 'bad'); Au.sfx('deny'); return; }
     Au.sfx('coin');
     feelDrunk();
-    save();
+    save(); dress();
     UI.shop(run, shopName(E.barInfo(run)), profile);
   }
 

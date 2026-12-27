@@ -1047,34 +1047,34 @@
     if (hole) pot.push({ label: 'Hole cards', v: hole });
     var mv = this.muckValue();
     if (mv) pot.push({ label: 'Muck', v: mv });
-    if (has(run, 'coin') && this.rites) pot.push({ label: 'Last Rites', v: 25 * this.rites });
+    if (has(run, 'coin') && this.rites) pot.push({ label: D.TRINKETS.coin.name, v: 25 * this.rites });
     if (h.raise) pot.push({ label: 'Raises', v: h.raise });
-    if (has(run, 'clover') && (pe.cat === 1 || pe.cat === 2)) pot.push({ label: 'Four-Leaf Clover', v: 30 });
+    if (has(run, 'clover') && (pe.cat === 1 || pe.cat === 2)) pot.push({ label: D.TRINKETS.clover.name, v: 30 });
     if (has(run, 'cravat') && pair.length === 2 && pair[0].s === pair[1].s) pot.push({ label: 'Silk Cravat', v: 50 });
     if (has(run, 'hat')) {
       var faces = pair.filter(function (c) { return c.r >= 11 && c.r <= 13; }).length;
       if (faces) pot.push({ label: "High Roller's Hat", v: 25 * faces });
     }
     var still = trinket(run, 'still');
-    if (still && still.n) pot.push({ label: 'Moonshine Still', v: 4 * still.n });
+    if (still && still.n) pot.push({ label: D.TRINKETS.still.name, v: 4 * still.n });
 
-    if (has(run, 'rabbit')) add.push({ label: "Rabbit's Foot", v: 0.4 });
+    if (has(run, 'rabbit')) add.push({ label: D.TRINKETS.rabbit.name, v: 0.4 });
     var lucky = boonCount(run, 'lucky');
     if (lucky) add.push({ label: 'Born Lucky', v: 0.5 * lucky });
     if (has(run, 'ace')) {
       var aces = pair.filter(function (c) { return c.r === 14; }).length;
-      if (aces) add.push({ label: 'Ace Up the Sleeve', v: 0.5 * aces });
+      if (aces) add.push({ label: D.TRINKETS.ace.name, v: 0.5 * aces });
     }
     var led = trinket(run, 'ledger');
-    if (led && led.n) add.push({ label: "Gambler's Ledger", v: Math.round(led.n * 10) / 100 });
-    if (has(run, 'poster') && info.boss) add.push({ label: 'Wanted Poster', v: 0.5 });
-    if (has(run, 'dice') && (pe.cat === 4 || pe.cat === 5)) add.push({ label: 'Loaded Dice', v: 1 });
+    if (led && led.n) add.push({ label: D.TRINKETS.ledger.name, v: Math.round(led.n * 10) / 100 });
+    if (has(run, 'poster') && info.boss) add.push({ label: D.TRINKETS.poster.name, v: 0.5 });
+    if (has(run, 'dice') && (pe.cat === 4 || pe.cat === 5)) add.push({ label: D.TRINKETS.dice.name, v: 1 });
     if (has(run, 'sevens')) {
       var sv = pair.filter(function (c) { return c.r === 7; }).length;
-      if (sv) add.push({ label: 'Lucky Sevens', v: 0.7 * sv });
+      if (sv) add.push({ label: D.TRINKETS.sevens.name, v: 0.7 * sv });
     }
     h.mults.forEach(function (m) { mul.push({ label: m.name, v: m.m }); });
-    if (has(run, 'rockets') && pair.length === 2 && pair[0].r === pair[1].r) mul.push({ label: 'Pocket Rockets', v: 1.5 });
+    if (has(run, 'rockets') && pair.length === 2 && pair[0].r === pair[1].r) mul.push({ label: D.TRINKETS.rockets.name, v: 1.5 });
     if (h.allIn) mul.push({ label: 'All in', v: 2 });
     if (h.bigBet) mul.push({ label: 'The Big Bet', v: D.BIG_BET.mult });
     if (h.broke) mul.push({ label: 'Broke', v: 0.5 });
@@ -1150,8 +1150,8 @@
     if (outcome === 'win') {
       if (has(run, 'tooth')) { run.cash += 2 * u; cashDelta += 2 * u; notes.push('Gold Tooth: +' + D.dollars(2 * u)); }
       var led = trinket(run, 'ledger');
-      if (led && h.alcohol) { led.n = (led.n || 0) + 1; notes.push("Gambler's Ledger grows."); }
-      if (this.rites) { notes.push('Last Rites paid out (+' + 25 * this.rites + ' Pot).'); this.rites = 0; }
+      if (led && h.alcohol) { led.n = (led.n || 0) + 1; notes.push('One more notch in your belt.'); }
+      if (this.rites) { notes.push(D.TRINKETS.coin.name + ' paid out (+' + 25 * this.rites + ' Pot).'); this.rites = 0; }
       var fee = 0, why = '';
       if (this.gim('ferry') && h.muck.length) { fee = h.muck.length; why = "The Ferryman's Cut"; }
       if (this.gim('jealousy')) { fee = { 1: 2, 2: 4, 3: 6, 6: 8, 7: 8 }[pe.cat] || 0; why = 'The brides are jealous'; }
@@ -1174,7 +1174,7 @@
     var cost = 1;
     if (h.frozen) { cost = 0; notes.push('Frozen: this hand was free.'); }
     else if (outcome === 'lose') {
-      if (has(run, 'wind') && !this.windUsed) { this.windUsed = true; cost = 0; notes.push('Second Wind: that loss did not cost a hand.'); }
+      if (has(run, 'wind') && !this.windUsed) { this.windUsed = true; cost = 0; notes.push(D.TRINKETS.wind.name + ': that loss did not cost a hand.'); }
       else if (this.gim('ares')) { cost = 2; notes.push('Bloodlust: that loss cost two hands.'); }
       else if (this.info.gim === 'zeus' && !h.forget) { cost = 2; notes.push('Zeus takes a long drink: that loss cost two hands.'); }
     }
@@ -1213,10 +1213,10 @@
     function add(label, v) { if (v) lines.push({ label: label, v: v }); }
     add(!info.bottleKey ? 'The door to the next bar' : info.firstClear ? info.bottleName : info.bottleName + ', another pour', -info.target);
     var purse = !info.boss || !info.firstClear ? 0 : info.worldBoss && !info.finalBoss ? D.MONEY.purse * nextUnit(run) : info.mode === 'endless' ? D.MONEY.purse * u : D.MONEY.godPurse * u;
-    add(info.dealer + '\u2019s purse' + (purse && has(run, 'poster') ? ' (Wanted Poster +50%)' : ''), purse * (has(run, 'poster') ? 1.5 : 1));
+    add(info.dealer + '\u2019s purse' + (purse && has(run, 'poster') ? ' (' + D.TRINKETS.poster.name + ' +50%)' : ''), purse * (has(run, 'poster') ? 1.5 : 1));
     add(this.handsLeft + ' hand' + (this.handsLeft > 1 ? 's' : '') + ' to spare', this.handsLeft * (has(run, 'boots') ? 2 : 1) * u);
     if (!this.drankAlcohol) add('Walked out sober', D.MONEY.sober * u);
-    if (has(run, 'deed')) add('Deadwood Deed', Math.min(5, Math.floor(run.cash / (5 * u))) * u);
+    if (has(run, 'deed')) add(D.TRINKETS.deed.name, Math.min(5, Math.floor(run.cash / (5 * u))) * u);
     lines.forEach(function (l) { total += l.v; });
     var owed = Math.min(run.debt || 0, Math.max(0, total));
     add('Paid back to the barkeeper', -owed);
@@ -1413,7 +1413,7 @@
   function buyTrinket(run, i) {
     var it = run.shop && run.shop.trinkets[i];
     if (!it || it.sold) return { ok: false, why: 'Sold.' };
-    if (run.trinkets.length >= pockets(run)) return { ok: false, why: 'Your pockets are full. Sell something first.' };
+    if (run.trinkets.length >= pockets(run)) return { ok: false, why: 'You cannot wear any more. Sell something first.' };
     if (run.cash < it.cost) return { ok: false, why: 'Not enough money.' };
     run.cash -= it.cost; it.sold = true;
     run.trinkets.push({ id: it.id, n: 0, paid: it.cost });

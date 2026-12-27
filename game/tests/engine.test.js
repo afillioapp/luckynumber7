@@ -878,6 +878,18 @@ t('Tin Star pays a push in full without making it a win', function () {
   }
 });
 
+t('every power is something to wear, and wearing it never touches the clothes in the save', function () {
+  const Wd = require('../js/wardrobe.js'), ids = Object.keys(D.TRINKETS), p = { sevens: {}, wardrobe: { 'hat-cap': true }, wears: { hat: 'cap' } };
+  assert.deepStrictEqual(Object.keys(Wd.POWERS).sort(), ids.slice().sort());
+  const bare = JSON.stringify(Wd.figure(Wd.look(p), 0));
+  ids.forEach(function (id) {
+    const look = Wd.look(p, { trinkets: [{ id: id }] });
+    assert.deepStrictEqual(look.powers, [id]); assert.ok(Wd.powerPic(id).length, id); assert.notStrictEqual(JSON.stringify(Wd.figure(look, 0)), bare, id + ' shows');
+    // the room cuts his right arm loose: nothing may stick out of it
+    (Wd.POWERS[id].body || []).forEach(function (o) { if (o[0] === 'b' && o[1] === 7 || o[0] === 'm' && o[1] === -11) assert.ok(o[3] < -3 || o[3] >= 3 || o[3] + o[6] <= 3, id); });
+  });
+  assert.ok(Wd.wear(p, 'hat', 'cap') && !p.wears.powers);
+});
 t('Wanted Poster: boss bars pay 50% more', function () {
   const bar = barWith(1, 7, 'sheriff', ['poster']);
   assert.ok(bar.rewards().lines.some(l => l.v === D.MONEY.purse * D.UNIT[2] * 1.5));
