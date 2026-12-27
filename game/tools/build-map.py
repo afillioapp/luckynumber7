@@ -331,42 +331,43 @@ def rail(p, pts):
             if 0 <= X < p.w and 0 <= Y < p.h: p.im.putpixel((X, Y), INK)
 
 # ---------- the pages ----------
-WORLD = mosaic(4, 0, 7, 4, 7, 0.9); NORTH = mosaic(6, 1, 10, 13, 20, 2.6); COAST = mosaic(6, 31, 35, 21, 25, 0.7)
-STOPS = [('main', -103.6, 31.2), ('main', -90.1, 30.2), ('north', -139.4, 64.05), ('main', -87.7, 41.9), ('main', -82.2, 22.9), ('coast', 7.4, 43.75), ('main', -115.1, 36.2)]
-NAMES = [('main', -96.8, 36.6, 'United States'), ('main', -103.2, 25.6, 'Mexico'), ('main', -123, 27, 'Pacific Ocean'), ('main', -90.3, 25.7, 'Gulf of Mexico'), ('main', -65, 28.5, 'Atlantic Ocean')]
-def page(W, H, main, north, coast, extra):
-    im = Image.new('RGB', (W, H)); pan = {'main': Panel(*main, WORLD).draw(), 'north': Panel(*north, NORTH).draw(), 'coast': Panel(*coast, COAST).draw()}
-    m, n, c = pan['main'], pan['north'], pan['coast']
-    rail(m, [(-122, 37.9), (-121.4, 38.6), (-119.8, 39.5), (-117, 40.9), (-114, 41.2), (-112, 41.3), (-109, 41.6), (-105.5, 41.3), (-101, 41.1), (-96, 41.3), (-91.5, 41.7), (-87.9, 41.9), (-83.5, 41.6), (-79.9, 40.5), (-76, 40.4), (-74.2, 40.7)])
-    rail(m, [(-87.8, 41.7), (-89, 39.5), (-89.5, 36.5), (-90, 33), (-90.1, 30.3)])
-    for name, lon, lat in extra['main']: x, y, _ = m.at(lon, lat); put(m.im, name, float(x), float(y))
-    for name, lon, lat in extra['north']: x, y, _ = n.at(lon, lat); put(n.im, name, float(x), float(y))
-    for name, lon, lat in extra['coast']: x, y, _ = c.at(lon, lat); put(c.im, name, float(x), float(y))
-    im.paste(m.im, (m.x, m.y))
-    if extra.get('compass'): compass(im, *extra['compass'])
-    for p in (n, c):                                          # an inset casts a shadow and has a frame of its own
-        sh = Image.new('L', (W, H)); ImageDraw.Draw(sh).rectangle((p.x-2, p.y, p.x+p.w+8, p.y+p.h+8), fill=110); im.paste(Image.new('RGB', (W, H), (20, 12, 8)), (0, 0), sh)
-        im.paste(p.im, (p.x, p.y)); neatline(im, p.x-4, p.y-4, p.w+8, p.h+8)
-    # age: darker corners, a few stains and folds
-    a = np.asarray(im, float); yy, xx = np.mgrid[0:H, 0:W]; d = np.hypot((xx/W-0.5)*1.9, (yy/H-0.5)*1.7); t = BAYER[yy % 4, xx % 4]
-    k = 1-0.09*np.clip(np.floor((d-0.72)*7+t+0.5), 0, 4)
-    for f in (W//3, 2*W//3): k[:, f] *= 0.9; k[:, f+1] *= 1.05
-    a = np.clip(a*k[..., None]*np.array([1.0, 0.985, 0.95]), 0, 255); im = Image.fromarray(a.astype('uint8')); neatline(im, 0, 0, W, H)
-    def spot(p, lon, lat): q = pan[p]; x, y, _ = q.at(lon, lat); return [round((float(x)+q.x)/W*100, 2), round((float(y)+q.y)/H*100, 2)]
-    q = im.quantize(96, dither=0); buf = io.BytesIO(); q.save(buf, 'PNG', optimize=True)
-    boxes = [[round(v, 2) for v in ((p.x+p.w/2)/W*100, (p.y+p.h)/H*100)] for p in (n, c)]
-    return im, {'w': W, 'h': H, 'stops': [spot(*s) for s in STOPS], 'names': [spot(*s[:3])+[s[3]] for s in NAMES], 'insets': boxes, 'src': 'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()}
+if __name__ == '__main__':
+    WORLD = mosaic(4, 0, 7, 4, 7, 0.9); NORTH = mosaic(6, 1, 10, 13, 20, 2.6); COAST = mosaic(6, 31, 35, 21, 25, 0.7)
+    STOPS = [('main', -103.6, 31.2), ('main', -90.1, 30.2), ('north', -139.4, 64.05), ('main', -87.7, 41.9), ('main', -82.2, 22.9), ('coast', 7.4, 43.75), ('main', -115.1, 36.2)]
+    NAMES = [('main', -96.8, 36.6, 'United States'), ('main', -103.2, 25.6, 'Mexico'), ('main', -123, 27, 'Pacific Ocean'), ('main', -90.3, 25.7, 'Gulf of Mexico'), ('main', -65, 28.5, 'Atlantic Ocean')]
+    def page(W, H, main, north, coast, extra):
+        im = Image.new('RGB', (W, H)); pan = {'main': Panel(*main, WORLD).draw(), 'north': Panel(*north, NORTH).draw(), 'coast': Panel(*coast, COAST).draw()}
+        m, n, c = pan['main'], pan['north'], pan['coast']
+        rail(m, [(-122, 37.9), (-121.4, 38.6), (-119.8, 39.5), (-117, 40.9), (-114, 41.2), (-112, 41.3), (-109, 41.6), (-105.5, 41.3), (-101, 41.1), (-96, 41.3), (-91.5, 41.7), (-87.9, 41.9), (-83.5, 41.6), (-79.9, 40.5), (-76, 40.4), (-74.2, 40.7)])
+        rail(m, [(-87.8, 41.7), (-89, 39.5), (-89.5, 36.5), (-90, 33), (-90.1, 30.3)])
+        for name, lon, lat in extra['main']: x, y, _ = m.at(lon, lat); put(m.im, name, float(x), float(y))
+        for name, lon, lat in extra['north']: x, y, _ = n.at(lon, lat); put(n.im, name, float(x), float(y))
+        for name, lon, lat in extra['coast']: x, y, _ = c.at(lon, lat); put(c.im, name, float(x), float(y))
+        im.paste(m.im, (m.x, m.y))
+        if extra.get('compass'): compass(im, *extra['compass'])
+        for p in (n, c):                                          # an inset casts a shadow and has a frame of its own
+            sh = Image.new('L', (W, H)); ImageDraw.Draw(sh).rectangle((p.x-2, p.y, p.x+p.w+8, p.y+p.h+8), fill=110); im.paste(Image.new('RGB', (W, H), (20, 12, 8)), (0, 0), sh)
+            im.paste(p.im, (p.x, p.y)); neatline(im, p.x-4, p.y-4, p.w+8, p.h+8)
+        # age: darker corners, a few stains and folds
+        a = np.asarray(im, float); yy, xx = np.mgrid[0:H, 0:W]; d = np.hypot((xx/W-0.5)*1.9, (yy/H-0.5)*1.7); t = BAYER[yy % 4, xx % 4]
+        k = 1-0.09*np.clip(np.floor((d-0.72)*7+t+0.5), 0, 4)
+        for f in (W//3, 2*W//3): k[:, f] *= 0.9; k[:, f+1] *= 1.05
+        a = np.clip(a*k[..., None]*np.array([1.0, 0.985, 0.95]), 0, 255); im = Image.fromarray(a.astype('uint8')); neatline(im, 0, 0, W, H)
+        def spot(p, lon, lat): q = pan[p]; x, y, _ = q.at(lon, lat); return [round((float(x)+q.x)/W*100, 2), round((float(y)+q.y)/H*100, 2)]
+        q = im.quantize(96, dither=0); buf = io.BytesIO(); q.save(buf, 'PNG', optimize=True)
+        boxes = [[round(v, 2) for v in ((p.x+p.w/2)/W*100, (p.y+p.h)/H*100)] for p in (n, c)]
+        return im, {'w': W, 'h': H, 'stops': [spot(*s) for s in STOPS], 'names': [spot(*s[:3])+[s[3]] for s in NAMES], 'insets': boxes, 'src': 'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()}
 
-COMMON = [('bison', -100.5, 43), ('bison', -98.3, 43.8), ('bison', -100.4, 39.4), ('cactus', -111.8, 32.6), ('cactus', -109, 29.3), ('cactus', -106.6, 27), ('skull', -108.5, 35), ('pine', -121.8, 44.5), ('pine', -120.4, 46), ('pine', -118, 50.2), ('pine', -88, 49.2), ('pine', -84, 49.3), ('pine', -73, 47.5), ('pine', -70, 46),
-          ('oak', -84, 33.2), ('oak', -81.8, 34.6), ('oak', -86.8, 34.6), ('oak', -84.4, 37.6), ('oak', -92.7, 35.5), ('palm', -81, 27.2), ('derrick', -96.6, 32.8)]
-wide = page(620, 264, ((0, 0, 620, 264), (-97, 36.6), 15.5), ((10, 10, 132, 122), (-141, 62.3), 15.7), ((478, 10, 132, 122), (6.9, 44.6), 6.8), {
-    'main': COMMON+[('train', -111.3, 43.3), ('wagon', -104.5, 38.4), ('boat', -86.2, 27.4), ('ship', -71.5, 29.6), ('serpent', -119, 21.5), ('whale', -70, 38.2), ('palm', -76.7, 20.7)],
-    'north': [('cabin', -146, 66.2), ('gold', -135, 62.4), ('pine', -150, 64.6), ('pine', -153, 65.6), ('pine', -132, 64.8), ('pine', -130, 63.6), ('pine', -142.6, 66.8), ('pine', -157, 62.8), ('whale', -147, 57.6)],
-    'coast': [('casino', 7.8, 45.0), ('yacht', 6.6, 42.4), ('oak', 4.6, 46.2), ('oak', 5.2, 45), ('oak', 9.8, 45.2), ('oak', 3.6, 44.6)], 'compass': (84, 178, 20)})
-tall = page(200, 220, ((0, 0, 200, 132), (-96.8, 35.8), 28), ((10, 138, 84, 72), (-141, 62.3), 24), ((106, 138, 84, 72), (7.2, 44.5), 10), {
-    'main': [('bison', -99, 44.6), ('cactus', -110, 29), ('pine', -120.6, 46.4), ('pine', -84.5, 49.5), ('oak', -83.5, 34.2), ('train', -111, 43.6), ('ship', -68, 29.5), ('serpent', -126, 28)],
-    'north': [('cabin', -148.5, 66.2), ('gold', -133.5, 62.2), ('pine', -155, 64), ('whale', -148, 57)], 'coast': [('casino', 7.6, 45.7), ('yacht', 6, 42.2), ('oak', 4.4, 45.6)]})
-if len(sys.argv) > 2:
-    for n, p in (('wide', wide), ('tall', tall)): p[0].resize((p[0].width*3, p[0].height*3), 0).save(f'{sys.argv[2]}/{n}.png')
-open(OUT, 'w').write('/* Generated by tools/build-map.py. Geography: Natural Earth and Terrain Tiles; drawing: ours. */\n(function (root) { root.MLC.MapArt = root.MLC.MapArt || {}; root.MLC.MapArt.west = '+json.dumps({'wide': wide[1], 'tall': tall[1]}, separators=(',', ':'))+'; })(window);\n')
-print(os.path.getsize(OUT), [p[1]['stops'] for p in (wide, tall)])
+    COMMON = [('bison', -100.5, 43), ('bison', -98.3, 43.8), ('bison', -100.4, 39.4), ('cactus', -111.8, 32.6), ('cactus', -109, 29.3), ('cactus', -106.6, 27), ('skull', -108.5, 35), ('pine', -121.8, 44.5), ('pine', -120.4, 46), ('pine', -118, 50.2), ('pine', -88, 49.2), ('pine', -84, 49.3), ('pine', -73, 47.5), ('pine', -70, 46),
+              ('oak', -84, 33.2), ('oak', -81.8, 34.6), ('oak', -86.8, 34.6), ('oak', -84.4, 37.6), ('oak', -92.7, 35.5), ('palm', -81, 27.2), ('derrick', -96.6, 32.8)]
+    wide = page(620, 264, ((0, 0, 620, 264), (-97, 36.6), 15.5), ((10, 10, 132, 122), (-141, 62.3), 15.7), ((478, 10, 132, 122), (6.9, 44.6), 6.8), {
+        'main': COMMON+[('train', -111.3, 43.3), ('wagon', -104.5, 38.4), ('boat', -86.2, 27.4), ('ship', -71.5, 29.6), ('serpent', -119, 21.5), ('whale', -70, 38.2), ('palm', -76.7, 20.7)],
+        'north': [('cabin', -146, 66.2), ('gold', -135, 62.4), ('pine', -150, 64.6), ('pine', -153, 65.6), ('pine', -132, 64.8), ('pine', -130, 63.6), ('pine', -142.6, 66.8), ('pine', -157, 62.8), ('whale', -147, 57.6)],
+        'coast': [('casino', 7.8, 45.0), ('yacht', 6.6, 42.4), ('oak', 4.6, 46.2), ('oak', 5.2, 45), ('oak', 9.8, 45.2), ('oak', 3.6, 44.6)], 'compass': (84, 178, 20)})
+    tall = page(200, 220, ((0, 0, 200, 132), (-96.8, 35.8), 28), ((10, 138, 84, 72), (-141, 62.3), 24), ((106, 138, 84, 72), (7.2, 44.5), 10), {
+        'main': [('bison', -99, 44.6), ('cactus', -110, 29), ('pine', -120.6, 46.4), ('pine', -84.5, 49.5), ('oak', -83.5, 34.2), ('train', -111, 43.6), ('ship', -68, 29.5), ('serpent', -126, 28)],
+        'north': [('cabin', -148.5, 66.2), ('gold', -133.5, 62.2), ('pine', -155, 64), ('whale', -148, 57)], 'coast': [('casino', 7.6, 45.7), ('yacht', 6, 42.2), ('oak', 4.4, 45.6)]})
+    if len(sys.argv) > 2:
+        for n, p in (('wide', wide), ('tall', tall)): p[0].resize((p[0].width*3, p[0].height*3), 0).save(f'{sys.argv[2]}/{n}.png')
+    open(OUT, 'w').write('/* Generated by tools/build-map.py. Geography: Natural Earth and Terrain Tiles; drawing: ours. */\n(function (root) { root.MLC.MapArt = root.MLC.MapArt || {}; root.MLC.MapArt.west = '+json.dumps({'wide': wide[1], 'tall': tall[1]}, separators=(',', ':'))+'; })(window);\n')
+    print(os.path.getsize(OUT), [p[1]['stops'] for p in (wide, tall)])

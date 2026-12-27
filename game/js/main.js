@@ -1047,6 +1047,7 @@
         else showStage();
         break;
       case 'portal': Au.sfx('whoosh'); backFn = drawPlace; UI.portal(profile); break;
+      case 'portal-pick': Au.sfx('whoosh'); M.Globe.turn(+data.w); UI.age(profile, +data.w); break;
       case 'portal-go':
         if (!E.portal(profile, +data.w)) { act('new', {}); break; }
         slot = 'run'; run = profile.run;

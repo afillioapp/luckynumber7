@@ -734,7 +734,7 @@ body:not(.voxel) #prize.stand::after { content: ""; position: absolute; left: 50
 .voxel [data-need="order"] #actions .btn, .voxel [data-need="arrange"] #actions .btn, .voxel [data-need="done"] #actions .btn { flex: none; }
 /* a real map: small pins, names beside them */
 .mapboard.real { background-size: 100% 100%; height: auto; border-radius: 0; box-shadow: 0 0 0 3px #120a0e; image-rendering: pixelated; width: min(100%, calc(var(--wide) * max(44vh, 15em))); margin: 0 auto; } .mapboard.real::before { background: none; }
-.voxel .mapboard.real .road, .mapboard.real .road { stroke: rgba(255, 240, 205, 0.4); stroke-width: 3px; } .voxel .mapboard.real .road.dash, .mapboard.real .road.dash { stroke: #a81f18; stroke-width: 2px; stroke-dasharray: 7px 5px; }
+.voxel .mapboard.real .road, .mapboard.real .road { stroke: var(--halo, rgba(255, 240, 205, 0.4)); stroke-width: 3px; } .voxel .mapboard.real .road.dash, .mapboard.real .road.dash { stroke: var(--ride, #a81f18); stroke-width: 2px; stroke-dasharray: 7px 5px; }
 .mapboard.real .maptitle { top: auto; bottom: 0.7em; }
 .sea { position: absolute; transform: translate(-50%, -50%); color: #3d2a14; opacity: 0.75; font-size: 0.8em; letter-spacing: 0.12em; white-space: nowrap; pointer-events: none; }
 .mapboard.real .stop2 .medal { font-size: 0.85em; } .mapboard.real .stop2.boss .medal { font-size: 0.95em; } .mapboard.real .stop2 .no { font-size: 0.75em; }
@@ -805,10 +805,7 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 @media (orientation: portrait) and (max-width: 600px) { .voxel #tally { margin-bottom: 1.1em; } .voxel [data-need="done"] #actions { z-index: 3; } }
 
 /* the portal's worlds and the endless cocktail */
-.gates, .recipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5em, 1fr)); gap: 0.7em; margin-top: 0.8em; }
-.gate { pointer-events: auto; cursor: var(--cur-hand, pointer); font: inherit; color: #f6ead2; text-align: left; padding: 0 0 0.6em; border: 0; background: #3d2530; }
-.gate i { display: block; height: 5em; margin-bottom: 0.5em; background: #160d1c center / cover; image-rendering: pixelated; } .gate :is(b, small) { display: block; padding: 0 0.7em; } .gate b { color: #ffd76a; }
-.gate:not(:disabled):is(:hover, :focus-visible) { box-shadow: 0 0 0 3px #54d6ff; } .gate:disabled { opacity: 0.6; cursor: var(--cur, default); }
+.recipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5em, 1fr)); gap: 0.7em; margin-top: 0.8em; }
 .pour { display: flex; gap: 0.8em; align-items: center; padding: 0.6em 0.8em; background: rgba(61, 37, 48, 0.9); } .pour img { height: 4.6em; width: 3.6em; object-fit: contain; } .pour > div { flex: 1; min-width: 0; } .pour :is(b, small) { display: block; }
 .pour .fill { position: relative; display: block; width: 100%; margin: 0.35em 0; } .pour .fill::after { content: ""; position: absolute; left: var(--need); top: -2px; bottom: -2px; width: 3px; background: #ffe9c4; } .pour.ok { box-shadow: inset 0 0 0 3px #6fbf4a; }
 .spot[data-act="portal"] span { bottom: 0.2em; }
@@ -825,8 +822,8 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 .voxel [data-need="showdown"] #btn-alt { position: fixed; left: var(--x, 50%); top: var(--y, 75%); translate: -50% -50%; flex: none; white-space: nowrap; }
 
 /* the real map: pencilled roads ahead, names on the water, a brass plate under each inset */
-.voxel .mapboard.real .later .road, .mapboard.real .later .road { stroke: none; } .voxel .mapboard.real .later .road.dash, .mapboard.real .later .road.dash { stroke: rgba(35, 18, 10, 0.6); stroke-width: 2px; stroke-dasharray: 2px 7px; }
-.sea { color: #2a170a; opacity: 0.85; font-style: normal; } .sea.wet { color: #cfe6dc; opacity: 0.75; }
+.voxel .mapboard.real .later .road, .mapboard.real .later .road { stroke: none; } .voxel .mapboard.real .later .road.dash, .mapboard.real .later .road.dash { stroke: var(--later, rgba(35, 18, 10, 0.6)); stroke-width: 2px; stroke-dasharray: 2px 7px; }
+.sea { color: var(--name, #2a170a); opacity: 0.85; font-style: normal; } .sea.wet { color: var(--wet, #cfe6dc); opacity: 0.75; }
 .plaque { position: absolute; transform: translate(-50%, -55%); font-style: normal; font-size: 0.72em; padding: 0.15em 0.7em; background: #e9d5a4; color: #3a2414; box-shadow: 0 0 0 2px #3a2414; white-space: nowrap; pointer-events: none; }
 .mapboard.real .maptitle { left: 1.2em; bottom: 1em; }
 @media (max-width: 599px) { .mapboard.real { margin-top: 4.6em; overflow: visible; } .mapboard.real .maptitle { left: 0; bottom: calc(100% + 0.5em); } }
@@ -915,3 +912,23 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 #mainmenu .spot[data-act="stash"] span { bottom: -0.4em; top: auto; }
 @media (min-width: 1000px) and (min-height: 600px) { .voxel #sevens { bottom: 7.6em; } }      /* clear of the hint below */
 @media (orientation: portrait) and (max-width: 600px) { #goal-label .chip { display: none; } #goal-label b { font-size: 1.2em; } #goal-label { gap: 0.2em; font-size: 0.78em; } #goal-prize { margin-left: 0; } #hud #cash { font-size: 1.25em; min-width: 0; } }      /* four figures must fit */
+
+/* ---------- the maps of worlds 2 to 7: ink for each kind of paper ---------- */
+.mapboard.real[data-w="2"] { --name: #1c2a10; --wet: #eafff4; --later: rgba(30, 20, 8, 0.75); }
+.mapboard.real[data-w="3"] { --name: #b8ffd0; --ride: #ffe45c; --halo: rgba(0, 0, 0, 0.5); --later: rgba(200, 255, 215, 0.75); }
+.mapboard.real[data-w="4"] { --name: #f0dcf0; --ride: #ff4a5c; --halo: rgba(0, 0, 0, 0.55); --later: rgba(255, 225, 190, 0.7); }
+.mapboard.real[data-w="5"] { --name: #3a3010; --ride: #ffd24a; --halo: rgba(0, 20, 40, 0.5); --later: rgba(225, 250, 255, 0.75); }
+.mapboard.real[data-w="6"] { --name: #d8ccff; --wet: #cfe6ff; --ride: #7df0e0; --halo: rgba(0, 0, 0, 0.6); --later: rgba(215, 205, 255, 0.7); }
+.mapboard.real[data-w="7"] { --name: #4a3a10; --ride: #c0301c; --later: rgba(60, 50, 90, 0.75); }
+@media (min-width: 600px) { .mapboard.real.top .maptitle { top: 0.8em; bottom: auto; } .mapboard.real.right .maptitle { left: auto; right: 1.2em; text-align: right; } .mapboard.real[data-w="7"] .maptitle :is(h1, .panel-kicker) { color: #5a3400; text-shadow: 0 2px 0 #fff8e0; } }
+/* ---------- the time portal: the Earth above, the ages below ---------- */
+.sheet.timegate, .voxel #screen .sheet.timegate { --era: #a8481f; background: radial-gradient(1px 1px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 82% 14%, #fff, transparent), radial-gradient(2px 2px at 67% 38%, #ffffffb0, transparent), radial-gradient(1px 1px at 24% 58%, #fff, transparent), radial-gradient(2px 2px at 90% 56%, #ffffff90, transparent), radial-gradient(1px 1px at 44% 12%, #fff, transparent), radial-gradient(2px 2px at 6% 72%, #ffffff80, transparent), radial-gradient(circle at 40% 45%, color-mix(in srgb, var(--era) 62%, #120a0e), color-mix(in srgb, var(--era) 22%, #120a0e) 75%); }
+.orbit { display: flex; align-items: center; justify-content: center; gap: 2em; } #globe { height: min(46vh, 26em); aspect-ratio: 1; image-rendering: pixelated; }
+#age { width: 17em; } #age h2 { margin: 0.1em 0; font-size: 1.7em; color: #ffd76a; } #age p { margin: 0.3em 0 0.9em; }
+.ages { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 0.8em; } .ages::before { content: ""; position: absolute; left: 7%; right: 7%; top: 3.1em; height: 4px; background: repeating-linear-gradient(90deg, #f3e2b8 0 8px, transparent 8px 14px); opacity: 0.7; }
+.age { position: relative; pointer-events: auto; cursor: var(--cur-hand, pointer); font: inherit; color: #f6ead2; background: none; border: 0; padding: 0.2em 0; display: flex; flex-direction: column; align-items: center; gap: 0.25em; }
+.age b { height: 1.3em; color: #ffd76a; white-space: nowrap; } .age img { width: 2.8em; height: 2.8em; padding: 0.15em; background: var(--era); box-shadow: 0 0 0 3px #120a0e; } .age small { text-align: center; line-height: 1.15; }
+.age.on img { box-shadow: 0 0 0 3px #fff3d0; } .age:not(:disabled):is(:hover, :focus-visible) img { box-shadow: 0 0 0 3px #54d6ff; } .age:disabled { cursor: var(--cur, default); } .age:disabled img { background: #2a1a22; } .age:disabled :is(b, small) { opacity: 0.65; }
+@media (max-width: 600px) { .orbit { flex-direction: column; gap: 0.4em; } #globe { height: auto; width: min(68vw, 38vh); } #age { width: 100%; text-align: center; } .age b { font-size: 0.72em; height: 1.8em; line-height: 1.8em; } .age img { width: 2.2em; height: 2.2em; } .age small { display: none; } .ages::before { top: 2.5em; } }
+@media (orientation: landscape) and (max-height: 599px) { #globe { height: 44vh; } .orbit { margin-top: -1.6em; } .age small { display: none; } #age h2 { font-size: 1.3em; } #age p { margin: 0.1em 0 0.4em; } .ages { margin-top: 0.2em; } }
+@media (orientation: landscape) and (max-height: 599px) { .mapboard.real .maptitle h1, .voxel .mapboard.real .maptitle h1 { font-size: 1.25em; } }

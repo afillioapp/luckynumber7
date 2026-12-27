@@ -11,7 +11,7 @@ A voxel poker roguelike in plain JavaScript. The game is in `game/`; how it work
 - No build step and no server: `game/index.html` must open offline with a double-click. The flat version (`?flat`) must keep working too.
 - Never break or change an existing save or a customised deck. The save key is `mlc.save.v1`.
 - `MLC.Game.jump()` overwrites the saved journey: use it only in a throwaway browser profile. To try any bar, open `index.html?dev`.
-- Do not edit generated files by hand (`js/deck-art.js`, `js/card-sprites.js`, `js/vendor/three.js`, `css/menu-fonts.css`); run their script in `game/tools/`.
+- Do not edit generated files by hand (`js/deck-art.js`, `js/card-sprites.js`, `js/vendor/three.js`, `js/map-west.js`, `js/map-worlds.js`, `css/menu-fonts.css`); run their script in `game/tools/`.
 - All art is original. No copied characters, logos or cards.
 - Keep existing features, and do not change the rules of play, unless the user approved it.
 - Only the Wild West has the new card style. The other six decks wait for the user's approval of that style.

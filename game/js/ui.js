@@ -667,7 +667,7 @@
           ' data-tip="' + (open ? '<b>' + esc(D.WORLDS[i - 1].name) + '</b>' : 'Beat the boss of world ' + (i - 1) + ' to travel here') + '">' + img('medal:' + i + ':' + (open ? 0 : 1)) + '<span>' + (open ? esc(D.WORLDS[i - 1].name) : '? ? ?') + '</span></button>';
       }
       var real = A.realMap(w.key, root.innerWidth < 600), at = real ? real.stops : STOPS;           // a world with a real map has its bars where they really are
-      h += '</div><div class="mapboard' + (real ? ' real" style="aspect-ratio:' + real.w + '/' + real.h + ';--wide:' + (real.w / real.h).toFixed(3) + ';background-image:url(' + real.src : '" style="background-image:url(' + UI.url('backdrop:' + w.key)) + ')"><div class="maptitle"><div class="panel-kicker">World ' + w.id + ' of 7 · ' + esc(w.sub) + '</div><h1>' + esc(w.name) + '</h1></div>';
+      h += '</div><div class="mapboard' + (real ? ' real ' + real.title + '" data-w="' + w.id + '" style="aspect-ratio:' + real.w + '/' + real.h + ';--wide:' + (real.w / real.h).toFixed(3) + ';background-image:url(' + real.src : '" style="background-image:url(' + UI.url('backdrop:' + w.key)) + ')"><div class="maptitle"><div class="panel-kicker">World ' + w.id + ' of 7 · ' + esc(w.sub) + '</div><h1>' + esc(w.name) + '</h1></div>';
       h += '<svg viewBox="0 0 100 100" preserveAspectRatio="none">';
       if (real) {
         real.roads.forEach(function (d, k) { h += '<g' + (E.cleared(run, w.id, k + 1) ? '' : ' class="later"') + '><path class="road" d="' + d + '"/><path class="road dash" d="' + d + '"/></g>'; });      // the road you have ridden is red, the rest only pencilled in
@@ -678,7 +678,7 @@
       }
       h += '</svg>';
       if (real) {
-        real.names.forEach(function (n) { h += '<i class="sea' + (/Ocean|Gulf/.test(n[2]) ? ' wet' : '') + '" style="left:' + n[0] + '%;top:' + n[1] + '%">' + n[2] + '</i>'; });
+        real.names.forEach(function (n) { h += '<i class="sea' + (/Ocean|Gulf|Lake|River/.test(n[2]) ? ' wet' : '') + '" style="left:' + n[0] + '%;top:' + n[1] + '%">' + n[2] + '</i>'; });
         real.insets.forEach(function (n) { h += '<i class="plaque" style="left:' + n[0] + '%;top:' + n[1] + '%">' + n[2] + '</i>'; });
       }
       var lv = drunkLevel(run.drunk, E.drunkLimit(run));
@@ -833,16 +833,24 @@
     UI.screen(h);
   };
 
-  /* The portal in the room: every world you have reached is a step away. */
+  /* The portal in the room: the Earth, and the ages along a line below it. Every world you have reached is a step away. */
   UI.portal = function (profile) {
-    var reach = E.portalReach(profile), run = profile.run && !profile.run.over ? profile.run : null;
-    var h = '<div class="center veil"><div class="sheet"><div class="statline" style="justify-content:space-between"><div><div class="panel-kicker">' + reach + ' of 7 worlds open</div><h1>The time portal</h1></div><button class="btn ghost" data-act="back">Back</button></div><div class="gates">';
-    D.WORLDS.forEach(function (w) {
-      var open = w.id <= reach, got = w.bars.filter(function (b, k) { return bottleOf(profile, w.id, k + 1); }).length;
-      h += '<button class="gate" ' + (open ? 'data-act="portal-go" data-w="' + w.id + '"' : 'disabled') + '><i style="background-image:' + (open ? 'url(' + UI.url('backdrop:' + w.key) + ')' : 'none') + '"></i><b>' + (open ? esc(w.name) : '? ? ?') + '</b><small>' +
-        (open ? (run && run.world === w.id ? 'You are here · ' : '') + got + '/7 bottles' : 'Beat the boss of world ' + (w.id - 1)) + '</small></button>';
+    var reach = E.portalReach(profile), run = profile.run && !profile.run.over ? profile.run : null, G = M.Globe, at = run ? Math.min(7, run.world) : 1;
+    var h = '<div class="center veil"><div class="sheet timegate"><div class="statline" style="justify-content:space-between"><div><div class="panel-kicker">' + reach + ' of 7 worlds open</div><h1>The time portal</h1></div><button class="btn ghost" data-act="back">Back</button></div>' +
+      '<div class="orbit"><canvas id="globe" role="img" aria-label="The Earth"></canvas><div id="age" aria-live="polite"></div></div><div class="ages">';
+    G.ORDER.forEach(function (n) {
+      var w = D.WORLDS[n - 1], open = n <= reach, tip = open ? '<b>' + esc(w.name) + '</b>' : 'Beat the boss of world ' + (n - 1);
+      h += '<button class="age" data-w="' + n + '" style="--era:' + G.AGES[n].c + '" ' + (open ? 'data-act="portal-pick"' : 'disabled') + ' data-tip="' + tip + '"><b>' + (open ? G.AGES[n].when : '? ? ?') + '</b>' + img('medal:' + n + ':' + (open ? 0 : 1)) + '<small>' + (open ? esc(w.name) : 'Beat boss ' + (n - 1)) + '</small></button>';
     });
     UI.screen(h + '</div></div></div>');
+    G.show($('globe'), at); UI.age(profile, at);
+  };
+  /* What the portal says about the age it is over. */
+  UI.age = function (profile, n) {
+    var w = D.WORLDS[n - 1], g = M.Globe.AGES[n], run = profile.run && !profile.run.over ? profile.run : null, got = w.bars.filter(function (b, k) { return bottleOf(profile, n, k + 1); }).length;
+    document.querySelector('.timegate').style.setProperty('--era', g.c);
+    document.querySelectorAll('.age').forEach(function (b) { b.classList.toggle('on', +b.dataset.w === n); b.setAttribute('aria-pressed', String(+b.dataset.w === n)); });
+    $('age').innerHTML = '<div class="panel-kicker">' + g.when + ' \u00b7 ' + esc(g.where) + '</div><h2>' + esc(w.name) + '</h2><p>' + (run && run.world === n ? 'You are here \u00b7 ' : '') + got + '/7 bottles</p><button class="btn big" data-act="portal-go" data-w="' + n + '">Step through</button>';
   };
 
   /* The locked door to the endless night: what to pour, and how full each bottle must be. */

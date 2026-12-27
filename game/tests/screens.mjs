@@ -1,6 +1,6 @@
 /* Screen checks: node tests/screens.mjs [label]        (Node 22+, Google Chrome; CHROME=/path/to/chrome if it lives elsewhere)
    Opens the game in throwaway browser profiles, never the player's own, on three screen sizes. Clicks every object in the room, opens every
-   screen, plays to the flop, visits every bar through developer access, loads saves written by older versions, and opens the flat version, and shows every world's table, shuffle and weapon. Pictures go to tests/shots/<label>/.
+   screen, plays to the flop, visits every bar through developer access, loads saves written by older versions, and opens the flat version, and shows every world's table, shuffle, weapon and map. One part alone: node tests/screens.mjs now maps. Pictures go to tests/shots/<label>/.
    Exit code 1 if anything fails. */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -132,6 +132,26 @@ async function worlds(g) {
   g.check(await g.run('!!MLC.Game.state().profile.tricks.serpent'), 'the store does not sell its trick');
 }
 
+/* Every world's map (nothing off the page, no name on top of another stop), and the Earth in the portal. */
+async function maps(g) {
+  for (let w = 1; w <= 7; w++) {
+    await g.run(`MLC.Game.jump(${w},5,{cash:9999,stage:'map'})`); await sleep(300); await g.shot('map' + w);
+    const bad = await g.run(`(()=>{const B=document.querySelector('.mapboard.real'),R=e=>e.getBoundingClientRect(),out=[];if(!B)return ['no map'];const b=R(B),
+      S=[...B.querySelectorAll('.stop2')].map((s,i)=>[i+1,R(s.querySelector('.medal')),R(s.querySelector('.lbl'))]),hit=(p,q)=>p.width&&q.width&&Math.min(p.right,q.right)-Math.max(p.left,q.left)>3&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>3;
+      S.forEach(([n,m,l])=>{for(const r of [m,l])if(r.width&&(r.left<b.left-2||r.right>b.right+2||r.top<b.top-2||r.bottom>b.bottom+2))out.push(n+' leaves the map');
+        S.forEach(([k,m2,l2])=>{if(k===n)return;if(k>n&&hit(m,m2))out.push(n+' covers '+k);if(hit(l,m2))out.push('name '+n+' covers stop '+k);if(k>n&&hit(l,l2))out.push('names '+n+' and '+k)})});
+      const t=R(B.querySelector('.maptitle'));S.forEach(([n,m,l])=>{if(hit(m,t)||hit(l,t))out.push('title covers '+n)});return out})()`);
+    g.check(!bad.length, `map ${w}: ${bad.join(', ')}`);
+  }
+  await g.run(`MLC.Game.act('title')`); await sleep(500); await g.run(`MLC.Game.act('portal')`);
+  const at = w => g.until(`document.getElementById('globe').dataset.at==='${w}'`);
+  g.check(await at(7), 'the Earth does not show'); await sleep(500); await g.shot('portal7');
+  for (const w of [2, 3, 5]) { await g.run(`document.querySelector('.age[data-w="${w}"]').click()`); if (w === 3) { await sleep(900); await g.shot('portal-turning'); } g.check(await at(w), `the Earth does not land on world ${w}`); await sleep(500); await g.shot('portal' + w); }
+  g.check(await g.run(`(r=>r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth)(document.querySelector('.ages').getBoundingClientRect())`), 'the ages do not fit');
+  await g.run(`document.querySelector('[data-act=portal-go]').click()`); await sleep(300);
+  g.check(await g.run(`MLC.Game.state().profile.run.world===5&&!!document.querySelector('.mapboard[data-w="5"]')`), 'the portal does not lead to world 5');
+}
+
 async function oldSaves(g) {
   for (const [from, save] of Object.entries(SAVES)) {
     await g.load('?gallery');                                       // a page that never saves, so it cannot overwrite what is put in
@@ -173,7 +193,8 @@ async function flat(g) {
   await g.shot('title');
 }
 
-const JOBS = [['dev', 'desk', dev, '?dev'], ['desk', 'desk', worlds], ['phone', 'phone', worlds], ['land', 'land', worlds], ['desk', 'desk', room], ['phone', 'phone', room], ['land', 'land', room], ['desk', 'desk', screens], ['phone', 'phone', screens], ['land', 'land', screens], ['saves', 'desk', oldSaves], ['flat', 'desk', flat, '?flat']];
+const JOBS = [['dev', 'desk', dev, '?dev'], ['desk', 'desk', worlds], ['phone', 'phone', worlds], ['land', 'land', worlds], ['desk', 'desk', maps], ['phone', 'phone', maps], ['land', 'land', maps], ['desk', 'desk', room], ['phone', 'phone', room], ['land', 'land', room], ['desk', 'desk', screens], ['phone', 'phone', screens], ['land', 'land', screens], ['saves', 'desk', oldSaves], ['flat', 'desk', flat, '?flat']];
+if (process.argv[3]) JOBS.splice(0, JOBS.length, ...JOBS.filter(j => j[2].name === process.argv[3]));                        // node tests/screens.mjs now maps
 const next = async () => {
   for (let job; (job = JOBS.shift());) {
     const [name, size, fn, query] = job, t = Date.now();

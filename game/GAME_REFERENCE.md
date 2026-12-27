@@ -485,7 +485,8 @@ Notes:
 
 ## 13. The map and travel
 
-- The Wild West is a real map with every bar where it really is; the other worlds are drawn as a road with 7 stops (bars), with tabs to switch between the worlds you have reached.
+- Every world has a map with its seven bars on it, with tabs to switch between the worlds you have reached. The land is real where the place is real; the Underworld is invented.
+- **The time portal** in the room shows the Earth and a timeline: Atlantis 9600 BC, the Underworld 1200 BC, the House of Gods 776 BC, the Aztec Empire 1500, the Wild West 1870s, the Count's Castle 1893, Area 51 1955. Choose an age, then step through. Worlds you have not reached stay locked.
 - You can **walk into the next unbeaten bar**, or **replay any bar you've beaten**.
 - A replay costs another bottle's price and pays no boss purse. It doesn't move you forward, but it can earn a fuller bottle.
 - Losing never moves you back: you stay at the bar you lost.
