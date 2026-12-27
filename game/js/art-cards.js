@@ -336,13 +336,13 @@
   };
   var WORLD_PEOPLE = { 1: ['cowboy', 'sheriff'], 2: ['feather', 'priest'], 3: ['cap', 'alien'], 4: ['tophat', 'dracula'], 5: ['fins', 'kraken'], 6: ['hood', 'hades'], 7: ['hermes', 'dionysus', 'aphrodite', 'ares', 'apollo', 'athena', 'zeus', 'laurel'] };
   var WORLD_DECKS = {
-    1: { font: 'western', red: '#a3271f', black: '#2b1d14', paper: '#f3e2c0', back: '#7b1e1e', back2: '#e9b44c', J: 'p:cowboy', Q: 'lady:cowgirl', K: 'p:sheriff', A: 'emblem' },
-    2: { font: 'ancient', red: '#b8401c', black: '#0f3b2e', paper: '#f2dfb0', back: '#0f6b4f', back2: '#f2c14e', J: 'p:feather', Q: 'lady:jade', K: 'p:priest', A: 'emblem' },
-    3: { font: 'future', red: '#d0342c', black: '#173d3b', paper: '#e9f2ea', back: '#0e3b3a', back2: '#6dff8a', J: 'p:cap', Q: 'lady:stella', K: 'p:alien', A: 'emblem' },
-    4: { font: 'elegant', red: '#9e0f26', black: '#1a0c12', paper: '#efe6e0', back: '#2a0a14', back2: '#c0283c', J: 'p:tophat', Q: 'lady:countess', K: 'p:dracula', A: 'emblem' },
-    5: { font: 'hand', red: '#c0453a', black: '#0b3c66', paper: '#eaf6f4', back: '#0b3c66', back2: '#5fe3d0', J: 'p:fins', Q: 'lady:siren', K: 'p:kraken', A: 'dicky' },
-    6: { font: 'gothic', red: '#c23b4a', black: '#1c1c2e', paper: '#e3e6ef', back: '#16162a', back2: '#54d6ff', J: 'p:hood', Q: 'lady:oracle', K: 'p:hades', A: 'emblem' },
-    7: { font: 'roman', red: '#b3202a', black: '#1d2f70', paper: '#fbf6e6', back: '#f3ecd8', back2: '#c9981f', J: 'p:hermes', Q: 'lady:muse', K: 'p:zeus', A: 'emblem' }
+    1: { font: 'western', red: '#c4161c', black: '#17100c', paper: '#fdf6e6', back: '#7b1e1e', back2: '#e9b44c', J: 'p:cowboy', Q: 'lady:cowgirl', K: 'p:sheriff', A: 'emblem' },
+    2: { font: 'ancient', red: '#a62200', black: '#053326', paper: '#f8e8bf', back: '#0f6b4f', back2: '#f2c14e', J: 'p:feather', Q: 'lady:jade', K: 'p:priest', A: 'emblem' },
+    3: { font: 'future', red: '#c4005a', black: '#08302a', paper: '#eefbf0', back: '#0e3b3a', back2: '#6dff8a', J: 'p:cap', Q: 'lady:stella', K: 'p:alien', A: 'emblem' },
+    4: { font: 'elegant', red: '#a80022', black: '#190a22', paper: '#f5ece8', back: '#2a0a14', back2: '#c0283c', J: 'p:tophat', Q: 'lady:countess', K: 'p:dracula', A: 'emblem' },
+    5: { font: 'hand', red: '#c42a12', black: '#052c5e', paper: '#f0fbfa', back: '#0b3c66', back2: '#5fe3d0', J: 'p:fins', Q: 'lady:siren', K: 'p:kraken', A: 'dicky' },
+    6: { font: 'gothic', red: '#b83200', black: '#17123a', paper: '#ecedfa', back: '#16162a', back2: '#54d6ff', J: 'p:hood', Q: 'lady:oracle', K: 'p:hades', A: 'emblem' },
+    7: { font: 'roman', red: '#a80f3c', black: '#0f2a8c', paper: '#fffaee', back: '#f3ecd8', back2: '#c9981f', J: 'p:hermes', Q: 'lady:muse', K: 'p:zeus', A: 'emblem' }
   };
   var decks = {}, unlockedDecks = {}, deckVersion = 1, imgCache = {}, picCache = {};
   function fontOf(dk) { for (var i = 0; i < DECK_FONTS.length; i++) if (DECK_FONTS[i].id === dk.font) return DECK_FONTS[i].stack; return SERIF; }
@@ -353,13 +353,13 @@
   A.deckFor = function (w) {
     var pal = D.WORLDS[(w || 1) - 1].pal, o = decks[w] || {};
     // packBack / paperSet: the asset-pack back and paper are used unless the player recoloured them in the editor
-    var dk = { font: 'classic', red: RED, black: BLACK, paper: '#fffbf2', back: pal.back, back2: pal.back2, J: 'classic', Q: 'classic', K: 'classic', A: 'classic', imgs: {}, packBack: true, paperSet: false };
+    var dk = { font: 'classic', red: RED, black: BLACK, paper: '#fffbf2', back: pal.back, back2: pal.back2, J: 'classic', Q: 'classic', K: 'classic', A: 'classic', T: 'emblem', imgs: {}, packBack: true, paperSet: false };
     if (!unlockedDecks[w]) return dk; // still locked: the classic deck
     var base = WORLD_DECKS[w] || {}, ids = A.deckPictures(w).map(function (p) { return p.id; }), k;
     for (k in base) dk[k] = base[k];
     for (k in dk) {
       if (typeof o[k] !== 'string' || !A.deckValid(k, o[k])) continue;
-      if (/^[JQKA]$/.test(k) && ids.indexOf(o[k]) < 0) continue; // only this world's pictures
+      if (/^[JQKAT]$/.test(k) && ids.indexOf(o[k]) < 0) continue; // only this world's pictures
       dk[k] = o[k];
       if (k === 'paper') dk.paperSet = true;
       if (k === 'back' || k === 'back2') dk.packBack = false;
@@ -411,7 +411,7 @@
     if (typeof v !== 'string') return false;
     if (field === 'font') return DECK_FONTS.some(function (f) { return f.id === v; });
     if (field === 'red' || field === 'black' || field === 'paper' || field === 'back' || field === 'back2') return /^#[0-9a-f]{6}$/i.test(v);
-    if (field === 'J' || field === 'Q' || field === 'K' || field === 'A') {
+    if (field === 'J' || field === 'Q' || field === 'K' || field === 'A' || field === 'T') {
       if (v === 'classic' || v === 'emblem' || v === 'dicky' || v === 'custom') return true;
       if (v.indexOf('p:') === 0) return PEOPLE.hasOwnProperty(v.slice(2));
       if (v.indexOf('lady:') === 0) return D.SEVEN_ORDER.indexOf(v.slice(5)) >= 0;
@@ -452,6 +452,8 @@
     return (picCache[ck] = c);
   }
   A.worldDeck = function (w) { return WORLD_DECKS[w]; };
+  /* The picture in the middle of a boss's table (null = the plain golden 7). The player can change it once the boss is beaten. */
+  A.tablePic = function (w) { var dk = unlockedDecks[w] ? A.deckFor(w) : Object.assign({ T: 'emblem', imgs: {} }, WORLD_DECKS[w]); return picSource(dk.T, w, dk, 'T'); };
   A.deckPic = function (w, rank, dk) { var rk = RANK_KEYS[rank]; return rk ? picSource(dk[rk], w, dk, rk) : null; };
   /* A court card or ace drawn as a framed picture, with the suit on a badge at the bottom. */
   function picturePanel(ctx, src, color, paperColor, pip) {

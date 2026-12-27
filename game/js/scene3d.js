@@ -11,13 +11,13 @@
      size and how far they lean back up toward the player (they are propped up so that they read like the hand does). */
   var LAYOUTS = {
     portrait: { ref: [390, 844], pitch: 38, ppu: 62, boardY: 312, hand: { w: 60, gap: 2, pairGap: 8, up: 250 }, board: { z: 1.0, s: 1.02, tilt: 0.62 }, dealer: { z: -1.35, s: 0.95, tilt: 0.45 },
-      deck: [2.35, -1.3], muck: [-1.65, 2.75], mine: [0.4, 2.8], bank: [-2.3, -1.35], pot: [-0.55, 2.3], drinks: [-1.2, 3.3], dicky: [1.38, 3.1], lamp: 1.85, hx: 5, front: 4.9 },
+      deck: [2.15, -1.2], muck: [-1.65, 2.75], mine: [0.4, 2.8], bank: [-2.0, -1.3], pot: [-0.55, 2.3], drinks: [-1.2, 3.3], dicky: [1.38, 3.1], lamp: 1.85, hx: 3.6, front: 4.9 },
     landscape: { ref: [844, 390], pitch: 30, ppu: 40, boardY: 170, hand: { w: 62, gap: 3, pairGap: 20, up: 116 }, board: { z: 1.3, s: 1.25, tilt: 0.7 }, dealer: { z: -1.45, s: 1.0, tilt: 0.7 },
-      deck: [4.3, -1.2], muck: [-6.3, 1.0], mine: [4.7, 2.6], bank: [-4.5, -1.4], pot: [4.1, -0.1], drinks: [4.0, 3.55], dicky: [6.1, 2.5], lamp: 3.2, hx: 11, front: 4.6 },
+      deck: [4.3, -1.2], muck: [-6.3, 1.0], mine: [4.7, 2.6], bank: [-4.5, -1.4], pot: [4.1, -0.1], drinks: [4.0, 3.55], dicky: [5.85, 2.5], lamp: 3.2, hx: 7.7, front: 4.3 },
     desktop: { ref: [1440, 900], pitch: 32, ppu: 88, boardY: 420.0, hand: { w: 130, gap: 6, pairGap: 40, up: 204 }, board: { z: 1.6, s: 1.25, tilt: 0.65 }, dealer: { z: -1.4, s: 1.08, tilt: 0.6 },
-      deck: [4.2, -1.15], muck: [-5.1, 1.0], mine: [3.6, 2.45], bank: [-4.0, -1.5], pot: [3.75, -0.2], drinks: [2.85, 3.8], dicky: [4.05, 3.05], lamp: 2.7, hx: 7, front: 4.7 }
+      deck: [4.2, -1.15], muck: [-4.5, 1.0], mine: [3.6, 2.45], bank: [-4.0, -1.5], pot: [3.75, -0.2], drinks: [2.85, 3.8], dicky: [4.05, 3.05], lamp: 2.7, hx: 5.75, front: 4.15 }
   };
-  var CAM = 8, HAND_D = 2.5, FAR_D = 40, CARD_W = 0.96, RATIO = X.H / X.W, TABLE_BACK = -2.35, PX = 0.07;
+  var CAM = 8, HAND_D = 2.5, FAR_D = 40, CARD_W = 0.96, RATIO = X.H / X.W, TABLE_BACK = -2.35, PX = 0.07, SHELF_UP = 1.16;
   var L = LAYOUTS.desktop, focal = 700, W = 1, H = 1, hand = null;
 
   var renderer, scene, camera, canvas, ray = null, theme = null, time = 0, low = false, slowFor = 0, warm = 0;
@@ -112,7 +112,7 @@
     o.fade = overlay(1000, { color: 0x000000 });
 
     // table
-    o.felt = new T.MeshLambertMaterial(); o.wood = vox(); o.rail2 = vox();
+    o.felt = new T.MeshLambertMaterial({ alphaTest: 0.5 }); o.wood = vox(); o.rail2 = vox();
     o.feltTop = new T.Mesh(o.quad, o.felt); o.feltTop.rotation.x = -Math.PI / 2; o.feltTop.receiveShadow = true; scene.add(o.feltTop);
     o.rails = new T.Group(); scene.add(o.rails);
     o.rack = new T.Group(); scene.add(o.rack);
@@ -120,18 +120,18 @@
     // back bar with bottles; a second, see-through copy is the double vision of a drunk
     o.bar = new T.Group(); o.bar.position.set(0, 0, -5); scene.add(o.bar);
     model(o.bar, 'counter', 0.16, o.rail2, 0, -0.1, 0, [['b', -95, -7, -3, 190, 6, 6, '#c8c8c8'], ['b', -95, -1, -4, 190, 1, 8, '#ffffff'], ['b', -95, -4, 3, 190, 1, 1, '#8a8a8a']]);
-    var glass = ['#a83a34', '#3f7fae', '#cf8630', '#5d9444', '#dbb04a', '#7a4a9a'], kinds = ['bottleA', 'bottleC', 'bottleB', 'bottleA', 'bottleC'];
-    for (var i = -13; i <= 13; i++) {
-      if (Math.abs(i) < 2) continue;
-      model(o.bar, kinds[(i * 3 + 45) % 5], 0.085, mat(glass[(i * 5 + 65) % 6], { vertexColors: true }), i * 0.6, -0.1, ((i * 7 + 91) % 3 - 1) * 0.12);
-    }
+    o.rows = [new T.Mesh(o.cube, vox())]; o.rows[0].position.set(0, -0.1, 0.1); o.bar.add(o.rows[0]);
     o.barGhost = o.bar.clone(); o.barGhost.position.z -= 0.05; scene.add(o.barGhost); o.ghostMats = [];
     o.barGhost.children.forEach(function (m) { m.material = m.material.clone(); m.material.transparent = true; m.material.depthWrite = false; m.castShadow = m.receiveShadow = false; m.renderOrder = 5; o.ghostMats.push(m.material); });
     o.ghostMats[0].color = o.rail2.color;
 
     o.shelf = new T.Group(); scene.add(o.shelf);
-    model(o.shelf, 'topShelf', 0.08, o.rail2, 0, 0, 0, [['b', -160, -2, -3, 320, 2, 6, '#ffffff'], ['b', -160, -2, 3, 320, 1, 1, '#e9b44c']]);
-    for (i = -18; i <= 18; i++) if (Math.abs(i) > 1) model(o.shelf, kinds[(i * 7 + 140) % 5], 0.075, mat(glass[(i * 5 + 94) % 6], { vertexColors: true }), i * 0.62, 0, ((i * 5 + 91) % 3 - 1) * 0.08);
+    for (var i = 0; i < 4; i++) {                              // four shelves; the prize stands in the gap on the first
+      model(o.shelf, 'topShelf', 0.08, o.rail2, 0, i * SHELF_UP, 0, [['b', -160, -2, -5, 320, 2, 8, '#ffffff'], ['b', -160, -2, 3, 320, 1, 1, '#e9b44c']]);
+      var row = new T.Mesh(o.cube, vox()); row.position.y = i * SHELF_UP; row.receiveShadow = true; o.shelf.add(row); o.rows.push(row);
+    }
+    var posts = []; for (i = -6; i <= 6; i++) posts.push(['b', i * 28 - 1, -20, -5, 2, 76, 2, '#d8d8d8']);
+    model(o.shelf, 'shelfPosts', 0.08, o.rail2, 0, 0, -0.1, posts);
 
     o.plate = new T.Mesh(o.quad, new T.MeshBasicMaterial({ color: 0xffffff })); o.plate.scale.set(1.5, 0.258, 1); o.plate.position.set(0, 0.13, TABLE_BACK + 0.72); o.plate.rotation.x = -0.75; scene.add(o.plate);
 
@@ -203,7 +203,7 @@
     o.body.rotation.x = face.lean; o.body.position.y = Math.sin(time * 1.1) * 0.012 * idle;
     o.head.rotation.set(gaze.y * 0.12 * idle, (watching ? 0 : Math.sin(time * 0.37) * 0.1) * idle + face.turn * (watching ? 0.3 : 1) + gaze.x * 0.32 * idle, Math.sin(time * 0.53) * 0.02 * idle);
     o.hat.position.y = 11 * PX + face.hat;
-    o.arms.forEach(function (a, i) { a.rotation.x = -face.arm - (i ? 0 : Math.max(0, Math.sin(time * 9)) * 0.16 * mad) - face.lean - hands * 0.5; a.rotation.y = (i ? -1 : 1) * (0.14 + hands * 0.55) + (hands > 0.9 ? Math.sin(time * 22 + i * 3) * 0.05 * idle : 0); });   // when mad he drums a fist on the table
+    o.arms.forEach(function (a, i) { a.rotation.x = -face.arm - (i ? 0 : Math.max(0, Math.sin(time * 9)) * 0.16 * mad) - face.lean - hands * 0.12; a.position.z = hands * 0.42; a.rotation.y = (i ? -1 : 1) * (0.14 + hands * 0.2 + (hands > 0.9 ? Math.sin(time * 5.5) * 0.09 * idle : 0)); });   // when mad he drums a fist on the table
     var s = L.dealerS * (theme && theme.boss ? 1.1 : 1) * (1 + st.dealerPulse * 0.05);
     o.dealer.visible = st.dealerShow > 0.02;
     o.dealer.scale.setScalar(s);
@@ -339,29 +339,81 @@
     for (var uid in cards) if (cards[uid].home) cards[uid].home();   // slide the cards to the new layout
     extras.forEach(function (e) { if (e.home) { var p = e.home(); e.x = e.tx = p[0]; e.z = e.tz = p[1]; } });
   };
-  /* The wooden rails and the ledge the community cards lean on, sized for this layout. */
+  /* Bottles for one shelf as a single mesh: two rows deep, half of them this world's own drinks. */
+  function stock(w, n) {
+    var key = 'stock' + w + '-' + n; if (geo[key]) return geo[key];
+    var ops = [], own = A.SHELF[w];
+    for (var back = 1; back >= 0; back--) for (var i = -16; i <= 16; i++) {
+      var r = (i * 7 + n * 11 + back * 5 + w * 3 + 700) % 14, sh = r < 7 ? own : A.SHELF[(r + i + n + 70) % 7 + 1], k = (r * 3 + i + n + 140) % 7, x = i * 10 + back * 5;
+      if (Math.abs(x) < (n < 2 ? 15 : 0)) continue;
+      V.vessel(sh.shapes[k], sh.colors[k], 1).forEach(function (q) { q = q.slice(); q[1] += x; q[3] -= back * 8; if (q[0] === 'm') { ops.push(['b', q[1], q[2], q[3], q[4], q[5], q[6], q[7]], ['b', 2 * x - q[1] - q[4], q[2], q[3], q[4], q[5], q[6], q[7]]); } else ops.push(q); });
+    }
+    return (geo[key] = toGeometry(ops, { size: 0.058, grain: 0.05 }));
+  }
+  /* The padded rail and the ledge the community cards lean on, sized for this layout. */
   function buildTable() {
-    var u = 0.12, w = Math.round(L.hx / u), d = Math.round((L.front - TABLE_BACK) / u), r = L.board, n = Math.round(5 * r.s * 1.05 * CARD_W / 2 / 0.08) + 1;
+    var u = 0.12, w = Math.round(L.hx / u), d = Math.round((L.front - TABLE_BACK) / u), R = Math.round(d * 0.42), r = L.board, n = Math.round(5 * r.s * 1.05 * CARD_W / 2 / 0.08) + 1, ops = [], z;
     o.builtFor = L.name;
     [o.rails, o.rack].forEach(function (g) { while (g.children.length) { g.children[0].geometry.dispose(); g.remove(g.children[0]); } });
-    function add(group, ops, size, x, y, z) { var b = new T.Mesh(toGeometry(ops, { size: size, grain: 0.13 }), o.wood); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; group.add(b); }
-    add(o.rails, [['b', -w - 3, -2, -3, 2 * w + 6, 3, 3, '#ffffff'], ['b', -w - 3, 1, -2, 2 * w + 6, 1, 1, '#ffffff']], u, 0, 0, TABLE_BACK);
-    add(o.rails, [['b', -w - 3, -3, 0, 2 * w + 6, 4, 4, '#ffffff'], ['b', -w - 3, 1, 1, 2 * w + 6, 1, 2, '#ffffff'], ['b', -w - 3, -9, 1, 2 * w + 6, 6, 2, '#777777']], u, 0, 0, L.front);
-    add(o.rails, [['m', -w - 3, -2, 0, 3, 3, d, '#ffffff'], ['m', -w - 2, 1, 0, 1, 1, d, '#ffffff']], u, 0, 0, TABLE_BACK);
+    function add(group, ops, size, x, y, z) { var b = new T.Mesh(toGeometry(ops, { size: size, grain: 0.1 }), o.wood); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; group.add(b); }
+    /* half the table's width at row z, `off` cubes outside the felt; -1 = the row is past the end */
+    function half(z, off) {
+      var a = z + 0.5 < R ? R - z - 0.5 : z + 0.5 > d - R ? z + 0.5 - d + R : 0, q = R + off;
+      return a >= q ? -1 : Math.round(w - R + Math.sqrt(q * q - a * a));
+    }
+    function ring(from, to, y, h, c) {
+      for (z = -to; z < d + to; z++) {
+        var out = half(z, to), inn = half(z, from); if (out < 0) continue;
+        if (inn < 0) ops.push(['b', -out, y, z, out * 2, h, 1, c]); else ops.push(['m', -out, y, z, out - inn, h, 1, c]);
+      }
+    }
+    ring(0, 1, -2, 2, '#ffdf9a');                              // brass edge, a fat padded leather rail, and the wooden skirt
+    ring(1, 7, -4, 5, '#9a8074'); ring(2, 6, 1, 1, '#b0958a'); ring(3, 5, 2, 1, '#c2a89c');
+    ring(3, 6, -14, 10, '#6a5a50');
+    [[-0.62, d + 4], [0.62, d + 4], [-1, d * 0.5], [1, d * 0.5]].forEach(function (q) {   // cup holders
+      var x = Math.abs(q[0]) === 1 ? q[0] * (w + 4) : Math.round(q[0] * (w - R * 0.4)), y = Math.round(q[1]);
+      if (Math.abs(q[0]) !== 1 && Math.abs(x) > w - R) return;
+      ops.push(['b', x - 2, 1, y - 3, 4, 2, 6, '#ffe2a0'], ['b', x - 3, 1, y - 2, 6, 2, 4, '#ffe2a0'], ['b', x - 2, 2, y - 2, 4, 1, 4, '#120c0c']);
+    });
+    add(o.rails, ops, u, 0, 0, TABLE_BACK);
     add(o.rack, [['b', -n, 0, 0, n * 2, 1, 1, '#ffffff'], ['m', -n, 0, -3, 2, 1, 3, '#ffffff'], ['m', -n, 1, 0, 1, 1, 1, '#ffffff']], 0.08, 0, 0, r.z + Math.cos(r.tilt) * CARD_W * r.s * RATIO / 2 + 0.01);
     o.feltTop.scale.set(L.hx * 2, L.front - TABLE_BACK, 1); o.feltTop.position.set(0, 0, (L.front + TABLE_BACK) / 2);
     drawFelt();
   }
-  /* Worn cloth with a printed gold line, one canvas pixel per little square. */
+  /* What is printed in the middle: every bar shows its world's emblem in thread; a boss's table has a big medallion, which the player can change. */
+  function centre(w, size, boss) {
+    var cv = smallCanvas(size, size), c = cv.getContext('2d'), m = size / 2, pic = boss && A.tablePic(w), pal = A.worldDeck(w), k;
+    function disc(r, color) { c.fillStyle = color; c.beginPath(); c.arc(m, m, r, 0, 7); c.fill(); }
+    if (!boss) { c.fillStyle = c.strokeStyle = 'rgb(255,226,150)'; A.EMBLEMS[w](c, m, m, size * 0.34); return X.pixelate(cv, size, size); }
+    disc(m - 1, '#1a0e0a'); disc(m - 2, '#f2c14e'); disc(m * 0.9, '#8a5a18'); disc(m * 0.86, pal.back);
+    for (k = 0; k < 28; k++) { c.fillStyle = k % 7 ? '#f2c14e' : '#fff2c0'; c.fillRect(m + Math.cos(k * Math.PI / 14) * m * 0.79 - 1, m + Math.sin(k * Math.PI / 14) * m * 0.79 - 1, 2, 2); }
+    disc(m * 0.72, '#f2c14e'); disc(m * 0.68, pal.back);
+    c.save(); c.beginPath(); c.arc(m, m, m * 0.68, 0, 7); c.clip();
+    if (pic) { var pw = pic.naturalWidth || pic.width, ph = pic.naturalHeight || pic.height, f = m * 1.36 / Math.min(pw, ph); c.drawImage(pic, m - pw * f / 2, m - ph * f / 2, pw * f, ph * f); }
+    else { c.fillStyle = '#f2c14e'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 ' + Math.round(m) + 'px Georgia, serif'; c.fillText('7', m, m * 1.04); }
+    c.restore();
+    return X.pixelate(cv, size, size);
+  }
+  /* The cloth, cut to the table's round ends: a darker racetrack where the chips lie, a golden betting line, and the print in the middle. */
   function drawFelt() {
     if (!theme || !L.name) return;
-    var q = 0.07, w = Math.round(L.hx * 2 / q), h = Math.round((L.front - TABLE_BACK) / q), cv = smallCanvas(w, h), c = cv.getContext('2d'), i, p;
-    c.fillStyle = theme.felt; c.fillRect(0, 0, w, h);
-    for (i = 0; i < w * h * 0.5; i++) { c.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,0.055)' : 'rgba(255,255,255,0.03)'; c.fillRect(Math.floor(Math.random() * w), Math.floor(Math.random() * h), 1, 1); }
-    c.fillStyle = 'rgba(240,200,110,0.32)';
-    for (p = 0; p < 2; p++) { i = 4 + p * 3; c.fillRect(i + 2, i, w - 2 * i - 4, 1); c.fillRect(i + 2, h - i - 1, w - 2 * i - 4, 1); c.fillRect(i, i + 2, 1, h - 2 * i - 4); c.fillRect(w - i - 1, i + 2, 1, h - 2 * i - 4); }
+    var q = 0.035, w = Math.round(L.hx * 2 / q), h = Math.round((L.front - TABLE_BACK) / q), cv = smallCanvas(w, h), c = cv.getContext('2d'), R = h * 0.42, i, x, y;
+    function oval(e, r) { c.beginPath(); c.moveTo(e + r, e); c.arcTo(w - e, e, w - e, h - e, r); c.arcTo(w - e, h - e, e, h - e, r); c.arcTo(e, h - e, e, e, r); c.arcTo(e, e, w - e, e, r); c.closePath(); }
+    theme.printed = A.deckVersion();
+    c.fillStyle = theme.felt; oval(0, R); c.fill(); c.save(); c.clip();
+    c.fillStyle = 'rgba(0,0,0,0.26)'; c.fillRect(0, 0, w, h);
+    c.fillStyle = theme.felt; oval(26, R - 26); c.fill();
+    c.save(); c.clip(); c.fillStyle = 'rgba(255,255,255,0.045)';   // small diamonds woven into the cloth
+    for (y = 6; y < h; y += 12) for (x = 6 + (y % 24 ? 6 : 0); x < w; x += 12) { c.fillRect(x - 1, y, 3, 1); c.fillRect(x, y - 1, 1, 3); }
+    c.restore();
+    c.strokeStyle = 'rgba(255,214,120,0.75)'; c.lineWidth = 2; oval(26, R - 26); c.stroke();
+    c.strokeStyle = 'rgba(255,214,120,0.3)'; c.lineWidth = 1; oval(31, R - 31); c.stroke();
+    for (i = 0; i < w * h * 0.12; i++) { c.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.035)'; c.fillRect(Math.floor(Math.random() * w / 2) * 2, Math.floor(Math.random() * h / 2) * 2, 2, 2); }
+    var s = Math.round((theme.boss ? 2.9 : 2.2) / q); c.imageSmoothingEnabled = false; c.globalAlpha = theme.boss ? 1 : 0.4;
+    c.drawImage(centre(theme.worldId, s, theme.boss), Math.round(w / 2 - s / 2), Math.round((0.45 - TABLE_BACK) / q - s / 2));
+    c.restore();
     if (o.felt.map) o.felt.map.dispose();
-    o.felt.map = canvasTex(cv, true); o.felt.needsUpdate = true;
+    o.felt.map = canvasTex(cv); o.felt.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); o.felt.needsUpdate = true;
   }
   function fitWall() {
     var t = o.wall.material.map;
@@ -454,11 +506,13 @@
       o.rail2.color.lerp(col.set(pal.felt), 0.45); o.wood.color.lerp(col.set(pal.felt).multiplyScalar(1.6), 0.25);
       namePlate(info.dealer);
     }
+    o.rows.forEach(function (m, n) { m.geometry = stock(world.id, n); }); o.barGhost.children[1].geometry = o.rows[0].geometry;
     st.dealerShowT = info ? 1 : 0;
   };
   S.setMode = function (m) { st.mode = m; };
   /* Show the player's room behind a menu even while a journey is on. */
   S.setHome = function (on) { st.home = on; };
+  S.tableCentre = function (w) { return centre(w, 96, true); };
   S.kit = { model: model, vox: vox, clear: clear, canvasTex: canvasTex, smallCanvas: smallCanvas };
   S.setDrunk = function (v) { st.drunkT = Math.max(0, Math.min(1, v)); };
   S.flash = function (r, g, b) { st.flash = [r, g, b]; };
@@ -653,21 +707,25 @@
     return c ? { uid: c.uid, zone: c.zone, idx: c.idx } : null;
   };
 
-  /* Ask for a shuffle: the dealer pulls the deck over, splits and riffles it, and puts it back. */
-  var riffle = -1;
+  /* Ask for a shuffle: the dealer pulls the deck over, riffles it three times in their own hands, and puts it back. */
+  var riffle = -1, RIFFLE = 3.4;
   function placeDeck() {
-    var p = riffle < 0 ? 0 : (time - riffle) / 2, over = smooth(p / 0.18) * (1 - smooth((p - 0.82) / 0.18)), open = 0;
+    var p = riffle < 0 ? 0 : (time - riffle) / RIFFLE, over = smooth(p / 0.13) * (1 - smooth((p - 0.87) / 0.13)), open = 0, n = o.slabs.length;
     if (p >= 1) riffle = -1;
-    o.deck.position.set(L.deck[0] * (1 - over), Math.sin(over * Math.PI) * 0.15, L.deck[1] + (TABLE_BACK + 1.5 - L.deck[1]) * over); o.deck.rotation.y = -0.12 * (1 - over);
+    if (!o.halfTop) { o.halfTop = o.deckTop.clone(); o.halfTop.material = o.deckTop.material.clone(); o.deck.add(o.halfTop); }
+    o.deck.position.set(L.deck[0] * (1 - over), Math.sin(over * Math.PI) * 0.2 + over * 0.12, L.deck[1] + (TABLE_BACK + 0.98 - L.deck[1]) * over); o.deck.rotation.y = -0.12 * (1 - over); o.deck.scale.setScalar(1 + over * 0.25);
+    var turn = p > 0.15 && p < 0.86 ? ((p - 0.15) / 0.71 * 3) % 1 : 0;      // one riffle: apart and up, then card by card back into one pile
     o.slabs.forEach(function (b, i) {
-      var q = riffle < 0 ? 0 : p < 0.5 ? (p - 0.2) / 0.3 : (p - 0.5) / 0.3, w = 0, y = i, half = i % 2 ? 1 : -1;
-      if (q > 0 && q < 1) { var back = smooth((q - 0.4 - i * 0.03) / 0.22); w = smooth(q / 0.3) * (1 - back); y = Math.floor(i / 2) * w + i * (1 - w); b.rotation.z = half * -0.22 * w; } else b.rotation.z = 0;
-      b.position.set(half * 0.56 * w, y * 0.02 + 0.01 + w * 0.12, 0); open = Math.max(open, w);
+      var half = i % 2 ? 1 : -1, w = smooth(turn / 0.3) * (1 - smooth((turn - 0.42 - i / n * 0.3) / 0.2)), y = Math.floor(i / 2) * w + i * (1 - w);
+      b.rotation.z = half * 0.42 * w; b.position.set(half * 0.5 * w, y * 0.02 + 0.01 + w * 0.3, 0); open = Math.max(open, w);
     });
-    o.deckTop.visible = open < 0.02; setMap(o.deckTop, texFor('B'));
+    [[o.deckTop, n - 1], [o.halfTop, n - 2]].forEach(function (q) {          // both halves show the back of their top card
+      var b = o.slabs[q[1]]; q[0].position.set(b.position.x - Math.sin(b.rotation.z) * 0.012, b.position.y + 0.012, b.position.z); q[0].rotation.set(-Math.PI / 2, 0, b.rotation.z, 'ZYX'); setMap(q[0], texFor('B'));
+    });
+    o.halfTop.visible = open > 0.02;
     return over;
   }
-  S.shuffleDeck = function () { if (riffle >= 0) return Promise.resolve(); riffle = time; return S.wait(2); };
+  S.shuffleDeck = function () { if (riffle >= 0) return Promise.resolve(); riffle = time; return S.wait(RIFFLE); };
   S.overDeck = function (x, y) {
     if (st.mode !== 'table' || riffle >= 0) return false;
     ray.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), camera);
@@ -889,6 +947,7 @@
   }
   function render() {
     if (!theme) return;
+    if (theme.boss && theme.printed !== A.deckVersion()) drawFelt();   // the player changed the table's centre, or its picture has just loaded
     var d = st.drunk, sway = calm.matches ? 0 : 0.03 + d * 0.22, sh = calm.matches ? 0 : st.shake * 0.12;
     aim(Math.sin(time * 0.5) * sway + Math.sin(time * 71) * sh, Math.sin(time * 0.73) * sway * 0.5 + Math.cos(time * 59) * sh, calm.matches ? 0 : Math.sin(time * 0.61) * d * 0.045);
     drawCards(); drawExtras();
@@ -898,7 +957,7 @@
     if (o.barGhost.visible) o.ghostMats.forEach(function (m) { m.opacity = o.ghost.material.opacity * 1.2; });
     var flick = calm.matches ? 1 : 0.94 + Math.sin(time * 11) * 0.03 + Math.sin(time * 17.3) * 0.03;
     o.glowLight.intensity = 7 * flick; o.glow.material.opacity = 0.9 * flick;
-    o.rack.visible = st.mode === 'table'; o.plate.visible = st.mode === 'table' && st.dealerShow > 0.5;
+    o.rack.visible = st.mode === 'table'; o.plate.visible = st.mode === 'table' && st.dealerShow > 0.5 && riffle < 0;
     o.vignette.material.opacity = 0.35 + d * (0.5 + (calm.matches ? 0 : 0.1 * Math.sin(time * 2.4) * d));
     o.flash.visible = st.flash[0] + st.flash[1] + st.flash[2] > 0.02; o.flash.material.opacity = 1; o.flash.material.color.setRGB(st.flash[0], st.flash[1], st.flash[2]);
     o.fade.visible = st.fade > 0.001; o.fade.material.opacity = st.fade;
@@ -920,7 +979,7 @@
     for (var i = Math.max(1, Math.round(S.timeScale)); i > 0; i--) update(Math.min(dt, 0.1));
     if (st.lost) return;                                       // wait for the browser to hand the GPU back
     watchSpeed(dt);
-    if (st.mode === 'title' || st.home) root.MLC.Room.frame(renderer, dt, W, H); else render();
+    if (st.home || (st.mode === 'title' && root.MLC.Room.open)) root.MLC.Room.frame(renderer, dt, W, H); else if (st.mode === 'title') root.MLC.Vista.frame(renderer, dt, W, H); else render();
   };
   S.time = function () { return time; };
   S.debugCards = function () { return Object.keys(cards).map(function (k) { var c = cards[k]; return { k: k, zone: c.zone, idx: c.idx, face: c.face, h: +c.h.toFixed(2), px: Math.round(c.px), py: Math.round(c.py), flip: +c.flip.toFixed(2), dying: c.dying }; }); };

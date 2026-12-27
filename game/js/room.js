@@ -1,4 +1,4 @@
-/* My Lucky Card — the main menu: the player's own voxel room. Everything you have won or bought stands in it, and every
+/* My Lucky Card — the player's own voxel room, one click from the main menu. Everything you have won or bought stands in it, and every
    object opens its part of the game. ui.js lays a real button over each object (Room.spots), so keys and screen readers work too. */
 (function (root) {
   'use strict';
@@ -12,7 +12,17 @@
     tall: { see: [6.9, 14.4], eye: 8, look: 4.2, wall: 12.6, logo: [0, 10.3, 0.1, 0.062], shelf: [-1.8, 0], ladies: [0, 9.35], map: [-1.05, 7.35], cups: [2.05, 7.0], desk: [-0.72, 0, 3.6], rack: [1.0, 0], door: [2.65, 0], me: [2.0, 0, 3.2], rug: [0.6, 3.4] }
   };
   var LETTER = { M: '#...# ##.## #.#.# #.#.# #...# #...# #...#', Y: '#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..', L: '#.... #.... #.... #.... #.... #.... #####', U: '#...# #...# #...# #...# #...# #...# .###.',
-    C: '.#### #.... #.... #.... #.... #.... .####', K: '#...# #..#. #.#.. ##... #.#.. #..#. #...#', A: '.###. #...# #...# ##### #...# #...# #...#', R: '####. #...# #...# ####. #.#.. #..#. #...#', D: '####. #...# #...# #...# #...# #...# ####.' };
+    C: '.#### #.... #.... #.... #.... #.... .####', K: '#...# #..#. #.#.. ##... #.#.. #..#. #...#', A: '.###. #...# #...# ##### #...# #...# #...#', R: '####. #...# #...# ####. #.#.. #..#. #...#', D: '####. #...# #...# #...# #...# #...# ####.', S: '.#### #.... #.... .###. ....# ....# ####.', O: '.###. #...# #...# #...# #...# #...# .###.', N: '#...# ##..# #.#.# #..## #...# #...# #...#' };
+  /* Words built from cubes: { ops, w } */
+  R.lettering = function (text, a, b, c) {
+    var ops = [], x = 0;
+    text.split('').forEach(function (l) {
+      if (l === ' ') { x += 4; return; }
+      LETTER[l].split(' ').forEach(function (r, y) { for (var k = 0; k < 5; k++) if (r.charAt(k) === '#') ops.push(['b', x + k, 6 - y, 0, 1, 1, 3, y < 2 ? a : y < 5 ? b : c]); });
+      x += 6;
+    });
+    return { ops: ops, w: x - 1 };
+  };
 
   function owned(w) { var s = state.sevens && state.sevens[D.SEVEN_ORDER[w - 1]]; return !!(s && s.owned); }
   function add(g, name, ops, size, x, y, z, ry) { var m = K.model(g, name, size, o.mat, x, y, z, ops); if (ry) m.rotation.y = ry; return m; }
@@ -59,13 +69,8 @@
     // rug
     add(f, 'rug', [['b', -28, 0, -11, 56, 1, 22, '#8d2230'], ['b', -26, 0, -9, 52, 1, 18, GOLD], ['b', -25, 0, -8, 50, 1, 16, '#6b1a2c'], ['b', -6, 0, -3, 12, 1, 6, GOLD], ['b', -5, 0, -2, 10, 1, 4, '#8d2230'], ['m', -16, 0, -2, 4, 1, 4, GOLD]], L === LAYOUTS.tall ? 0.075 : 0.1, L.rug[0], -0.05, L.rug[1]);
     // the sign
-    var ops = [], x = 0;
-    'MY LUCKY CARD'.split('').forEach(function (c) {
-      if (c === ' ') { x += 4; return; }
-      LETTER[c].split(' ').forEach(function (r, y) { for (var k = 0; k < 5; k++) if (r.charAt(k) === '#') ops.push(['b', x + k, 6 - y, 0, 1, 1, 3, y < 2 ? '#fff0b0' : y < 5 ? '#f2bd4a' : '#d08a2a']); });
-      x += 6;
-    });
-    var sign = add(f, 'sign', ops, L.logo[3] * 1.0, 0, L.logo[1], L.logo[2]); sign.position.x = -(x - 1) * L.logo[3] / 2; sign.material = o.signMat = o.signMat || new T.MeshBasicMaterial({ vertexColors: true }); sign.castShadow = true;
+    var ops, word = R.lettering('MY LUCKY CARD', '#fff0b0', '#f2bd4a', '#d08a2a');
+    var sign = add(f, 'sign', word.ops, L.logo[3] * 1.0, 0, L.logo[1], L.logo[2]); sign.position.x = -word.w * L.logo[3] / 2; sign.material = o.signMat = o.signMat || new T.MeshBasicMaterial({ vertexColors: true }); sign.castShadow = true;
 
     // the cabinet: one shelf for each world, one place for each bottle
     g = thing('shelf', 'Bottles', L.shelf[0], 0, 0, 2.75, 5.5);

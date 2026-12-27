@@ -881,4 +881,23 @@ t('Dicky answers every loss, and every gloat has its own comeback', () => {
   for (let i = 0; i < 200; i++) { const q = D.toastLine(Object.keys(D.DRINKS)[i % Object.keys(D.DRINKS).length]); assert.ok(q && q !== last); last = q; }
 });
 
+t('every world has its own colour, its saloons are shades of it, and its suits are easy to read', () => {
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+  const felts = D.WORLDS.map(w => w.bars.map((_, i) => D.saloonLook(w.id, i + 1)[0]));
+  felts.forEach((row, w) => {
+    assert.strictEqual(new Set(row).size, 7);
+    felts.forEach((other, v) => { if (v !== w) assert.ok(dist(row[0], other[0]) > 38, 'worlds ' + (w + 1) + ' and ' + (v + 1)); });
+  });
+  const src = require('fs').readFileSync(__dirname + '/../js/art-cards.js', 'utf8'), rows = [...src.matchAll(/red: '(#\w+)', black: '(#\w+)', paper: '(#\w+)'/g)];
+  const lum = h => rgb(h).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0), ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  assert.strictEqual(rows.length, 7);
+  rows.forEach(r => { assert.ok(ratio(r[1], r[3]) >= 5, r[0]); assert.ok(ratio(r[2], r[3]) >= 11, r[0]); });
+});
+
+t('every drink has its own burp', () => {
+  const src = require('fs').readFileSync(__dirname + '/../js/audio.js', 'utf8'), body = src.slice(src.indexOf('var BURPS = {'), src.indexOf('Au.BURPS'));
+  const lines = Object.keys(D.DRINKS).map(id => { const m = body.match(new RegExp('^    ' + id + ': (\\[.*?\\]),? *(//.*)?$', 'm')); assert.ok(m, id); return m[1]; });
+  assert.strictEqual(new Set(lines).size, lines.length);
+});
+
 console.log('engine.test.js: ' + n + ' tests passed');

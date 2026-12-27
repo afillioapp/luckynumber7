@@ -125,7 +125,7 @@
       [2850, 3200, 3550].forEach(function (ms) { setTimeout(function () { Au.sfx('drink'); }, ms); });
       await S.drinkUp();
     } else { await wait(2.6); Au.sfx('drink'); }
-    UI.youSay(null);
+    UI.youSay(null); Au.burp(id);
     busy = false;
     if (b === bar && bar.hand) await play(bar.orderDrink(id));
   }
@@ -152,6 +152,9 @@
   function shopName(info) { return info.mode === 'endless' ? 'The Back Room' : info.world.shop; }
 
   /* ---------------- screens ---------------- */
+  /* What the player sees between journeys: 'menu', 'room' or 'settings'. Screens opened from one of them come back to it. */
+  var place = 'menu';
+  function drawPlace() { if (place === 'room') UI.room(profile); else if (place === 'settings') UI.settings(profile); else UI.title(profile); }
   function goTitle() {
     bar = null; run = null; target = null; runBackup = null;
     UI.showHud(false); UI.modal(null);
@@ -160,10 +163,11 @@
     setWorld(w, null);
     if (S.hasCards()) S.clearTable();
     S.titleCards(true);
-    UI.title(profile);
+    drawPlace();
   }
 
   function showStage() {
+    place = 'menu';
     S.titleCards(false);
     UI.showHud(false);
     S.setMode('table');
@@ -721,7 +725,7 @@
     var b = bar; busy = true;
     rng.shuffle(P.fullDeckIds(2));
     UI.say(pick(['A fresh shuffle. As you wish.', 'Don\u2019t trust me? Fine.', 'Watch my hands.', 'Seven times makes it fair.']), 2.2);
-    for (var i = 0; i < 9; i++) setTimeout(function () { Au.sfx('flip'); }, 400 + i * 130);
+    for (var i = 0; i < 24; i++) setTimeout(function () { Au.sfx('flip'); }, 510 + Math.floor(i / 8) * 805 + 340 + (i % 8) * 50);   // three riffles
     await S.shuffleDeck();
     busy = false;
     if (b === bar) refresh();
@@ -876,22 +880,27 @@
         profile.settings.sound = !profile.settings.sound;
         Au.setEnabled(profile.settings.sound);
         save();
-        if (UI.modalOpen()) UI.pause(profile); else UI.title(profile);
+        if (UI.modalOpen()) UI.pause(profile); else drawPlace();
         break;
       case 'music':
         profile.settings.music = profile.settings.music === false;
         Au.setMusic(profile.settings.music);
         save();
-        if (UI.modalOpen()) UI.pause(profile); else UI.title(profile);
+        if (UI.modalOpen()) UI.pause(profile); else drawPlace();
         break;
       case 'ambience':
         profile.settings.ambience = profile.settings.ambience === false;
         Au.setAmbience(profile.settings.ambience);
         save();
-        if (UI.modalOpen()) UI.pause(profile); else UI.title(profile);
+        if (UI.modalOpen()) UI.pause(profile); else drawPlace();
         break;
       case 'continue': slot = 'run'; run = profile.run; Au.sfx('click'); showStage(); break;
       case 'new':
+        if (profile.run && !profile.run.over && !(data && data.sure)) {
+          UI.modal('<div class="sheet narrow" style="text-align:center"><h1>Start again?</h1><p>Your saved journey will be lost. Your bottles, decks and clothes stay.</p><div class="rowbtns" style="justify-content:center"><button class="btn ghost" data-act="resume">Keep it</button><button class="btn" data-act="new" data-sure="1">Start again</button></div></div>');
+          break;
+        }
+        UI.modal(null); place = 'menu';
         if (profile.hangover) { Au.sfx('click'); S.titleCards(false); UI.hangovers(profile); break; }
         /* falls through: no hangover unlocked yet, start sober */
       case 'new-h':
@@ -915,7 +924,8 @@
         showStage();
         break;
       case 'enter': enterBar(); break;
-      case 'title': goTitle(); break;
+      case 'title': place = 'menu'; goTitle(); break;
+      case 'room': case 'settings': Au.sfx('click'); place = name; drawPlace(); break;
       case 'decks':
         deckWorld = run ? run.world : (deckWorld || 1);
         if (bar) { UI.modal(null); backFn = function () { A.onDeckChange = null; UI.screen(null); }; }
@@ -929,7 +939,7 @@
         var dk = profile.decks[deckWorld] = profile.decks[deckWorld] || {};
         if (name === 'deck-set') { if (!A.deckValid(data.field, data.value)) break; dk[data.field] = data.value; }
         else if (name === 'deck-img') {
-          if (!/^[JQKA]$/.test(data.rank) || !A.deckValid('img', data.url)) break;
+          if (!/^[JQKAT]$/.test(data.rank) || !A.deckValid('img', data.url)) break;
           dk.imgs = dk.imgs || {}; dk.imgs[data.rank] = data.url; dk[data.rank] = 'custom';
         } else profile.decks[deckWorld] = {}; // back to the world's own deck
         refreshDecks();

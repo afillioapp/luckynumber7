@@ -431,18 +431,30 @@
   function countBottles(profile) { return Object.keys(profile.bottles || {}).length; }
   function countSevens(profile) { var n = 0; D.SEVEN_ORDER.forEach(function (id) { if (profile.sevens && profile.sevens[id] && profile.sevens[id].owned) n++; }); return n; }
 
-  /* The voxel view's main menu is a room: a button lies over each object, and the main ones are repeated below it. */
   var spotSig = '';
   function toggles(profile) {
     return [['sound', 'Sound', profile.settings.sound], ['music', 'Music', profile.settings.music !== false], ['ambience', 'Bar noise', profile.settings.ambience !== false]].map(function (t) { return '<button data-act="' + t[0] + '" aria-pressed="' + !!t[2] + '">' + t[1] + ' ' + (t[2] ? 'on' : 'off') + '</button>'; }).join('');
   }
-  function roomMenu(profile) {
-    var run = profile.run && !profile.run.over ? profile.run : null;
+  /* The player's room: a real button lies over each object. */
+  UI.room = function (profile) {
     spotSig = '';
-    UI.screen('<div id="home"><h1 class="unseen">My Lucky Card</h1><div id="spots"></div><div class="homebar"><div class="homemain">' +
-      (run ? '<button class="btn big" data-act="continue">Continue <small>' + esc(D.WORLDS[run.world - 1].name) + ' · bar ' + run.bar + '</small></button><button class="btn ghost" data-act="new">New journey</button>' : '<button class="btn big" data-act="new">Start the journey</button>') +
-      '</div><nav class="tlinks">' + toggles(profile) + '</nav></div></div>');
+    M.Room.show(profile); M.Room.open = true;
+    UI.screen('<div id="home"><h1 class="unseen">Your room</h1><div id="spots"></div><div class="homebar"><button class="btn big" data-act="title">Back to the menu</button></div></div>');
+  };
+  /* The main menu, over the desert. */
+  function mainMenu(profile) {
+    var run = profile.run && !profile.run.over ? profile.run : null;
+    function item(act, label, sub, off) { return '<button data-act="' + act + '"' + (off ? ' disabled' : '') + '><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; }
+    M.Room.show(profile); M.Room.open = false; M.Vista.wear(M.Wardrobe.look(profile));
+    UI.screen('<div id="mainmenu"><h1>My Lucky Card</h1><nav aria-label="Main menu">' + item('new', 'Start the game', '') +
+      item('continue', 'Load game', run ? esc(D.WORLDS[run.world - 1].name) + ' \u00b7 bar ' + run.bar : 'No saved journey yet', !run) +
+      item('room', 'Your room', countBottles(profile) + ' of 49 bottles') + item('achievements', 'Achievements', M.Ach.count(profile) + ' of ' + D.ACHIEVEMENTS.length) + item('settings', 'Settings', '') + '</nav></div>');
   }
+  UI.settings = function (profile) {
+    if (M.Room) M.Room.open = false;
+    UI.screen('<div class="center veil"><div class="sheet narrow settings"><h1>Settings</h1>' + toggles(profile).replace(/<button /g, '<button class="btn ghost" ') +
+      '<button class="btn ghost" data-act="cursors">Mouse cursors</button><button class="btn ghost" data-act="help">How to play</button><button class="btn big" data-act="title">Back to the menu</button></div></div>');
+  };
   function placeSpots() {
     var el = $('spots'); if (!el) return;
     var list = M.Room.spots(), sig = list.map(function (s) { return s.act + s.label; }).join();
@@ -456,7 +468,7 @@
     list.forEach(function (s, i) { var b = el.children[i]; if (b) b.style.cssText = 'left:' + s.x.toFixed(1) + 'px;top:' + s.y.toFixed(1) + 'px;width:' + s.w.toFixed(1) + 'px;height:' + s.h.toFixed(1) + 'px'; });
   }
   UI.title = function (profile) {
-    if (M.Room) { M.Room.show(profile); roomMenu(profile); return; }
+    if (M.Room) { mainMenu(profile); return; }
     var run = profile.run;
     var h = '<div id="title"><header class="title-head"><h1 class="logo" data-text="My Lucky Card">My Lucky Card</h1>' +
       '<div class="logo-rule" aria-hidden="true"><span></span><i>&#9829;</i><b>VII</b><i>&#9829;</i><span></span></div>' +
@@ -636,7 +648,7 @@
     var h = '<div class="center veil"><div class="sheet result"><div class="panel-kicker">' + esc(info.dealer) + ' is beaten</div><h1>Your wish</h1>' +
       '<div style="display:flex;gap:2em;align-items:center;justify-content:center;flex-wrap:wrap">' + img('seven:' + sid + ':1:0', 'newseven') +
       '<div style="text-align:left;max-width:26em"><p><b>' + esc(sv.name) + '</b> ' + (out.newSeven ? 'is yours.' : 'smiles at you again.') + '</p><p><b>' + esc(sv.power) + ':</b> ' + esc(sv.text) + ' <span class="sub">Play her from the right edge of the table.</span></p>' +
-      (out.newSeven ? '<p>\ud83c\udccf <b>' + esc(info.world.name) + ' deck</b> is unlocked. <span class="sub">' + (M.Pixel ? 'You can now change its colours and pictures' : 'This world\u2019s cards now carry its own faces. Change them') + ' under Card decks.</span></p>' : '') +
+      (out.newSeven ? '<p>\ud83c\udccf <b>' + esc(info.world.name) + ' deck</b> is unlocked. <span class="sub">' + (M.Pixel ? 'You can now change it, and the centre of this boss\u2019s table,' : 'This world\u2019s cards now carry its own faces. Change them') + ' under Card decks.</span></p>' : '') +
       '<p>' + img('bottle:' + k[0] + ':' + k[1] + ':1:' + (out.fill || 1).toFixed(2) + ':' + (out.ltd ? 1 : 0), '') .replace('<img ', '<img style="height:3.4em;vertical-align:middle" ') + ' <b>' + esc(out.bottleName) + '</b> joins the shelf.</p>' +
       rewardLines(out.rewards) + '</div></div><p class="sub" style="max-width:44em;margin:0.8em auto">' + esc(info.world.wish) + '</p><h2>Choose what the wish leaves behind</h2><div class="boons">';
     boons.forEach(function (id) {
@@ -794,9 +806,10 @@
     ['F:14:0', 'F:13:1', 'F:12:2', 'F:11:3', 'F:7:1', 'B'].forEach(function (k) {
       h += '<img src="' + (M.Pixel || A).cardCanvas(k, w).toDataURL() + '" alt="" draggable="false">';
     });
+    if (S.tableCentre) h += '<img class="centre" src="' + S.tableCentre(w).toDataURL() + '" alt="The centre of the boss\u2019s table" draggable="false">';
     if (!open) {
       h += '</div><div class="deckform"><p class="deck-locked">\ud83d\udd12 <b>Locked.</b> Beat ' + esc(D.WORLDS[w - 1].bars[6].dealer) + ' to complete ' + esc(D.WORLDS[w - 1].name) +
-        (M.Pixel ? '. Then you can change this deck\u2019s colours and pictures, or use your own.</p>' : ' and unlock its own deck: its characters on the Jack, Queen, King and Ace, its colours and its lettering. Until then this world plays with the classic deck.</p>') +
+        (M.Pixel ? '. Then you can change this deck\u2019s colours and pictures, and what is painted in the middle of the boss\u2019s table, or use your own.</p>' : ' and unlock its own deck: its characters on the Jack, Queen, King and Ace, its colours and its lettering. Until then this world plays with the classic deck.</p>') +
         '<div class="rowbtns"><button type="button" class="btn" data-act="back">Done</button></div></div></div></div></div>';
       UI.screen(h);
       return;
@@ -817,6 +830,7 @@
       });
       h += '</select><button type="button" class="btn ghost small" data-act="deck-upload" data-rank="' + r[0] + '">Upload</button></label>';
     });
+    if (S.tableCentre) h += '<label class="drow"><span>' + esc(D.WORLDS[w - 1].bars[6].dealer) + '\u2019s table</span><select data-field="T">' + pics.map(function (p) { return '<option value="' + p.id + '"' + (p.id === dk.T ? ' selected' : '') + '>' + esc(p.id === 'classic' ? 'Golden 7' : p.name) + '</option>'; }).join('') + '</select><button type="button" class="btn ghost small" data-act="deck-upload" data-rank="T">Upload</button></label>';
     h += '</fieldset><input type="file" id="deck-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>' +
       '<div class="rowbtns"><button type="button" class="btn ghost" data-act="deck-reset">Reset to the world\u2019s deck</button><button type="button" class="btn" data-act="back">Done</button></div>' +
       '</form></div></div></div>';

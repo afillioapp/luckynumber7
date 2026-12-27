@@ -168,7 +168,7 @@
       drinks: ['beer', 'bourbon', 'tequila', 'snakeoil'],
       passout: 'Face-down in the desert outside town.',
       wish: 'You raise the Sheriff’s bottle and wish for “a drink no living man has ever tasted.” The world spins. You wake on the steps of a stone temple, centuries away, and Dicky’s plastic bag has become a painted vase.',
-      pal: { felt: '#1e6a44', felt2: '#0f3d27', rail: '#7a4521', rail2: '#2e170a', leather: '#3d1c0e', metal: '#c99a4a', accent: '#e9b44c', light: '#ffd9a0', glow: '#ffb347', ui: '#3a2313', back: '#7b1e1e', back2: '#e9b44c' },
+      pal: { felt: '#1d6d3e', felt2: '#0e361f', rail: '#7a4521', rail2: '#2e170a', leather: '#3d1c0e', metal: '#c99a4a', accent: '#e9b44c', light: '#ffd9a0', glow: '#ffb347', ui: '#3a2313', back: '#7b1e1e', back2: '#e9b44c' },
       bars: [
         bar('Texas Saloon', 'Old Pete', 'none', 'Lone Star Lager'),
         bar('New Orleans Riverboat', 'Captain Beaumont', 'rock', 'Bayou Bitters', { gimName: 'The boat rocks' }),
@@ -187,7 +187,7 @@
       drinks: ['pulque', 'xocolatl', 'teonanacatl', 'quetzal'],
       passout: 'You wake on the altar steps. They were REALLY not joking about the sacrifice.',
       wish: 'Drunk on victory pulque, you wish “to see something truly out of this world.” Careful what you wish for: you wake in a hangar in the Nevada desert. Dicky is in a specimen jar, and someone has labelled him CLASSIFIED.',
-      pal: { felt: '#7c1824', felt2: '#3a0a10', rail: '#4a3326', rail2: '#160e0b', leather: '#2a1410', metal: '#e2b04a', accent: '#2fd39a', light: '#ffb060', glow: '#ff7a2f', ui: '#2b1a12', back: '#0f6b4f', back2: '#f2c14e' },
+      pal: { felt: '#813218', felt2: '#40190c', rail: '#4a3326', rail2: '#160e0b', leather: '#2a1410', metal: '#e2b04a', accent: '#2fd39a', light: '#ffb060', glow: '#ff7a2f', ui: '#2b1a12', back: '#0f6b4f', back2: '#f2c14e' },
       bars: [
         bar('Tlaxcala Frontier Cantina', 'Old Coyotl', 'none', 'Frontier Pulque Jar'),
         bar('Cholula, City of the Great Pyramid', "Ixtli the Pyramid Keeper", 'stingy', 'Pyramid Honey Wine'),
@@ -206,7 +206,7 @@
       drinks: ['rocketfuel', 'greenshot', 'antimatter', 'roswell'],
       passout: 'Memory wiped. You wake in a desert motel with a suspicious headache.',
       wish: 'Unimpressed, you wish for “a game against REAL monsters, not little green men.” Thunder rolls over a Carpathian castle. Dicky swims in a crystal goblet. Nobody here drinks water.',
-      pal: { felt: '#173d3b', felt2: '#0a2221', rail: '#4a525c', rail2: '#15191d', leather: '#121518', metal: '#a9bcc8', accent: '#6dff8a', light: '#c8ffd8', glow: '#3dff7a', ui: '#0f1f20', back: '#0e3b3a', back2: '#6dff8a' },
+      pal: { felt: '#484e60', felt2: '#242730', rail: '#4a525c', rail2: '#15191d', leather: '#121518', metal: '#a9bcc8', accent: '#6dff8a', light: '#c8ffd8', glow: '#3dff7a', ui: '#0f1f20', back: '#0e3b3a', back2: '#6dff8a' },
       bars: [
         bar('Extraterrestrial Highway Motel Bar', 'Trucker Earl', 'none', 'Motel Mini-Bar Whiskey'),
         bar('Checkpoint Canteen', 'Sergeant Briggs', 'thief', 'Mess-Hall Moonshine', { gimName: 'Confiscation' }),
@@ -225,7 +225,7 @@
       drinks: ['tuica', 'bloodwine', 'absinthe', 'kiss'],
       passout: 'You wake in a coffin. It was polite of them, honestly.',
       wish: 'You wish “to drink somewhere no monster can ever find me.” The floor turns to water. Far below, a lost city glows. Dicky rides down in an old brass diving helmet, the happiest fish in the sea.',
-      pal: { felt: '#55122a', felt2: '#240610', rail: '#3a2219', rail2: '#0e0807', leather: '#1a0a0e', metal: '#b89a62', accent: '#e0354b', light: '#c9d4ff', glow: '#ffb070', ui: '#1a0c12', back: '#2a0a14', back2: '#c0283c' },
+      pal: { felt: '#5f1636', felt2: '#300b1b', rail: '#3a2219', rail2: '#0e0807', leather: '#1a0a0e', metal: '#b89a62', accent: '#e0354b', light: '#c9d4ff', glow: '#ffb070', ui: '#1a0c12', back: '#2a0a14', back2: '#c0283c' },
       bars: [
         bar('The Village Inn', 'Innkeeper Bogdan', 'none', 'Village Plum Brandy'),
         bar('Mountain-Pass Tavern', "Costin the Coachman", 'short', "Coachman's Flask"),
@@ -244,7 +244,7 @@
       drinks: ['grog', 'mead', 'rum', 'trident'],
       passout: 'You wash ashore, pockets full of seaweed.',
       wish: 'Deep in abyssal rum, you wish “to play the greatest gamblers who ever lived.” Problem: they are all dead. The ferry is waiting. Dicky glows in a ghost-fire lantern. He is fine. Probably.',
-      pal: { felt: '#0f4b5d', felt2: '#06242f', rail: '#b0614c', rail2: '#4a2219', leather: '#0b1f27', metal: '#dfe9ea', accent: '#5fe3d0', light: '#a0f0ff', glow: '#4fd8ff', ui: '#07232e', back: '#0b3c66', back2: '#5fe3d0' },
+      pal: { felt: '#115e79', felt2: '#082f3c', rail: '#b0614c', rail2: '#4a2219', leather: '#0b1f27', metal: '#dfe9ea', accent: '#5fe3d0', light: '#a0f0ff', glow: '#4fd8ff', ui: '#07232e', back: '#0b3c66', back2: '#5fe3d0' },
       bars: [
         bar('Harbor Reef Shanty', 'Old Barnacle', 'none', 'Reef Shanty Rum'),
         bar('Kelp-Forest Tavern', "Morwen the Kelp Witch", 'smoke', 'Kelp Liqueur', { gimName: 'Murky water' }),
@@ -263,7 +263,7 @@
       drinks: ['pomegranate', 'toll', 'styx', 'lethe'],
       passout: 'Charon dumps you on the wrong bank. No refunds.',
       wish: 'Feeling immortal, you make the biggest wish of your life: “I want to drink with the gods themselves.” Lightning. Marble. A very long table. Dicky floats beside you in an orb of water on a little cloud.',
-      pal: { felt: '#22203a', felt2: '#0b0a16', rail: '#2a2230', rail2: '#0a080d', leather: '#140d12', metal: '#a2703e', accent: '#54d6ff', light: '#9fd0ff', glow: '#3fd0ff', ui: '#0c0c16', back: '#16162a', back2: '#54d6ff' },
+      pal: { felt: '#34285d', felt2: '#1a142e', rail: '#2a2230', rail2: '#0a080d', leather: '#140d12', metal: '#a2703e', accent: '#54d6ff', light: '#9fd0ff', glow: '#3fd0ff', ui: '#0c0c16', back: '#16162a', back2: '#54d6ff' },
       bars: [
         bar('The Styx Shore', "Elpenor the Shade", 'none', 'Shoreline Ash Wine'),
         bar("Charon's Ferry", 'Charon', 'ferry', "Ferryman's Flask"),
@@ -282,7 +282,7 @@
       drinks: ['ambrosia', 'nectar', 'unmixed', 'thunder'],
       passout: 'Hurled off Olympus. You land in the clouds, smoking slightly.',
       wish: 'Zeus slides THE BOTTLE across the marble. Dicky blows a bubble. You have one wish left.',
-      pal: { felt: '#1d2f70', felt2: '#0c1638', rail: '#e8e0cc', rail2: '#8f8670', leather: '#c9bb9c', metal: '#ffd76a', accent: '#ffd76a', light: '#fff1c2', glow: '#ffe08a', ui: '#141a3a', back: '#f3ecd8', back2: '#c9981f' },
+      pal: { felt: '#885f16', felt2: '#44300b', rail: '#e8e0cc', rail2: '#8f8670', leather: '#c9bb9c', metal: '#ffd76a', accent: '#ffd76a', light: '#fff1c2', glow: '#ffe08a', ui: '#141a3a', back: '#f3ecd8', back2: '#c9981f' },
       bars: [
         bar("Hermes' Table", 'Hermes', 'hermes', "Messenger's Cup"),
         bar("Dionysus' Feast", 'Dionysus', 'dionysus', 'Chalice of the Vine'),
@@ -508,28 +508,37 @@
     ]
   };
 
-  /* Every saloon's own colours, in bar order: table cloth, background light, the dealer's clothes, their trim. */
-  var LOOKS = [
-    ['1e6a44 ffd9a0 3d2417 b3202a', '1b5a72 b8e4ff 23406e f0d9a0', '3d5a78 cfe6ff 7a4a2a e8eef4', '5a1f2e ffb0a0 2a2a33 c9a24a', '0f7068 ffe28a d8cba4 e2543a', '4a1f5c f0c8ff 1c1c26 d9b45a', '8a1f2b ff9ad0 4a1f7a ffd23f'],
-    ['7c3a18 ffc080 2f6b4a f2c14e', '7c1824 ffb060 1f5f7a ff9a3c', '1f6b52 b8ffc8 a8481f f4e04d', '1d4f7a a8d8ff 6a2a6a 2fd39a', '8a5a14 ffe08a 9c2430 2fd3c0', '43305e c8b0ff 4d5a66 9fe8ff', '5c0f14 ff7a5a 1a1a20 e2b04a'],
-    ['6a3f1c ffc890 2f4f8a e0503a', '4a5220 e6f0a0 4a5a2a d8c890', '2f4350 c8dcf0 dfe6ea 3f9fd8', '1c5a3a a0ffb8 e6f2ee ff7ab0', '1f5a7a a8ecff 7a90a8 eaffff', '3a2270 d0a0ff 8a94a8 6dff8a', '0f3f2a 7dff9a 1f2a2a b6ff3a'],
-    ['5a3a1a ffcf90 5a6a2a e8d6a8', '2a4a3a b8d8c0 2a2f4a c98a3a', '3a3f4a c0c8e0 5a2020 a8b0b8', '26304f d8d8ff 16161c f2f2f2', '7a1f4a ffb0d0 d8d0e0 e0354b', '2f3a26 b8d890 4a3a2a 8fa86a', '55122a ff9aa0 121018 c0142c'],
-    ['8a5a30 ffe0b0 2a5a7a f0e0b0', '1a5a34 a0ffb0 2a4a1f b06ad0', '6a4a7a ffd8f4 e6dce8 ffb7d5', '2a3f3f 98d0c8 1f2f4f c9a24a', '10183a 6a9aff 2f1f3a ffe45a', '0f4b5d a0f0ff b8863a 5fe3d0', '5a1430 ff9ab8 7a1f3f 5fd0ff'],
-    ['2a3a42 a8c8d8 5a626a 9fd0ff', '1a2f4a 80b8ff 2a2018 7fe0c0', '5a1a10 ff9060 3a3a40 ff7a2f', '4a4a2f e8e4b0 7a7460 b8b8a0', '1f5a50 b8ffe8 e8e0c8 ffd76a', '6a1c08 ff7040 1f1414 ffa02f', '22203a b090ff 16121f 54d6ff'],
-    ['1f5a8a c8ecff f0ead8 5ab0ff', '4a1a5a e8b0ff 6a1f7a 8fd06a', '8a2f55 ffc8dc ffd8e4 ff6fa0', '6a1414 ffa080 7a2018 e8c060', '8a6210 fff0a0 fff0c0 ff9a2f', '3a4a30 e8f0d0 e6e6da 8a9a4a', '1d2f70 fff1c2 f4f0ff ffd76a']
+  /* Each world has one colour: [felt hue, saturation, lightness, light hue]. Its seven saloons are shades of it, the boss's the deepest and richest. */
+  var PALETTES = [[148, 58, 27, 36], [16, 68, 30, 24], [225, 14, 33, 104], [334, 62, 23, 338], [198, 76, 27, 190], [262, 40, 26, 254], [40, 72, 31, 48]];
+  var SHADES = [[0, 0, 0], [9, -4, 4], [-8, 6, -3], [5, 8, 3], [-5, -8, 6], [12, 4, -4], [-2, 16, -5]];
+  function hsl(h, s, l) { s /= 100; l /= 100; var a = s * Math.min(l, 1 - l); return '#' + [0, 8, 4].map(function (n) { var k = (n + h / 30 + 12) % 12; return ('0' + Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16)).slice(-2); }).join(''); }
+  /* The dealers' clothes and their trim, in bar order. */
+  var CLOTHES = [
+    ['3d2417 b3202a', '23406e f0d9a0', '7a4a2a e8eef4', '2a2a33 c9a24a', 'd8cba4 e2543a', '1c1c26 d9b45a', '4a1f7a ffd23f'],
+    ['2f6b4a f2c14e', '1f5f7a ff9a3c', 'a8481f f4e04d', '6a2a6a 2fd39a', '9c2430 2fd3c0', '4d5a66 9fe8ff', '1a1a20 e2b04a'],
+    ['2f4f8a e0503a', '4a5a2a d8c890', 'dfe6ea 3f9fd8', 'e6f2ee ff7ab0', '7a90a8 eaffff', '8a94a8 6dff8a', '1f2a2a b6ff3a'],
+    ['5a6a2a e8d6a8', '2a2f4a c98a3a', '5a2020 a8b0b8', '16161c f2f2f2', 'd8d0e0 e0354b', '4a3a2a 8fa86a', '121018 c0142c'],
+    ['2a5a7a f0e0b0', '2a4a1f b06ad0', 'e6dce8 ffb7d5', '1f2f4f c9a24a', '2f1f3a ffe45a', 'b8863a 5fe3d0', '7a1f3f 5fd0ff'],
+    ['5a626a 9fd0ff', '2a2018 7fe0c0', '3a3a40 ff7a2f', '7a7460 b8b8a0', 'e8e0c8 ffd76a', '1f1414 ffa02f', '16121f 54d6ff'],
+    ['f0ead8 5ab0ff', '6a1f7a 8fd06a', 'ffd8e4 ff6fa0', '7a2018 e8c060', 'fff0c0 ff9a2f', 'e6e6da 8a9a4a', 'f4f0ff ffd76a']
   ];
+  /* A saloon's colours: felt, light, clothes, trim. */
+  function saloonLook(w, b) {
+    var p = PALETTES[w - 1], q = SHADES[b - 1];
+    return [hsl(p[0] + q[0], p[1] + q[1], p[2] + q[2]), hsl(p[3] + q[0] * 1.4, 96, 79 - Math.abs(q[0]) * 0.5 - (b === 7 ? 5 : 0))].concat(CLOTHES[w - 1][b - 1].split(' ').map(function (h) { return '#' + h; }));
+  }
   function dim(hex, k) { return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round(Math.min(255, parseInt(hex.substr(i, 2), 16) * k)).toString(16)).slice(-2); }).join(''); }
   /* The world as this saloon colours it (info = null: the world's own colours). */
   function saloonWorld(world, info) {
     var n = info ? world.bars.findIndex(function (b) { return b.name === info.name; }) : -1;
     if (n < 0) return world;
-    var c = LOOKS[world.id - 1][n].split(' ').map(function (h) { return '#' + h; });
+    var c = saloonLook(world.id, n + 1);
     var look = { id: world.id + '-' + (n + 1), wall: c[1], cloth: c[2], trim: c[3] };
     return Object.assign({}, world, { look: look, pal: Object.assign({}, world.pal, { felt: c[0], felt2: dim(c[0], 0.5), light: c[1] }) });
   }
 
   var api = {
-    saloonWorld: saloonWorld, LOOKS: LOOKS,
+    saloonWorld: saloonWorld, saloonLook: saloonLook,
     HANDS: HANDS, GIMMICKS: GIMMICKS, ZEUS_BORROWS: ZEUS_BORROWS, DRINKS: DRINKS, DRINK_BASE_COST: DRINK_BASE_COST,
     SNAKE_OIL_TABLE: SNAKE_OIL_TABLE, TRINKETS: TRINKETS, POCKETS: POCKETS, BOONS: BOONS, SEVENS: SEVENS,
     SEVEN_ORDER: SEVEN_ORDER, SEVEN_XP: SEVEN_XP, WORLDS: WORLDS, STORY: STORY,

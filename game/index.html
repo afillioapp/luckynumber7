@@ -103,7 +103,7 @@
 (function () {
   var voxel = !/[?&]flat\b/.test(location.search);
   if (voxel) document.documentElement.className = 'voxel';
-  (voxel ? ['vendor/three', 'art-pixel', 'voxels', 'scene3d', 'room'] : ['gl', 'scene']).forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });
+  (voxel ? ['vendor/three', 'art-pixel', 'voxels', 'scene3d', 'room', 'vista'] : ['gl', 'scene']).forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });
 })();
 </script>
 <script src="js/audio.js"></script>

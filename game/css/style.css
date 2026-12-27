@@ -778,3 +778,18 @@ body:not(.voxel) #prize.stand::after { content: ""; position: absolute; left: 50
 .intro .art { opacity: 0; animation: fadein 1s forwards; } .intro .art img { height: 7.5em; max-width: 60vw; object-fit: contain; image-rendering: pixelated; }
 .intro .rowbtns { justify-content: center; }
 @media (min-width: 900px) and (min-height: 600px) { .intro .story { font-size: 2.1em; } }
+
+/* the main menu, over the desert */
+#mainmenu { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.6em; padding: 5vh 6vw; pointer-events: none; }
+#mainmenu h1 { margin: 0; font-size: clamp(2.3em, 5.4vw, 5em); line-height: 1; color: #ffd76a; text-align: left; text-shadow: 0 0.06em 0 #a8481c, 0.06em 0 0 #2a0c1c, -0.06em 0 0 #2a0c1c, 0 -0.06em 0 #2a0c1c, 0.06em 0.12em 0 #2a0c1c, -0.06em 0.12em 0 #2a0c1c, 0 0.16em 0 #2a0c1c; }
+#mainmenu nav { display: flex; flex-direction: column; gap: 0.6em; width: 19em; max-width: 100%; }
+#mainmenu nav button { pointer-events: auto; display: flex; justify-content: space-between; align-items: baseline; gap: 1em; padding: 0.7em 1em; border: 0; background: #231022; color: #ffe9c4; font: inherit; text-align: left; box-shadow: 0 0 0 3px #120a0e; cursor: var(--cur-hand, pointer); }
+#mainmenu nav button b { font-size: 1.25em; font-weight: 400; } #mainmenu nav button small { opacity: 0.75; font-size: 0.8em; text-align: right; }
+#mainmenu nav button:is(:hover, :focus-visible):not(:disabled) { background: #f2bd4a; color: #2a1405; transform: translateX(0.5em); outline: 0; } #mainmenu nav button:disabled { color: #a08a90; cursor: default; }
+@media (max-aspect-ratio: 4/5) { #mainmenu { justify-content: space-between; align-items: center; padding: 9vh 6vw 5vh; } #mainmenu h1 { text-align: center; font-size: 2.9em; } }
+@media (max-height: 520px) { #mainmenu { gap: 0.7em; padding-top: 2vh; padding-bottom: 2vh; } #mainmenu nav { gap: 0.4em; } #mainmenu nav button { padding: 0.42em 0.9em; } }
+.settings { display: flex; flex-direction: column; gap: 0.6em; align-items: center; text-align: center; } .settings .btn { min-width: 15em; }
+.homebar { right: 0 !important; } .deckprev .centre { image-rendering: pixelated; aspect-ratio: 1; height: auto; object-fit: contain; }
+@media (min-width: 901px) and (min-height: 700px) { .voxel #drink-menu.show { top: 21em; } }
+@media (max-aspect-ratio: 4/5) { .spot[data-act="dicky"] span { bottom: auto; top: -0.9em; } }
+@media (min-width: 901px) and (min-height: 700px) { .voxel #drink-menu.show.open { top: 5.2em; z-index: 8; } }

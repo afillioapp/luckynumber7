@@ -121,6 +121,67 @@
     try { SFX[name](ctx.currentTime + (when || 0)); } catch (e) { /* audio is never worth a crash */ }
   };
 
+  /* ---- burps: every drink has its own ----
+     [pitch Hz, seconds, flutter Hz, mouth openness 0-1, pitch at the end as a part of the start, extras]
+     An extra is a small sound on top: [wave or 'noise', Hz, slides to Hz, seconds, starts after, volume]. */
+  var BURPS = {
+    water: [150, 0.16, 30, 0.2, 1.3, []],                                                                             // a polite hiccup
+    beer: [82, 0.75, 27, 0.7, 0.8, [['noise', 5200, 5200, 0.5, 0.1, 0.03]]],                                            // the classic, with foam
+    bourbon: [66, 0.55, 19, 0.45, 0.7, []],
+    tequila: [118, 0.4, 36, 0.9, 1.5, [['noise', 1400, 500, 0.45, 0.32, 0.25]]],                                         // ends in a puff of fire
+    snakeoil: [95, 0.9, 11, 0.5, 1.7, [['sine', 500, 1500, 0.3, 0.7, 0.06]]],                                            // slithers upward
+    pulque: [88, 0.5, 14, 0.35, 0.9, [['sine', 260, 420, 0.12, 0.5, 0.12]]],
+    xocolatl: [74, 0.65, 23, 0.3, 0.85, []],
+    teonanacatl: [104, 1.1, 6, 0.6, 1.25, [['triangle', 620, 930, 0.7, 0.4, 0.05]]],                                     // wobbles between worlds
+    quetzal: [58, 1.2, 31, 0.85, 1.4, [['noise', 3400, 6000, 0.6, 0.6, 0.08]]],                                          // a feathered hiss
+    rocketfuel: [90, 0.8, 42, 0.95, 2.2, [['noise', 700, 2600, 0.7, 0.15, 0.2]]],                                        // lift-off
+    greenshot: [165, 0.45, 48, 0.4, 0.6, [['square', 900, 300, 0.2, 0.3, 0.04]]],
+    antimatter: [120, 0.6, 24, 0.55, 0.35, [['sine', 1800, 120, 0.5, 0.2, 0.08]]],                                       // sucked back in
+    roswell: [100, 0.95, 17, 0.6, 1.1, [['sine', 700, 1100, 0.35, 0.3, 0.08], ['sine', 1100, 700, 0.35, 0.65, 0.08]]],    // flying saucer
+    tuica: [108, 0.35, 29, 0.8, 0.75, []],
+    bloodwine: [70, 0.7, 13, 0.4, 0.8, [['noise', 420, 300, 0.4, 0.4, 0.12]]],
+    absinthe: [132, 0.85, 9, 0.5, 0.55, [['triangle', 1300, 650, 0.6, 0.35, 0.05]]],
+    kiss: [140, 0.3, 33, 0.35, 1.15, [['sine', 1500, 2600, 0.08, 0.36, 0.12]]],                                          // small, then a kiss
+    grog: [62, 0.9, 16, 0.5, 0.9, [['sine', 300, 700, 0.1, 0.55, 0.14], ['sine', 380, 900, 0.1, 0.72, 0.12], ['sine', 460, 1100, 0.1, 0.87, 0.1]]], // bubbles rise
+    mead: [155, 0.6, 7, 0.65, 1.35, [['sine', 880, 1175, 0.5, 0.45, 0.06]]],                                             // almost sings
+    rum: [54, 1.05, 21, 0.75, 0.7, []],
+    trident: [76, 1.0, 26, 0.9, 1.0, [['noise', 260, 900, 0.9, 0.3, 0.22]]],                                             // a wave breaks
+    pomegranate: [112, 0.42, 22, 0.5, 0.85, [['noise', 2600, 2600, 0.05, 0.4, 0.15]]],
+    toll: [60, 0.8, 5, 0.35, 0.65, [['sine', 520, 515, 1.2, 0.5, 0.1]]],                                                 // the ferryman's bell
+    styx: [46, 1.3, 15, 0.45, 0.75, [['noise', 200, 140, 1.0, 0.2, 0.2]]],
+    lethe: [98, 0.7, 12, 0.3, 0.5, [['sine', 340, 170, 0.8, 0.4, 0.07]]],                                                // forgets how it ends
+    ambrosia: [172, 0.35, 25, 0.6, 1.2, [['sine', 1318, 1318, 0.6, 0.3, 0.07], ['sine', 1760, 1760, 0.6, 0.38, 0.06]]],    // chimes
+    nectar: [146, 0.55, 18, 0.7, 1.0, [['sine', 1046, 1568, 0.5, 0.35, 0.07]]],
+    unmixed: [68, 1.45, 28, 1.0, 0.9, []],                                                                             // a god of parties at full length
+    thunder: [44, 1.6, 34, 1.0, 0.6, [['noise', 1800, 90, 1.5, 0.05, 0.4], ['noise', 90, 50, 1.6, 0.4, 0.5]]]               // Zeus himself
+  };
+  Au.BURPS = BURPS;
+  /* Written for any audio context, so that a test can render it silently. */
+  Au.burpInto = function (ac, out, t, id) {
+    var b = BURPS[id] || BURPS.beer, len = b[1], o = ac.createOscillator(), flut = ac.createOscillator(), depth = ac.createGain(), throat = ac.createGain(), env = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(b[0] * 0.8, t); o.frequency.linearRampToValueAtTime(b[0] * 1.15, t + len * 0.25); o.frequency.exponentialRampToValueAtTime(b[0] * b[4], t + len);
+    flut.type = 'triangle'; flut.frequency.setValueAtTime(b[2] * 1.2, t); flut.frequency.linearRampToValueAtTime(b[2] * 0.7, t + len); depth.gain.value = 0.45; throat.gain.value = 0.55; flut.connect(depth); depth.connect(throat.gain);
+    env.gain.setValueAtTime(0.0001, t); env.gain.exponentialRampToValueAtTime(1, t + 0.03); env.gain.setValueAtTime(1, t + len * 0.6); env.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.06);
+    [[320, 420, 5, 1.5], [800, 700, 7, 0.8], [2300, 500, 8, 0.2]].forEach(function (m) {      // the mouth opens and closes
+      var f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.Q.value = m[2]; g.gain.value = m[3];
+      f.frequency.setValueAtTime(m[0], t); f.frequency.linearRampToValueAtTime(m[0] + m[1] * b[3], t + len * 0.4); f.frequency.linearRampToValueAtTime(m[0] * 0.9, t + len);
+      o.connect(f); f.connect(g); g.connect(throat);
+    });
+    throat.connect(env); env.connect(out);
+    o.start(t); flut.start(t); o.stop(t + len + 0.1); flut.stop(t + len + 0.1);
+    b[5].forEach(function (x) {
+      var at = t + x[4], g = ac.createGain(), s, f;
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(x[5], at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + x[3]);
+      if (x[0] === 'noise') { s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(x[1], at); f.frequency.exponentialRampToValueAtTime(x[2], at + x[3]); s.connect(f); f.connect(g); }
+      else { s = ac.createOscillator(); s.type = x[0]; s.frequency.setValueAtTime(x[1], at); s.frequency.exponentialRampToValueAtTime(x[2], at + x[3]); s.connect(g); }
+      g.connect(out); s.start(at); s.stop(at + x[3] + 0.02);
+    });
+  };
+  Au.burp = function (id) {
+    if (!enabled || !ctx || ctx.state !== 'running') return;
+    try { Au.burpInto(ctx, sfxGain, ctx.currentTime + 0.02, id); } catch (e) { /* audio is never worth a crash */ }
+  };
+
   /* ---- the theme song: one short hook, re-arranged for every world ----
      The melody is written in scale degrees (0 = the key note, 7 = an octave up), so each world's
      scale turns the same tune major, minor, eerie or dreamy. 4 bars of eighth notes: a 2-bar motif,

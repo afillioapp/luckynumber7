@@ -29,7 +29,9 @@ The whole game is voxel art with pixel-art cards and its own pixel lettering (`c
 The first version's drawn table is still there: add `?flat` to the address. Both use the same save. If the frame rate stays low,
 the game switches to a lighter mode by itself.
 
-**The main menu is your room** (`js/room.js`). Your bottles stand in the cabinet, the seven ladies' portraits hang on the wall, the
+**The main menu** (`js/vista.js`) is a desert at sunset with five choices: Start the game, Load game, Your room, Achievements and Settings.
+
+**Your room** (`js/room.js`) shows everything you have won. Your bottles stand in the cabinet, the seven ladies' portraits hang on the wall, the
 world map starts or continues the journey, the decks, rule book and mouse are on the desk beside Dicky's bowl, your clothes are on the
 hanger with your boots under it, trophies mark 1, 10, 25 and 47 achievements, and the door leads to the endless night.
 
@@ -40,6 +42,8 @@ jacket, and the rest are bought with the journey's cash and kept forever. They a
 middle. Click the deck before the deal and the dealer shuffles it. A pair you are about to throw away turns red. At the river your last
 pair turns green: click it to show it.
 
+Every world has one colour (`PALETTES` in `js/data.js`) and its seven saloons are shades of it. A boss's table has a medallion in the middle; beat the boss
+and you can change its picture, next to that world's deck. Every drink has its own burp (`BURPS` in `js/audio.js`).
 Every world has its own dealers (`CAST` in `js/voxels.js`, one for each of the 49 bars) and its own cards. Beating a world's boss lets you
 change its deck's colours and pictures; the pixel cards keep their own lettering.
 
@@ -72,7 +76,8 @@ For every rule, drink, Seven, dealer, trinket and number in the game, see [GAME_
 | `js/vendor/three.js` | Three.js 0.188.0 (MIT licence), used by the voxel world. Generated: run `node tools/build-three.js` (needs npm and a connection) to change it |
 | `js/art-cards.js`, `js/art-world.js`, `js/art-people.js`, `js/art-dicky.js` | All artwork, drawn in code (there are no image files): cards, rooms, bottles, the cartoon dealers, the player, and Dicky the goldfish in his seven containers |
 | `js/deck-art.js` | The seven world decks (card backs and 2–10 faces) from `../Decks/lucky_number_seven_deck_asset_pack`, embedded as SVG strings. Generated: run `node tools/build-decks.js` after changing the pack. Court cards are still drawn in code, on the pack's frame |
-| `js/room.js`, `js/wardrobe.js` | The main menu's room, and the player's clothes |
+| `js/vista.js` | The main menu's desert |
+| `js/room.js`, `js/wardrobe.js` | The player's room, and their clothes |
 | `js/cursors.js` | The mouse cursors, one per world, and their options |
 | `js/achievements.js` | Which achievements a hand, drink or bar earns |
 | `js/audio.js` | Sound effects, music and each bar's own background noise, synthesized in code (there are no audio files) |
