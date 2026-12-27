@@ -811,7 +811,7 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 .skins { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.8em; align-items: start; }
 .skin { display: flex; flex-direction: column; align-items: center; gap: 0.35em; text-align: center; min-width: 0; } .skin > img { width: 100%; max-width: 8.5em; aspect-ratio: 5 / 7; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0.3em 0.4em rgba(0, 0, 0, 0.5)); transition: transform 0.15s; } .skin:hover > img { transform: translateY(-4px) rotate(-1.5deg); }
 .turn { display: flex; align-items: center; gap: 0.3em; width: 100%; } .turn span { flex: 1; min-width: 0; font-size: 0.8em; line-height: 1.15; } .turn small { display: block; color: var(--dim); } .turn .btn { padding: 0.5em 0.7em; }
-.pips { display: flex; justify-content: center; margin: 0.9em 0; } .pips img { width: 4.6em; margin-left: -1.1em; image-rendering: pixelated; } .deckedit img.fine { image-rendering: auto; }
+.pips { display: flex; justify-content: center; margin: 0.9em 0; } .pips + .pips { margin-top: -3em; } .pips img { width: 4.6em; margin-left: -1.1em; image-rendering: pixelated; } .deckedit img.fine { image-rendering: auto; }
 .inks { display: flex; flex-wrap: wrap; gap: 0.5em 1.4em; justify-content: center; margin-bottom: 0.8em; } .inks .drow > span { flex: none; }
 @media (max-width: 700px) { .skins { grid-template-columns: repeat(2, 1fr); } .skin > img { max-width: 6.5em; } .pips img { width: 3.4em; } }
 @media (max-width: 700px) { .voxel .wtab { width: 2.9em; } .voxel .wtab img { width: 2.4em; height: 2.4em; } }

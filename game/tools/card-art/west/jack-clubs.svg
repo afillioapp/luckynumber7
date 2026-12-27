@@ -17,8 +17,8 @@
   <!-- neck -->
   <path d="M69 70H91V86L80 98L69 86Z" fill="#c98558"/>
   <!-- neckerchief -->
-  <path d="M61 82C70 91 90 91 99 82L103 89C97 98 90 101 84 102L82 101L62 112L74 100C66 98 60 94 57 89Z" fill="ACCENT2"/>
-  <path d="M61 82C66 87 72 89 78 89L74 100C66 98 60 94 57 89Z" fill="ACCENT" stroke="none"/><path d="M90 87.500C94 86.500 97 84.500 99 82L103 89C97 98 90 101 84 102Z" fill="ACCENT3" stroke="none"/>
+  <path d="M61 82C70 91 90 91 99 82L103 89C97 98 90 101 84 102L82 101L62 112L74 100C66 98 60 94 57 89Z" fill="#35693a"/>
+  <path d="M61 82C66 87 72 89 78 89L74 100C66 98 60 94 57 89Z" fill="#5f9a55" stroke="none"/><path d="M90 87.500C94 86.500 97 84.500 99 82L103 89C97 98 90 101 84 102Z" fill="#183a24" stroke="none"/>
   <path d="M64 88h1.500M69 92h1.500M66 94h1.500M75 93h1.500M83 94h1.500M89 93h1.500M94 90h1.500" stroke="#f6ead0" stroke-width="1.500"/>
   <!-- face -->
   <path d="M62 42C61 54 61 63 64 71C66 77 71 81 75 85H85C89 81 94 77 96 71C99 63 99 54 98 42Z" fill="#eeb084"/>
@@ -52,14 +52,11 @@
   <!-- the card up his sleeve -->
   <g transform="rotate(14 130 74)">
     <rect x="117" y="54" width="27" height="38" rx="2.500" fill="#fbf2dc"/><path d="M140 56V90H120" stroke="#cbb58a" stroke-width="1.400" fill="none"/>
-    <g data-suit="hearts"><path d="M130.500 84L120.500 73.500C117.500 67 125.500 62.500 130.500 69C135.500 62.500 143.500 67 140.500 73.500Z" fill="#c22a33" stroke="none"/><!--/suit--></g>
-    <g data-suit="diamonds"><path d="M130.500 61L140 73L130.500 85L121 73Z" fill="#c22a33" stroke="none"/><!--/suit--></g>
-    <g data-suit="spades"><path d="M130.500 61C133 67 141 70 140 76C139 80 134 80 132 77L134 85H127L129 77C127 80 122 80 121 76C120 70 128 67 130.500 61Z" fill="#1d2430" stroke="none"/><!--/suit--></g>
-    <g data-suit="clubs"><path d="M130.500 61.500a5 5 0 0 1 4 8a5 5 0 1 1 -2.500 7.500L134 85H127L129 77a5 5 0 1 1 -2.500-7.500a5 5 0 0 1 4-8Z" fill="#1d2430" stroke="none"/><!--/suit--></g>
+    <g><path d="M130.500 61.500a5 5 0 0 1 4 8a5 5 0 1 1 -2.500 7.500L134 85H127L129 77a5 5 0 1 1 -2.500-7.500a5 5 0 0 1 4-8Z" fill="#1d2430" stroke="none"/></g>
   </g>
   <!-- sleeve garter, cuff, hand -->
   <path d="M110 134C108 124 110 116 115 110L137 113C142 120 142 128 140 134Z" fill="#e8d7b0"/><path d="M130 112L137 113C142 120 142 128 140 134H130C133 126 133 119 130 112Z" fill="#b79d70" stroke="none"/>
-  <path d="M109.500 124L141 127L141 132L109.500 129Z" fill="ACCENT2"/><path d="M110 125.500L122 126.500V129.500L110 128.500Z" fill="ACCENT" stroke="none"/>
+  <path d="M109.500 124L141 127L141 132L109.500 129Z" fill="#35693a"/><path d="M110 125.500L122 126.500V129.500L110 128.500Z" fill="#5f9a55" stroke="none"/>
   <path d="M114 107L138 110L137 116L113 113Z" fill="#f6ead0"/><circle cx="118" cy="110.500" r="1.400" fill="#d9a441" stroke="none"/>
   <path d="M117 92C114 96 113 102 115 107L136 110C138 104 138 98 136 94Z" fill="#dd9c70"/>
   <path d="M117 82C114 82 113 85 114 88L117 98L121 98L121 86C121 83 119.500 82 117 82Z" fill="#f2bd92"/>

@@ -961,7 +961,9 @@
       h += skin(L[0] + deckSuit, L[1], card('F:' + r + ':' + (deckSuit || k)), own || dk[L[0]], mixed);
     });
     if (S.tableCentre) h += skin('T', esc(D.WORLDS[w - 1].bars[6].dealer) + '\u2019s table', '<img class="centre" src="' + S.tableCentre(w).toDataURL() + '" alt="" draggable="false">', dk.T);
-    h += '<div class="skin">' + card('B') + '<b>Card back</b></div></div><div class="pips" aria-hidden="true">';
+    h += '<div class="skin">' + card('B') + '<b>Card back</b></div></div>';
+    if (!deckSuit) { h += '<div class="pips" aria-hidden="true">'; [13, 12, 11].forEach(function (r, k) { [0, 1, 2, 3].forEach(function (s) { if (s !== k + 1) h += card('F:' + r + ':' + s); }); }); h += '</div>'; }      // the nine faces not shown above
+    h += '<div class="pips" aria-hidden="true">';
     for (i = 10; i >= 2; i--) h += card('F:' + i + ':' + (deckSuit || i % 4));
     h += '</div>';
     if (!open) {

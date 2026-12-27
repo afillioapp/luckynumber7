@@ -2,20 +2,21 @@
 """Turns the card illustrations in tools/card-art/<world>/ into pixel-art sprites: js/card-sprites.js.
    python3 tools/build-cards.py [preview folder]        (needs numpy, pillow and Google Chrome; run it after changing any illustration)
    An illustration is <name>.svg, or <name>.png if you have painted artwork (any size, 5:7): the .png wins, so one file replaces one picture.
-   <name>-<suit>.png replaces it for one suit only. Ranks, suits and frames are NOT in here; js/card-face.js draws those."""
+   <name>-<suit>.png (or .svg) replaces it for one suit only. Most kings, queens and jacks are not files: card_cast.py draws them. Ranks, suits and frames are NOT in here; js/card-face.js draws those."""
 import sys, os, re, io, json, base64, subprocess, tempfile
 import numpy as np
 from PIL import Image
+import card_cast
 HERE = os.path.dirname(os.path.abspath(__file__)); ART = os.path.join(HERE, 'card-art'); OUT = os.path.join(HERE, '..', 'js', 'card-sprites.js')
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 W, H, K = 160, 224, 5                                          # one card in art pixels; drawn K times larger first
 SUITS = 'spades hearts diamonds clubs'.split()
-CLOTH = {'west': {'spades': '#5b74a6 #34487a #1d2747', 'hearts': '#d8493a #a3211f #5c0f16', 'diamonds': '#e8913a #b85a1c #6b2c10', 'clubs': '#5f9a55 #35693a #183a24'}}
+CLOTH = card_cast.CLOTH
 def variants(world, name, txt):
     if 'ACCENT' not in txt and 'data-suit' not in txt: return [('', txt)]
     out = []
     for s in SUITS:
-        a, b, c = CLOTH.get(world, CLOTH['west'])[s].split(); t = txt.replace('ACCENT3', c).replace('ACCENT2', b).replace('ACCENT', a)
+        a, b, c = CLOTH[s].split(); t = txt.replace('ACCENT3', c).replace('ACCENT2', b).replace('ACCENT', a)
         for o in SUITS:
             if o != s: t = re.sub(r'<g data-suit="%s">.*?<!--/suit--></g>' % o, '', t, flags=re.S)
         out.append(('-' + s, t))
@@ -47,7 +48,11 @@ def main():
             p = os.path.join(ART, world, n)
             if os.path.exists(p+'.png'): done[f'{world}/{n}'] = Image.open(p+'.png')
             else: jobs += [(f'{world}/{n}{v}', t) for v, t in variants(world, n, open(p+'.svg').read()) if f'{n}{v}' not in names or not v]
-    if jobs: done.update(zip([j[0] for j in jobs], render([j[1] for j in jobs])))
+    drawn = card_cast.cards(open(os.path.join(ART, 'west', 'ace.svg')).read())
+    for k, t in drawn.items():
+        world, n = k.split('/')
+        jobs += [(k+v, s) for v, s in variants(world, n, t) if k+v not in done and k+v not in [j[0] for j in jobs]]
+    for i in range(0, len(jobs), 24): done.update(zip([j[0] for j in jobs[i:i+24]], render([j[1] for j in jobs[i:i+24]])))
     out = {}
     for k, im in sorted(done.items()):
         px = pixels(im, 64 if '/back' in k else 48); b = io.BytesIO(); px.quantize(65, dither=0).save(b, 'PNG', optimize=True); out[k] = 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()

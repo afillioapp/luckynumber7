@@ -126,6 +126,6 @@ Open `index.html?dev` (or add `?dev` to the web address). A DEV button appears b
 
 `V.dealer(world, bar, cloth, trim, glow)` and `V.figure` in `js/voxels.js` build each dealer for the five drunk stages (0 = double chin and a big gut, 3 and 4 = a beauty). `S.setGlow` in `js/scene3d.js` swaps them. It is only a look: no rule changes, and it wears off with water. The flat first version does not have it.
 
-## Redesigned cards (the Wild West so far)
+## Redesigned cards
 
-The Wild West plays with these; the other six worlds keep the older pixel cards. A West deck the player has changed keeps its own look, and "Reset to the world's deck" brings the new cards back. The pictures are in `tools/card-art/<world>/`, one file each; put a painted `king.png` (or `king-hearts.png`) beside `king.svg` and it is used instead. Then run `python3 tools/build-cards.py`, which writes `js/card-sprites.js`. Ranks, suits, pips and frames are drawn by `js/card-face.js`.
+Every world plays with these. The twelve court cards of a deck are twelve different people. A deck the player has changed keeps its own look (the older pixel cards), and "Reset to the world's deck" brings the new cards back. The people and the aces are drawn by `tools/card_cast.py` (who is on each card) with the parts in `tools/card_kit.py`; the card backs and the first three people of the West are files in `tools/card-art/<world>/`. A painted `king-hearts.png` there is used instead of a drawing. Then run `python3 tools/build-cards.py`, which writes `js/card-sprites.js`. Ranks, suits, pips and frames are drawn by `js/card-face.js`.

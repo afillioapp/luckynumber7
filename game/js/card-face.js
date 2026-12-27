@@ -1,4 +1,4 @@
-/* My Lucky Card — the redesigned playing cards: 160 x 224 pixel art. Only the Wild West has a full deck so far; the other worlds keep the cards of art-pixel.js.
+/* My Lucky Card — the redesigned playing cards: 160 x 224 pixel art, a full deck for every world. A deck the player has changed keeps the cards of art-pixel.js.
    The pictures come from card-sprites.js (made by tools/build-cards.py); the paper, frame, ranks, suits and pips are laid out here,
    so a picture can be replaced without touching a rank or a suit, and a hidden card never shows one. */
 (function (root) {
@@ -47,11 +47,20 @@
     9: [[0, 0], [2, 0], [0, 1 / 3], [2, 1 / 3], [1, 0.5], [0, 2 / 3], [2, 2 / 3], [0, 1], [2, 1]],
     10: [[0, 0], [2, 0], [1, 1 / 6], [0, 1 / 3], [2, 1 / 3], [0, 2 / 3], [2, 2 / 3], [1, 5 / 6], [0, 1], [2, 1]]
   };
-  function pips(x, r, s) {
-    // the brand burnt into the paper: a pale sheriff's star, the same on every number card
-    x.strokeStyle = 'rgba(169,128,63,0.32)'; x.lineWidth = 1; x.beginPath();
-    for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? 9 : 20; x[i ? 'lineTo' : 'moveTo'](80 + Math.round(Math.cos(a) * d) + 0.5, 112 + Math.round(Math.sin(a) * d) + 0.5); }
-    x.closePath(); if (PIPS[r].every(function (p) { return p[0] !== 1 || p[1] !== 0.5; })) x.stroke();
+  /* the brand burnt into the paper of every number card, one for each world: a sheriff's star, the sun, a visitor, a bat, a trident, a skull, lightning */
+  var MARKS = [,
+    'M0 -20L5 -7L19 -6L9 3L12 16L0 9L-12 16L-9 3L-19 -6L-5 -7Z',
+    'M0 -10A10 10 0 1 1 0 10A10 10 0 1 1 0 -10M0 -13L3 -20H-3ZM0 13L3 20H-3ZM13 0L20 3V-3ZM-13 0L-20 3V-3ZM9 -9L16 -12L12 -16ZM-9 -9L-16 -12L-12 -16ZM9 9L16 12L12 16ZM-9 9L-16 12L-12 16Z',
+    'M0 -20C-16 -20 -18 -4 -12 6C-8 14 -4 19 0 19C4 19 8 14 12 6C18 -4 16 -20 0 -20ZM-12 -5C-7 -5 -3 -1 -3 5C-8 5 -12 1 -12 -5ZM12 -5C7 -5 3 -1 3 5C8 5 12 1 12 -5Z',
+    'M0 -5L-3 -9L-4 -3C-10 -11 -18 -10 -22 -5C-18 -5 -16 0 -16 4C-12 1 -9 3 -8 7C-5 4 -2 5 0 11C2 5 5 4 8 7C9 3 12 1 16 4C16 0 18 -5 22 -5C18 -10 10 -11 4 -3L3 -9Z',
+    'M-2 20V4C-12 4 -16 -4 -14 -14L-10 -19L-7 -12C-9 -7 -7 -3 -2 -2V-14L0 -21L2 -14V-2C7 -3 9 -7 7 -12L10 -19L14 -14C16 -4 12 4 2 4V20Z',
+    'M-16 -3C-16 -22 16 -22 16 -3C16 5 12 9 10 11V19H-10V11C-12 9 -16 5 -16 -3ZM-6 -5A4 4 0 1 0 -6 3A4 4 0 1 0 -6 -5M6 -5A4 4 0 1 0 6 3A4 4 0 1 0 6 -5M0 4L-2 9H2ZM-4 19V14M0 19V14M4 19V14',
+    'M5 -21L-11 4H-2L-6 21L12 -5H2L8 -21Z'
+  ];
+  function pips(x, r, s, w) {
+    if (PIPS[r].every(function (p) { return p[0] !== 1 || p[1] !== 0.5; })) {
+      x.save(); x.translate(80.5, 112.5); x.strokeStyle = 'rgba(169,128,63,0.32)'; x.lineWidth = 1; x.stroke(new Path2D(MARKS[w])); x.restore();
+    }
     PIPS[r].forEach(function (p) {
       x.save(); x.translate(80 + (p[0] - 1) * 32, 112 + Math.round((p[1] - 0.5) * 144)); if (p[1] > 0.5) x.rotate(Math.PI);
       x.drawImage(img['shared/pips-' + SUITS[s]], 0, 0, 26, 28, -13, -14, 26, 28); x.restore();
@@ -73,7 +82,7 @@
   }
   function disc(x, cx, cy, r, c) { x.fillStyle = c; for (var y = -r; y < r; y++) { var w = Math.round(Math.sqrt(r * r - (y + 0.5) * (y + 0.5))); x.fillRect(cx - w, cy + y, w * 2, 1); } }
 
-  /* -> a card, or null when this deck has no redesign yet (the caller then draws the old one) */
+  /* -> a card, or null while the pictures are loading (the caller then draws the old one) */
   C.canvas = function (key, world) {
     var p = key.replace('+L', '').split(':'), t = p[0], w = WORLDS[world || 1], c = canvas(W, H), x = c.getContext('2d'), s, col, i;
     if (!img[w + '/king-hearts'] || !img[w + '/king-hearts'].complete || 'LAD'.indexOf(t) >= 0) return null;
@@ -88,7 +97,7 @@
       s = +p[2]; col = s === 1 || s === 2 ? RED : BLACK;
       if (COURT[p[1]]) court(x, img[w + '/' + COURT[p[1]] + '-' + SUITS[s]], s);
       else if (+p[1] === 14) x.drawImage(img[w + '/ace-' + SUITS[s]], 0, 0);
-      else pips(x, +p[1], s);
+      else pips(x, +p[1], s, world || 1);
       index(x, p[1], s, col);
     } else if (t === 'C') { col = p[2] === 'r' ? RED : BLACK; index(x, p[1], -1, col); disc(x, 80, 112, 34, col); glyph(x, '?', 80, 86, '#f4e8cb', 2); }
     else if (t === 'S') { index(x, '?', +p[1], '#a58a5a'); x.drawImage(img['shared/pips-' + SUITS[+p[1]]], 0, 0, 26, 28, 41, 70, 78, 84); }

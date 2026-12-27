@@ -107,7 +107,7 @@
   var voxel = !/[?&]flat\b/.test(location.search);
   if (voxel) document.documentElement.className = 'voxel';
   (voxel ? ['vendor/three', 'art-pixel', 'voxels', 'tables', 'backs', 'scene3d', 'room'] : ['gl', 'scene']).forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });
-  if (voxel) ['card-sprites', 'card-face'].forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });      // the redesigned cards (the Wild West so far)
+  if (voxel) ['card-sprites', 'card-face'].forEach(function (f) { document.write('<script src="js/' + f + '.js"><\/script>'); });      // the redesigned cards
 })();
 </script>
 <script src="js/audio.js"></script>

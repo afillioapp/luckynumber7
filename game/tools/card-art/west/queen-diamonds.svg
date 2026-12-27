@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 224">
-<!-- Queen of the West: the cowgirl with the lasso. Top half only. ACCENT, 2, 3 = the suit's cloth, light to dark. -->
+<!-- Queen of the West: the cowgirl with the lasso. Top half only. -->
 <g stroke="#1a0d0b" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round">
   <!-- hair behind -->
   <path d="M60 40C48 48 44 60 46 70C36 78 34 92 42 98C34 106 36 120 48 122C56 124 62 116 62 108L98 108C100 118 108 124 116 118C124 112 124 102 118 96C126 88 124 76 114 70C116 56 112 46 100 40Z" fill="#b8742c"/>
   <path d="M55 48C49 56 49 64 51 72C42 80 42 90 48 97C41 106 43 114 50 117M59 56C55 66 57 74 58 80C52 88 52 96 56 104" stroke="#f0bf62" stroke-width="2.200" fill="none"/>
   <path d="M107 50C111 58 110 66 107 73C116 80 117 88 111 96C117 104 116 110 111 114M102 60C105 70 101 78 102 84C108 92 106 98 103 104" stroke="#7a4518" stroke-width="2" fill="none"/>
   <!-- jacket -->
-  <path d="M24 134C24 114 30 102 46 96L64 90H96L114 96C130 102 136 114 137 134Z" fill="ACCENT2"/>
-  <path d="M24 134C24 114 30 102 46 96L52 94C42 106 40 120 40 134Z" fill="ACCENT" stroke="none"/>
-  <path d="M112 95C128 101 136 114 137 134H122C124 118 120 104 108 94Z" fill="ACCENT3" stroke="none"/>
+  <path d="M24 134C24 114 30 102 46 96L64 90H96L114 96C130 102 136 114 137 134Z" fill="#b85a1c"/>
+  <path d="M24 134C24 114 30 102 46 96L52 94C42 106 40 120 40 134Z" fill="#e8913a" stroke="none"/>
+  <path d="M112 95C128 101 136 114 137 134H122C124 118 120 104 108 94Z" fill="#6b2c10" stroke="none"/>
   <!-- blouse -->
   <path d="M62 92C64 104 70 112 80 116C90 112 96 104 98 92L104 134H56Z" fill="#f2e6cc"/>
   <path d="M90 108C94 104 97 98 98 92L104 134H92Z" fill="#cbb492" stroke="none"/>
@@ -16,14 +16,14 @@
   <!-- corset belt -->
   <path d="M56 124C68 129 92 129 104 124L106 134H54Z" fill="#5c2f22"/><path d="M57 126C66 129 72 130 76 130V134H55Z" fill="#8a4c34" stroke="none"/>
   <!-- jacket edges with fringe -->
-  <path d="M62 90L52 96L56 134H64L66 110Z" fill="ACCENT"/><path d="M98 90L108 96L104 134H97L94 110Z" fill="ACCENT3"/>
+  <path d="M62 90L52 96L56 134H64L66 110Z" fill="#e8913a"/><path d="M98 90L108 96L104 134H97L94 110Z" fill="#6b2c10"/>
   <path d="M32 112L28 124M37 108L33 124M42 105L39 124M47 102L45 122" stroke="#f0cf8c" stroke-width="1.500" fill="none"/>
   <path d="M30 111C36 103 42 100 50 98" stroke="#1a0d0b" stroke-width="1" fill="none"/>
   <!-- neck -->
   <path d="M71 74H89V90C89 98 84 102 80 104C76 102 71 98 71 90Z" fill="#e3a478"/><path d="M73 82C78 88 86 87 89 82V90C89 96 86 99 83 101C85 94 80 90 73 86Z" fill="#b8734c" stroke="none"/>
   <!-- bandana -->
-  <path d="M64 88C72 97 88 97 96 88L99 94C94 101 88 104 84 104L88 116L80 111L73 117L76 104C70 103 65 100 61 94Z" fill="ACCENT"/>
-  <path d="M84 104L88 116L80 111V104C88 103 94 98 96 89L99 94C94 101 88 104 84 104Z" fill="ACCENT3" stroke="none"/>
+  <path d="M64 88C72 97 88 97 96 88L99 94C94 101 88 104 84 104L88 116L80 111L73 117L76 104C70 103 65 100 61 94Z" fill="#e8913a"/>
+  <path d="M84 104L88 116L80 111V104C88 103 94 98 96 89L99 94C94 101 88 104 84 104Z" fill="#6b2c10" stroke="none"/>
   <circle cx="80" cy="102" r="3" fill="#f3cf6b" stroke-width="1.100"/>
   <!-- face -->
   <path d="M62 44C61 56 62 65 66 73C70 80 75 86 80 86C85 86 90 80 94 73C98 65 99 56 98 44Z" fill="#f2bd92"/>
@@ -51,13 +51,10 @@
   <g transform="rotate(-7 80 40)">
     <path d="M58 40C57 28 60 17 66 13C71 10 75 14 80 14C85 14 90 10 95 13C101 17 103 28 102 40Z" fill="#efe0be"/>
     <path d="M90 14C94 20 95 30 94 40H102C103 28 101 17 95 13Z" fill="#b99a68" stroke="none"/><path d="M80 15C79 20 77 23 74 27M80 15C81 20 83 23 86 27" stroke="#8f7347" stroke-width="1.400" fill="none"/>
-    <path d="M58 32C68 36 92 36 102 32L102.500 41H57.500Z" fill="ACCENT2"/><path d="M58 32.500C62 34 66 35 70 35.200V41H57.500Z" fill="ACCENT" stroke="none"/>
+    <path d="M58 32C68 36 92 36 102 32L102.500 41H57.500Z" fill="#b85a1c"/><path d="M58 32.500C62 34 66 35 70 35.200V41H57.500Z" fill="#e8913a" stroke="none"/>
     <path d="M27 28C26 36 32 43 44 45.500C56 48 68 46 80 46C92 46 104 48 116 45.500C128 43 134 36 133 28C126 36 114 39 104 39C94 39 88 40 80 40C72 40 66 39 56 39C46 39 34 36 27 28Z" fill="#dcc596"/>
     <path d="M28 30C34 38 46 41 56 41C66 41 72 42 80 42C74 44.500 64 45 54 44.500C42 44 30 40 28 30Z" fill="#fbf0d4" stroke="none"/><path d="M132 31C130 39 120 43 110 44.500C102 45.500 92 45 86 45C98 43 120 43 132 31Z" fill="#a5854f" stroke="none"/>
-    <g data-suit="hearts"><circle cx="64" cy="35" r="5.500" fill="#c22a33"/><path d="M61 35C62 32 66 32 67 35C66 38 62 38 61 35M64 33.500V36.500" stroke="#5c0f16" stroke-width="1" fill="none"/><path d="M58 38C55 36 53 38 53 41C56 42 58 41 59 39Z" fill="#3e7a3c" stroke-width="1"/><!--/suit--></g>
-    <g data-suit="spades"><path d="M97 36C107 30 116 18 116 6C106 10 97 20 94 33Z" fill="#34487a"/><path d="M96 34C102 26 108 18 114 9" stroke="#9fb4dc" stroke-width="1.100" fill="none"/><!--/suit--></g>
-    <g data-suit="diamonds"><path d="M80 30L87 37L80 44L73 37Z" fill="#f3cf6b"/><path d="M80 33V41L76 37Z" fill="#fff3c4" stroke="none"/><!--/suit--></g>
-    <g data-suit="clubs"><path d="M80 36C75 31 71 35 74 38C70 39 73 44 78 41L77 45H83L82 41C87 44 90 39 86 38C89 35 85 31 80 36Z" fill="#8fd07a" stroke-width="1.200"/><!--/suit--></g>
+    <g><path d="M80 30L87 37L80 44L73 37Z" fill="#f3cf6b"/><path d="M80 33V41L76 37Z" fill="#fff3c4" stroke="none"/></g>
   </g>
 </g>
 <!-- the lasso and the glove -->

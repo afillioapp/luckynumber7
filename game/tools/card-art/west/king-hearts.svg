@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 224">
-<!-- King of the West: the old sheriff. One half only (top); the builder turns it round for the other. ACCENT / ACCENT2 / ACCENT3 = the suit's cloth, light to dark. Light comes from the upper left. -->
+<!-- King of the West: the old sheriff. One half only (top); the game turns it round for the other. Light comes from the upper left. -->
 <g stroke="#1a0d0b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
   <!-- long hair behind the head -->
   <path d="M58 44C52 56 50 70 53 84L64 88L98 88L108 82C110 68 107 54 101 44Z" fill="#6d655f"/>
@@ -10,15 +10,15 @@
   <path d="M128 90C140 98 146 110 148 134H132C134 116 132 102 124 90Z" fill="#2e1512" stroke="none"/>
   <path d="M30 100C28 110 27 120 28 132M40 104C38 112 38 122 39 132M124 104C127 114 127 122 126 132" stroke="#2e1512" stroke-width="1.2" fill="none"/>
   <!-- waistcoat with brocade -->
-  <path d="M58 84L80 100L102 84L108 134H52Z" fill="ACCENT2"/>
-  <path d="M58 84L70 93L66 134H52Z" fill="ACCENT" stroke="none"/>
-  <path d="M96 90L102 84L108 134H97Z" fill="ACCENT3" stroke="none"/>
+  <path d="M58 84L80 100L102 84L108 134H52Z" fill="#a3211f"/>
+  <path d="M58 84L70 93L66 134H52Z" fill="#d8493a" stroke="none"/>
+  <path d="M96 90L102 84L108 134H97Z" fill="#5c0f16" stroke="none"/>
   <g stroke="#d9a441" stroke-width="1" fill="none"><path d="M61 100q3 3 0 6q-3 3 0 6q3 3 0 6M98 100q-3 3 0 6q3 3 0 6q-3 3 0 6"/></g>
   <!-- shirt and cravat -->
   <path d="M68 80L80 98L92 80L96 88L82 104H78L64 88Z" fill="#efe2c4"/>
   <path d="M86 90L92 80L96 88L84 102Z" fill="#c3ad8a" stroke="none"/>
-  <path d="M72 88L80 92L88 88L90 96L82 95L88 112L80 120L72 112L78 95L70 96Z" fill="ACCENT"/>
-  <path d="M80 96L86 111L80 118Z" fill="ACCENT3" stroke="none"/>
+  <path d="M72 88L80 92L88 88L90 96L82 95L88 112L80 120L72 112L78 95L70 96Z" fill="#d8493a"/>
+  <path d="M80 96L86 111L80 118Z" fill="#5c0f16" stroke="none"/>
   <circle cx="80" cy="93" r="2.6" fill="#f3cf6b" stroke-width="1"/>
   <!-- lapels of shearling -->
   <path d="M60 80C48 84 42 90 40 98L50 102L46 108L62 134H70L66 108Z" fill="#c9a271"/>
@@ -68,14 +68,11 @@
   <path d="M59 40C58 28 60 18 65 13C69 10 72 13 75 14C70 20 68 30 68 40Z" fill="#7d5a40" stroke="none"/>
   <path d="M94 13C100 18 102 28 101.500 40H92C93 30 93 20 90 13Z" fill="#2c1b15" stroke="none"/>
   <path d="M80 13C79 18 78 22 74 26M80 13C81 18 82 22 86 26" stroke="#2c1b15" stroke-width="1.500" fill="none"/>
-  <path d="M57 33C68 37 92 37 103 33L103.500 42H56.500Z" fill="ACCENT2"/><path d="M57.500 34.500C61 36 65 36.700 69 37L68.500 42H57Z" fill="ACCENT" stroke="none"/><path d="M58 35.500C70 39 90 39 102.500 35.500" stroke="#e8b84a" stroke-width="1" fill="none"/>
+  <path d="M57 33C68 37 92 37 103 33L103.500 42H56.500Z" fill="#a3211f"/><path d="M57.500 34.500C61 36 65 36.700 69 37L68.500 42H57Z" fill="#d8493a" stroke="none"/><path d="M58 35.500C70 39 90 39 102.500 35.500" stroke="#e8b84a" stroke-width="1" fill="none"/>
   <path d="M30 32C26 37 30 43 40 46C54 50.500 68 48 80 48C92 48 106 50.500 120 46C130 43 134 37 130 32C126 37 116 41 104 40.500C92 40 88 41.500 80 41.500C72 41.500 68 40 56 40.500C44 41 34 37 30 32Z" fill="#5c4030"/>
   <path d="M30.500 34C34 39 44 42.500 56 42C68 41.500 72 43 80 43C74 45 66 45 56 45C44 45 32 41 30.500 34Z" fill="#94694a" stroke="none"/>
   <path d="M129.500 35C130 40 124 44 116 45.500C104 48 94 46 84 46.500C96 44 118 46 129.500 35Z" fill="#2c1b15" stroke="none"/>
-  <g data-suit="spades"><path d="M97 36C104 28 108 16 106 5C99 12 94 22 94 35Z" fill="#e9e2d2" stroke-width="1.3"/><path d="M96 35C99 25 102 16 105 8" stroke="#8d8479" stroke-width="1" fill="none"/><path d="M104 7L106 5L105.500 13Z" fill="#1d2747" stroke="none"/><!--/suit--></g>
-  <g data-suit="hearts"><path d="M80 43.500L74.500 38C73 35 76.500 32.500 80 35.800C83.500 32.500 87 35 85.500 38Z" fill="#f3cf6b" stroke-width="1.200"/><!--/suit--></g>
-  <g data-suit="diamonds"><path d="M80 31.500L86 37.500L80 43.500L74 37.500Z" fill="#8fd6e6" stroke-width="1.200"/><path d="M80 32.500L80 42L75 37.500Z" fill="#dff6fa" stroke="none"/><!--/suit--></g>
-  <g data-suit="clubs"><path d="M66 34L70 41L62 41Z M94 34L98 41L90 41Z M80 32L84.500 41.500H75.500Z" fill="#efe2c4" stroke-width="1.100"/><!--/suit--></g>
+  <g><path d="M80 43.500L74.500 38C73 35 76.500 32.500 80 35.800C83.500 32.500 87 35 85.500 38Z" fill="#f3cf6b" stroke-width="1.200"/></g>
 </g>
 <!-- revolver and hand -->
 <g stroke="#1a0d0b" stroke-width="1.500" stroke-linejoin="round">

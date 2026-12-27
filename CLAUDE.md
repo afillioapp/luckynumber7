@@ -14,7 +14,7 @@ A voxel poker roguelike in plain JavaScript. The game is in `game/`; how it work
 - Do not edit generated files by hand (`js/deck-art.js`, `js/card-sprites.js`, `js/vendor/three.js`, `js/map-west.js`, `js/map-worlds.js`, `css/menu-fonts.css`); run their script in `game/tools/`.
 - All art is original. No copied characters, logos or cards.
 - Keep existing features, and do not change the rules of play, unless the user approved it.
-- Only the Wild West has the new card style. The other six decks wait for the user's approval of that style.
+- All seven decks have the approved card style. Every king, queen and jack is a different person in each suit (`game/tools/card_cast.py`).
 - 3D models are cached by name, so every shape passed to `K.model` or `add` needs a name of its own.
 
 ## Working
