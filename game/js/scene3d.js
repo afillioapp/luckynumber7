@@ -1067,7 +1067,7 @@
     for (var i = Math.max(1, Math.round(S.timeScale)); i > 0; i--) update(Math.min(dt, 0.1));
     if (st.lost) return;                                       // wait for the browser to hand the GPU back
     watchSpeed(dt);
-    if (st.home || (st.mode === 'title' && root.MLC.Room.open)) root.MLC.Room.frame(renderer, dt, W, H); else if (st.mode === 'title') root.MLC.Vista.frame(renderer, dt, W, H); else render();
+    if (st.home || st.mode === 'title') root.MLC.Room.frame(renderer, dt, W, H); else render();
   };
   S.time = function () { return time; };
   S.debugCards = function () { return Object.keys(cards).map(function (k) { var c = cards[k]; return { k: k, zone: c.zone, idx: c.idx, face: c.face, h: +c.h.toFixed(2), px: Math.round(c.px), py: Math.round(c.py), flip: +c.flip.toFixed(2), dying: c.dying }; }); };

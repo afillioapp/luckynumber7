@@ -778,7 +778,7 @@ body:not(.voxel) #prize.stand::after { content: ""; position: absolute; left: 50
 
 /* the main menu, over the desert */
 #mainmenu { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.6em; padding: 5vh 6vw; pointer-events: none; }
-#mainmenu h1 { margin: 0; font-size: clamp(2.3em, 5.4vw, 5em); line-height: 1; color: #ffd76a; text-align: left; text-shadow: 0 0.06em 0 #a8481c, 0.06em 0 0 #2a0c1c, -0.06em 0 0 #2a0c1c, 0 -0.06em 0 #2a0c1c, 0.06em 0.12em 0 #2a0c1c, -0.06em 0.12em 0 #2a0c1c, 0 0.16em 0 #2a0c1c; }
+#mainmenu h1 { margin: 0; font-size: clamp(2em, 3.5vw, 4em); line-height: 1; color: #ffd76a; text-align: left; text-shadow: 0 0.06em 0 #a8481c, 0.06em 0 0 #2a0c1c, -0.06em 0 0 #2a0c1c, 0 -0.06em 0 #2a0c1c, 0.06em 0.12em 0 #2a0c1c, -0.06em 0.12em 0 #2a0c1c, 0 0.16em 0 #2a0c1c; }
 #mainmenu nav { display: flex; flex-direction: column; gap: 0.6em; width: 19em; max-width: 100%; }
 #mainmenu nav button { pointer-events: auto; display: flex; justify-content: space-between; align-items: baseline; gap: 1em; padding: 0.7em 1em; border: 0; background: #231022; color: #ffe9c4; font: inherit; text-align: left; box-shadow: 0 0 0 3px #120a0e; cursor: var(--cur-hand, pointer); }
 #mainmenu nav button b { font-size: 1.25em; font-weight: 400; } #mainmenu nav button small { opacity: 0.75; font-size: 0.8em; text-align: right; }
@@ -888,3 +888,11 @@ button.panel-title::after { content: "\25B8"; float: right; margin-left: 0.6em; 
 .iconbtn.dev { font-weight: 700; color: #b9f0a0; }
 .devrow { display: grid; grid-template-columns: minmax(7em, 1fr) repeat(7, 2.6em); gap: 0.35em; align-items: center; margin: 0.4em 0; text-align: left; } .devrow .btn { padding: 0.45em 0; min-width: 0; }
 @media (max-width: 600px) { .devrow { grid-template-columns: repeat(7, 1fr); } .devrow b { grid-column: 1 / -1; } }
+
+/* the house on the main menu: small signs, and on a phone the list in two columns under it */
+.house .spot span { font-size: 0.72em; padding: 0.12em 0.4em; }
+#mainmenu { padding-left: 3vw; }
+@media (max-aspect-ratio: 4/5) { #mainmenu { padding: calc(var(--mh, 4em) + 0.4em) 4vw 2vh; } #mainmenu h1 { font-size: 2.3em; } #mainmenu nav { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 0.5em; } #mainmenu nav button { flex-direction: column; gap: 0; padding: 0.4em 0.7em; } #mainmenu nav button b { font-size: 1.1em; } #mainmenu nav button small { text-align: left; font-size: 0.7em; } }
+.house .spot[data-act="player"]:not([data-slot]) span, .house .spot[data-slot="boots"] span { opacity: 0; } .house .spot:is(:hover, :focus-visible) span { opacity: 1 !important; }
+@media (max-aspect-ratio: 4/5), (max-height: 520px) { .house .spot span { font-size: 0.6em; } }
+.house .spot:is([data-act="new"], [data-act="continue"]) span { bottom: auto; top: -0.8em; }

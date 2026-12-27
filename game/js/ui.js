@@ -518,20 +518,27 @@
   /* The player's room: a real button lies over each object. */
   UI.room = function (profile) {
     spotSig = '';
-    M.Room.show(profile); M.Room.open = true;
+    M.Room.show(profile); M.Room.open = true; M.Room.house = false;
     UI.screen('<div id="home"><h1 class="unseen">Your room</h1><div id="spots"></div><div class="homebar"><button class="btn big" data-act="title">Back to the menu</button></div></div>');
   };
-  /* The main menu, over the desert. */
+  /* The main menu: the house, everything in it a button, and the plain list beside it. */
   function mainMenu(profile) {
     var run = profile.run && !profile.run.over ? profile.run : null;
     function item(act, label, sub, off) { return '<button data-act="' + act + '"' + (off ? ' disabled' : '') + '><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; }
-    M.Room.show(profile); M.Room.open = false; M.Vista.wear(M.Wardrobe.look(profile));
-    UI.screen('<div id="mainmenu"><h1>My Lucky Card</h1><nav aria-label="Main menu">' + item('new', 'Start the game', '') +
+    spotSig = ''; M.Room.show(profile); if (!$('mainmenu')) M.Room.visit(); M.Room.open = M.Room.house = true;
+    UI.screen('<div id="spots" class="house"></div><div id="mainmenu"><h1>My Lucky Card</h1><nav aria-label="Main menu">' + item('new', 'Start the game', '') +
       item('continue', 'Load game', run ? esc(D.WORLDS[run.world - 1].name) + ' \u00b7 bar ' + run.bar : 'No saved journey yet', !run) +
       item('room', 'Your room', countBottles(profile) + ' of 49 bottles') + item('achievements', 'Achievements', M.Ach.count(profile) + ' of ' + D.ACHIEVEMENTS.length) + item('story', 'Introduction', 'See the story again') + item('settings', 'Settings', '') + '</nav></div>');
+    houseRoom();
   }
+  /* What the title and the list leave free for the house. */
+  function houseRoom() {
+    var el = $('mainmenu'); if (!el) return;
+    var n = el.querySelector('nav').getBoundingClientRect(), t = el.querySelector('h1').getBoundingClientRect(), w = root.innerWidth, h = root.innerHeight;
+    M.Room.area = w / h < 0.8 ? { x: 0, y: t.bottom, w: w, h: n.top - t.bottom } : { x: n.right + 8, y: 6, w: w - n.right - 16, h: h - 12 };
+  }
+  root.addEventListener('resize', houseRoom);
   UI.settings = function (profile) {
-    if (M.Room) M.Room.open = false;
     UI.screen('<div class="center veil"><div class="sheet narrow settings"><h1>Settings</h1>' + toggles(profile).replace(/<button /g, '<button class="btn ghost" ') +
       '<button class="btn ghost" data-act="cursors">Mouse cursors</button><button class="btn ghost" data-act="decks">Card decks</button>' + (M.Room ? '<button class="btn ghost" data-act="player">Your clothes</button>' : '') + '<button class="btn ghost" data-act="achievements">Achievements</button><button class="btn ghost" data-act="help">How to play</button><button class="btn big" data-act="title">Back to the menu</button></div></div>');
   };
